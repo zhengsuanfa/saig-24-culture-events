@@ -2,7 +2,7 @@
 
 **SAIG #24　/　T04 文化创意与内容**　·　江岸区墨以文化
 
-[打开公开评委页](https://zhengsuanfa.github.io/saig-24-culture-events/)　·　[题目及评分](BRIEF.md)　·　[下载实测材料](docs/kit.zip)　·　[Figma 画布](https://www.figma.com/design/o9pyJblk2NvUkRUOFDsgUY/数命科技?node-id=103-5)　·　[播放原型](https://www.figma.com/proto/o9pyJblk2NvUkRUOFDsgUY/数命科技?page-id=103%3A5&node-id=105-52&starting-point-node-id=105%3A52&scaling=scale-down)
+[仓库内评委手册](https://github.com/zhengsuanfa/saig-24-culture-events/blob/main/JUDGE.md)　·　[题目及评分](BRIEF.md)　·　[下载实测材料](https://raw.githubusercontent.com/zhengsuanfa/saig-24-culture-events/main/docs/kit.zip)　·　[Figma 画布](https://www.figma.com/design/o9pyJblk2NvUkRUOFDsgUY/数命科技?node-id=103-5)　·　[播放原型](https://www.figma.com/proto/o9pyJblk2NvUkRUOFDsgUY/数命科技?page-id=103%3A5&node-id=105-52&starting-point-node-id=105%3A52&scaling=scale-down)
 
 以「听见黎黄陂路」为例，检查活动策划、宣传海报、手机报名、自动提醒和活动小结能否用同一批数据串起来。
 
@@ -10,7 +10,7 @@
 
 ## 评委使用
 
-1. 打开上方评委页，按 01–05 讲解，原型不可用时直接在页面切换图片。
+1. 下载仓库、解压并打开 docs/index.html，或阅读上方评委手册，按 01–05 讲解，原型不可用时直接在页面切换图片。
 2. 下载材料，用独立运行的待测产品现场操作。展开预期核对，记录通过、未通过或未测，导出本地 JSON。
 3. 活动、时间和人员均为虚构。基础名单的 .invalid 邮箱仅用于隔离环境；不得向真实用户发送。历史日期通过测试时钟重放，不修改系统时钟。
 

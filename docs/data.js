@@ -4,7 +4,7 @@ window.REVIEW={
  "slug": "saig-24-culture-events",
  "brand": "听见黎黄陂路",
  "gh": "https://github.com/zhengsuanfa/saig-24-culture-events",
- "site": "https://zhengsuanfa.github.io/saig-24-culture-events/",
+ "site": "https://github.com/zhengsuanfa/saig-24-culture-events/blob/main/JUDGE.md",
  "page": "103:5",
  "start": "105:52",
  "fig": "https://www.figma.com/design/o9pyJblk2NvUkRUOFDsgUY/数命科技?node-id=103-5",
