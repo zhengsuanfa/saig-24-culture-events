@@ -1,0 +1,16 @@
+{
+  "base": {
+    "registered": 20,
+    "remaining": 4,
+    "arrived": 18,
+    "attendancePercent": 90,
+    "sounds": 36,
+    "confirmationTargets": 20,
+    "advanceTargets": 20
+  },
+  "capacityChallenge": {
+    "registered": 24,
+    "remaining": 0
+  },
+  "simulation": "仅用隔离测试时钟和测试收件箱，禁止外发"
+}

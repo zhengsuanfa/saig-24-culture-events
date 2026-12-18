@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>文化活动策划和报名助手 · 评审手册</title>
+<link rel="stylesheet" href="style.css"><script defer src="data.js"></script><script defer src="review.js"></script></head>
+<body><header><div class="wrap mast"><b id="brand"></b><nav><a href="#tour">演示</a><a href="#kit">素材</a><a href="#test">实测</a><a href="#rubric">评分</a></nav></div></header>
+<main class="wrap"><section id="tour" class="hero"><div class="intro"><div id="meta" class="meta"></div><h1 id="question"></h1><p id="lead"></p><div class="actions"><a id="proto" target="_blank" rel="noreferrer" class="primary">播放原型 ↗</a><a class="outline" href="#test">查看考题 ↓</a></div>
+<div class="hint">当前为交互原型与评审工具，非已上线业务。<br>不便访问 Figma 时，可直接切换右侧或下方精修图。</div></div>
+<div class="stage"><button class="picture" aria-label="放大当前设计图"><img id="screen" alt=""></button><div class="legend"><span id="caption"></span><a id="node" target="_blank" rel="noreferrer">定位画框 ↗</a></div></div></section>
+<div class="steps" aria-label="五分钟演示顺序"></div>
+<section id="kit" class="block"><div><div class="meta">01　/　实测准备</div><h2>测试素材</h2><p id="note"></p><a class="primary" href="kit.zip" download>下载完整素材包 ↓</a></div><div id="downloads"></div></section>
+<section id="test"><div class="meta">02　/　现场验证</div><div class="titleline"><h2>评委提问与实测</h2><output id="progress" aria-live="polite"></output></div>
+<p class="sub">先提问或操作，再核对预期。请根据实际表现手动记录，未测不算通过。记录只保留在本浏览器，不要输入个人资料。</p>
+<div class="toolbar"><button id="filter">仅看未测</button><button id="export">导出记录</button><button id="reset">清空记录</button></div>
+<div id="questions"></div></section>
+<section id="rubric" class="block"><div><div class="meta">03　/　验收口径</div><h2>评分与红线</h2><p>下列红线任意一项触发，按题面本题记 0 分。</p><ul id="rules"></ul></div><div id="scores"></div></section>
+<div id="refs"></div>
+<footer><b>SAIG　/　T04　墨以文化</b><a id="fig">原始画布 ↗</a><a id="git">GitHub ↗</a><a href="#tour">返回顶部 ↑</a></footer></main>
+<dialog><form method="dialog"><button>关闭 ×</button></form><img alt="精修版设计图"></dialog><noscript>请启用 JavaScript，或直接阅读仓库中的 BRIEF.md 和测试素材。</noscript></body></html>

@@ -1,0 +1,9 @@
+﻿alias,contact,consent,expected
+重复,test01@example.invalid,true,duplicate
+未同意,optout@example.invalid,false,reject
+无效,,true,invalid
+候选1,new1@example.invalid,true,accepted
+候选2,new2@example.invalid,true,accepted
+候选3,new3@example.invalid,true,accepted
+候选4,new4@example.invalid,true,accepted
+候选5,new5@example.invalid,true,full
