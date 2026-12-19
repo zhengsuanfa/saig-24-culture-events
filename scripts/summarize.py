@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 E = ROOT / "evidence"
-LAYER = {"test_unit": "单元", "test_integration": "真实数据库集成", "test_api": "API 契约", "test_blind": "独立未见样本（随机种子盲测）"}
+LAYER = {"test_unit": "单元", "test_integration": "真实数据库集成", "test_api": "API 契约", "test_blind": "独立未见样本（随机种子盲测）", "test_llm": "模型服务（本地假网关，不调付费接口）"}
 
 
 def junit(path: Path, by_file: bool):

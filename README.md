@@ -111,9 +111,21 @@ scripts/reset-demo.sh test --wipe
 
 **测试分层**：`scripts/test-all.sh` 的测试配置强制清空 `SAIG_*`，默认全量测试**不调用付费接口**；模型服务的分类、重试、修复、截断、降级、红线由 `backend/tests/test_llm.py` 用仅测试环境注入的本地假网关（`httpx.MockTransport`）覆盖。真实联调只在 `scripts/test-real.sh`（开发栈），结果见下方与 [evidence/saig-real/](evidence/saig-real/)。
 
-SAIG_REAL_RESULTS_PLACEHOLDER
+**真实联调结果（2026-12-19，开发栈，模型 qwen4-max，`scripts/test-real.sh`）**：
 
-**本次接入改动的文件**：`backend/app/services/llm.py`（重写为统一模型服务）、`backend/app/services/planner.py`（一致性校验、模型校验器）、`backend/app/services/materials.py`（文案校验、来源标注）、`backend/app/services/jobs.py`（模型策划/文案任务、降级、长租约）、`backend/app/routers/{events,system}.py`（`/copy`、`/llm/status`、`/llm/ping`）、`backend/app/{config,models,schemas,errors}.py`、迁移 `backend/migrations/versions/0002_llm_calls.py`、`backend/tests/test_llm.py`、`frontend/src/components/Llm.tsx`、`frontend/src/styles/llm.css`、`frontend/src/pages/ops/{PlanParts,PlanPage,MaterialsPage}.tsx`、`frontend/src/pages/judge/JudgePage.tsx`、`frontend/src/api/{client,types}.ts`、`frontend/e2e-real/saig-real.spec.ts`、`frontend/playwright.real.config.ts`、`scripts/{env.sh,test-real.sh,real_services.py}`、`.env.example`、`docs/API.md`。
+| 项目 | 结果 | 证据 |
+| --- | --- | --- |
+| 兼容性探测 | `GET /models` 200，列出 17 个模型；`response_format: json_object` 返回干净 JSON；`json_schema` 被接受但不强制（回代码块 + 说明文字）→ 采用 JSON 模式 + 服务端校验 | 本节「结构化输出」 |
+| 「只回复 SAIG OK」（服务端） | 回复 `SAIG OK`，2032 ms，tokens 63+20，requestId `llmreq_fe86472a86a54bbf` | `evidence/saig-real/api-run.json` |
+| 「只回复 SAIG OK」（浏览器 → 本应用后端 → SAIG） | 回复 `SAIG OK`，2102 ms，tokens 63+20，requestId `llmreq_b35cc27c9a084a71` | `evidence/saig-real/01-ping-saig-ok.png` |
+| 新主题策划案（服务端）：京汉铁路记忆·二七纪念馆亲子拓印工作坊（2027-01-09，二七纪念馆，¥20，16 人，预算 ¥1200） | 模型生成 · qwen4-max；1 次调用，725+4435 tokens，46.5 s；修复 0 次；9 项校验全部通过；预算合计 ¥868；负责人 周晴/程一帆/马骁 | `evidence/saig-real/api-run.json` |
+| 新主题文案（服务端） | 模型生成；1 次调用，405+1641 tokens，18.2 s；时间/地点/费用/名额/报名链接逐项核对通过 | 同上 |
+| 新主题全链路（浏览器）：江岸老照片里的“汉口之夏”·一元街社区夜话会（2027-01-16，一元街社区文化活动室，免费，20 人，预算 ¥800） | 生成（1 次调用，730+3444 tokens，10/10 校验，预算 ¥605）→ 编辑概要 → 另存第 2 版（历史含「模型生成」）→ 发布 → 海报 PNG/PDF（二维码解码为报名页，PDF 含两行标题）→ 模型文案（1 次调用，426+1479 tokens）→ 456×864 手机扫码报名 → 回执、剩余 19；全程 57 s，浏览器报错 0 | `evidence/saig-real/02…05-*.png`、`poster.png/pdf`、`browser-run.json` |
+| 外部 SMTP 收件箱 / 短信沙箱 | **阻塞（未授权）**，未改变 | `evidence/real-services.json` |
+
+每跑一次完整的 `scripts/test-real.sh` 约 6 次模型调用、约 2.4k prompt + 11k completion tokens。真实联调中发现并已修复（均有回归测试）：① 首轮 `max_tokens=4000` 截断导致策划案 3 次都不完整 → 识别 `finish_reason=length`、精简提示、上限改为 8000；② 模型自填 `checks` 字段导致 2 次无效修复 → 校验器丢弃模型自填的 `checks`；③ 21 字新主题标题单行排不下，海报安全边距检查失败 → 标题按分隔符自动分两行，仍排不下则明确报错，素材页显示失败原因，不再一直显示「重新生成中」。含调试在内近 24 小时累计 23 次调用、21,420 + 46,027 tokens。
+
+**本次接入改动的文件**：`backend/app/services/llm.py`（重写为统一模型服务）、`backend/app/services/planner.py`（一致性校验、模型校验器）、`backend/app/services/materials.py`（文案校验、来源标注）、`backend/app/services/jobs.py`（模型策划/文案任务、降级、长租约）、`backend/app/services/render.py`（长标题两行排版）、`backend/app/routers/{events,system}.py`（`/copy`、`/llm/status`、`/llm/ping`）、`backend/app/{config,models,schemas,errors}.py`、迁移 `backend/migrations/versions/0002_llm_calls.py`、`backend/tests/test_llm.py`、`frontend/src/components/Llm.tsx`、`frontend/src/styles/llm.css`、`frontend/src/pages/ops/{PlanParts,PlanPage,MaterialsPage}.tsx`、`frontend/src/pages/judge/JudgePage.tsx`、`frontend/src/api/{client,types}.ts`、`frontend/e2e-real/saig-real.spec.ts`、`frontend/playwright.real.config.ts`、`scripts/{env.sh,test-real.sh,real_services.py}`、`.env.example`、`docs/API.md`。
 
 ### 动效（three.js）
 
