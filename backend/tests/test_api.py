@@ -213,6 +213,8 @@ def test_public_summary_has_no_pii(client, demo):
     t = pdf_text(p.content)
     for needle in ("test01@example.invalid", "访客01", "te***"):
         assert needle not in s and needle not in t
+    import json as _json
+    assert set(_json.loads(s)["summary_source"]) == {"engine", "label"}  # no model trace / failure detail in public
 
 
 def test_judge_cases_catalogue(client):

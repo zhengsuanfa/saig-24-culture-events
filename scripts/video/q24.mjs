@@ -77,7 +77,7 @@ const N = {
   f3: '评委专页和自动化测试在这几处。',
   f4: '数据库是 SQLite，结构由 Alembic 迁移管理；一条 {start 脚本|start 脚本}启动全部服务。',
   c1: '再看代码。前端关键函数 start：点「开始生成」，经统一的 API 客户端 POST 到后端。',
-  c2: '路由校验身份和模型配额，建一条后台任务；',
+  c2: '路由校验身份、记录模型调用，建一条后台任务；',
   c3: 'worker 调模型、逐项校验，存为新版本写进 SQLite；前端轮询拿结果，从不直连数据库。',
   g1: '代码用 Git 管理，这是本地 git log，最新提交 {' + SHORT + '|在这里}。',
   g2: '分支是 {' + BRANCH + '|feat saig 24}，每个提交按功能分开写明改动；推送前先做密钥扫描，视频和音频不进仓库。',
@@ -107,7 +107,7 @@ const N = {
   r5b: '系统按数据给出改进建议，可以导出 PDF。',
   r6a: '评分点：说明完整。评委专页放着题目、评分表、红线、服务状态、5 分钟剧本和逐题实测；24-01 方案可执行性标为人工复核，不算自动通过。',
   h1: '亮点：全流程围绕同一个活动；模型输出必须过校验；名额在事务里预留，不超卖、不重复；提醒状态分开可查；报名信息只用于本活动。',
-  ai1: '最后是 AI 使用声明：大模型是 SAIG 平台的 {qwen4-max|千问 4 max}，只在服务端写策划案和文案；海报和二维码由代码排版；本视频旁白是豆包语音合成 3.0 生成的 AI 语音。',
+  ai1: '最后是 AI 使用声明：大模型由 SAIG 平台提供，型号见画面；它只在服务端写策划案、文案、海报标语和小结，报名信息不发给模型；海报标题、日期和二维码由代码排版；本视频旁白是豆包语音合成 3.0 生成的 AI 语音。',
   ai2: `本项目在 Claude Code 辅助下开发。最近一次全量回归，自动化 ${tsum.passed} 项通过、0 失败；24-01 待人工复核；真实外部 SMTP 和短信 2 项未授权，仍是阻塞。谢谢评委。`,
 };
 
@@ -155,7 +155,8 @@ async function until(fn, what, ms = 60000, every = 400) {
 
 const ready = await until(() => api('/ready').catch(() => null), '服务就绪', 60000);
 must(ready.checks.database.status === 'ok' && ready.checks.worker.status === 'ok', `服务端就绪：数据库、worker 正常（环境 ${ready.env || 'video'}）`);
-must(ready.checks.llm.status === 'ok' && /qwen4-max/.test(JSON.stringify(ready.checks.llm)), `服务端已接真实模型：${ready.checks.llm.label}（qwen4-max）`);
+const MODEL = ready.checks.llm.model || ''; // the configured SAIG_MODEL, as the server reports it (no name hard-coded here)
+must(ready.checks.llm.status === 'ok' && !!MODEL, `服务端已接真实模型：${ready.checks.llm.label}（${MODEL}）`);
 must(ready.checks.mailbox.status === 'local', '通知通道是本地收件器（不外发）');
 
 // 演示空间 A：本次新拟的活动；演示空间 B：基准样例活动，提前推进到活动结束，用来看一页小结
@@ -219,7 +220,7 @@ const slides = {
     chain: [
       { t: '策划页', sub: '点「开始生成」' },
       { t: 'PlanParts.tsx · start()', sub: 'POST /api/v1/events/{id}/plan', pane: 0, lines: [feGen] },
-      { t: 'events.py 路由', sub: '鉴权 · 模型配额 · 建后台任务', g: 'be' },
+      { t: 'events.py 路由', sub: '鉴权 · 记录模型调用 · 建后台任务', g: 'be' },
       { t: 'worker · _run_plan', sub: 'SAIG 模型 + 结构化校验', pane: 1, lines: [beLlm, beVal] },
       { t: 'SQLite', sub: '存为新版本 Revision', pane: 1, lines: [beSave] },
       { t: '轮询任务', sub: 'GET /api/v1/jobs/{id}', pane: 0, lines: [feWait] }
@@ -246,7 +247,7 @@ const slides = {
   ai: listSlide({
     kicker: '7 · AI 使用与引用', title: 'AI 使用声明与技术来源', mascot: 'vinyl',
     items: [
-      ['大模型 · SAIG qwen4-max', '生成策划案与公众号 / 朋友圈文案；OpenAI 兼容接口，只在服务端调用，密钥不进前端，不发送任何报名信息', '模型'],
+      [`大模型 · SAIG ${MODEL}`, '生成策划案、公众号 / 朋友圈文案、海报标语与小结；OpenAI 兼容接口，只在服务端调用，密钥不进前端，不发送任何报名信息', '模型'],
       ['配音 · 豆包语音合成 3.0', '只用于本视频旁白，不接入产品', '语音'],
       ['确定性排版', '海报标题、日期、地点、二维码由 Pillow + qrcode 按活动数据排版，PDF 用 ReportLab；不交给模型', '开源'],
       ['技术来源', 'FastAPI、SQLAlchemy、Alembic、React、Vite、three.js、Playwright；字体 Noto Serif / Sans SC（OFL-1.1）', '开源'],
@@ -328,7 +329,7 @@ try {
   await st.click(dlg.getByRole('radio', { name: /大模型/ }));
   const llmSt = dlg.getByTestId('llm-status');
   await app.waitForFunction(() => document.querySelector('[data-testid=llm-status]')?.getAttribute('data-status') === 'ok', null, { timeout: 30000 });
-  must(/真实可用/.test(await llmSt.innerText()), '生成引擎：大模型 qwen4-max「真实可用」');
+  must(/真实可用/.test(await llmSt.innerText()), `生成引擎：大模型 ${MODEL}「真实可用」`);
   await st.ring(llmSt);
   await s1;
   await st.unring();
@@ -342,7 +343,7 @@ try {
   console.log(`  SAIG 生成策划案用时 ${((Date.now() - tAsk) / 1000).toFixed(1)} 秒`);
   const plan1 = await api(`/events/${ev0.id}/plan`, { t: A.token });
   const r1 = plan1.revision, p1 = r1.plan;
-  must(r1.source === 'llm' && r1.no === 1 && /qwen4-max/.test(r1.model || ''), `第 1 版来源：大模型 ${r1.model}`);
+  must(r1.source === 'llm' && r1.no === 1 && r1.model === MODEL, `第 1 版来源：大模型 ${r1.model}`);
   must(r1.llm && r1.llm.prompt_tokens > 0 && r1.llm.completion_tokens > 0, `模型调用 ${r1.llm && r1.llm.calls} 次，token ${r1.llm && r1.llm.prompt_tokens}+${r1.llm && r1.llm.completion_tokens}，修复 ${r1.llm && r1.llm.repairs} 次`);
   must(r1.llm.calls <= 2, '模型调用不超过 2 次（最多修复 1 次）');
   SAIG.plan = r1.llm.calls;

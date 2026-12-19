@@ -37,7 +37,19 @@ mkdir -p "$RUN"
 # login keychain item silently; failure simply leaves the gateway "未配置". Never echoed or logged.
 if [ "$PROFILE" != "test" ] && [ -z "${SAIG_API_KEY:-}" ] && ! grep -qs '^SAIG_API_KEY=..*' "$ROOT/.env"; then
   { _saig_x=$-; set +x; } 2>/dev/null
-  _saig_k="$(security find-generic-password -s SAIG-2026-Claude-Code -a qidu -w 2>/dev/null || true)"
+  # keychain item names come from the environment or the git-ignored .env (only these two names are read from it);
+  # no account name lives in the repo; unset → this step is skipped
+  for _kv in SAIG_KEYCHAIN_SERVICE SAIG_KEYCHAIN_ACCOUNT; do
+    if [ -z "$(eval echo "\${$_kv:-}")" ] && [ -f "$ROOT/.env" ]; then
+      _v="$(sed -n "s/^$_kv=//p" "$ROOT/.env" | tail -n 1 | sed -e 's/^["'"'"']//' -e 's/["'"'"']$//')"
+      [ -n "$_v" ] && export "$_kv=$_v"
+    fi
+  done
+  unset _kv _v
+  _saig_k=""
+  if [ -n "${SAIG_KEYCHAIN_SERVICE:-}" ]; then
+    _saig_k="$(security find-generic-password -s "$SAIG_KEYCHAIN_SERVICE" ${SAIG_KEYCHAIN_ACCOUNT:+-a "$SAIG_KEYCHAIN_ACCOUNT"} -w 2>/dev/null || true)"
+  fi
   if [ -n "$_saig_k" ]; then export SAIG_API_KEY="$_saig_k"; fi
   unset _saig_k
   case $_saig_x in *x*) set -x ;; esac

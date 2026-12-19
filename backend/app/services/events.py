@@ -164,6 +164,7 @@ def serialize_event(db: Session, ev: Event) -> dict:
         "budget_cents": ev.budget_cents, "equipment": ev.equipment or {}, "owners": ev.owners or [],
         "registration_deadline": iso(deadline_of(ev)), "retention_days": ev.retention_days,
         "reminders_enabled": ev.reminders_enabled, "schedule_version": ev.schedule_version,
+        "archive_categories": ev.archive_categories or [],
         "published_version": ev.published_version,
         "needs_republish": bool(ev.published_snapshot) and bool(pending_changes(ev)),
         "pending_changes": pending_changes(ev),

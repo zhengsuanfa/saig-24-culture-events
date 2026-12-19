@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, ApiError } from '../../api/client';
+import { api, ApiError, waitJob } from '../../api/client';
 import type { Job, NextAction, Report } from '../../api/types';
 import summaryArt from '../../assets/illustrations/summary-hero.png';
 import vinyl from '../../assets/illustrations/vinyl.png';
@@ -8,11 +8,11 @@ import { Hero } from '../../components/Hero';
 import { Icon } from '../../components/Icon';
 import { ReportStats, SoundBars, Wave } from '../../components/ReportBits';
 import { useToast } from '../../components/Toast';
-import { Avatar, Button, Empty, ErrorBanner, FileMeta, LoadFailed, Modal, Skeleton } from '../../components/ui';
+import { Avatar, Button, Empty, ErrorBanner, FileMeta, LoadFailed, Modal, Skeleton, Tag } from '../../components/ui';
 import { useEventCtx } from '../../lib/context';
 import { EVENT_STATUS, fmtBytes, fmtDateTime, fmtRange, shortHash, shortTitle, subtitleOf } from '../../lib/format';
 import { toApiError, useLoad } from '../../lib/hooks';
-import { exportAndDownload, JOB_LABEL, jobPct } from '../../lib/jobs';
+import { exportAndDownload, JOB_LABEL, jobPct, MODEL_JOB_TIMEOUT_MS } from '../../lib/jobs';
 import type { DownloadInfo } from '../../lib/jobs';
 
 export function ReportPage() {
@@ -24,6 +24,37 @@ export function ReportPage() {
   const [toggling, setToggling] = useState<number | null>(null);
   const [exp, setExp] = useState<{ busy: boolean; job: Job | null; info: DownloadInfo | null; sha: string; error: ApiError | null }>({ busy: false, job: null, info: null, sha: '', error: null });
   const status = EVENT_STATUS[event.status] || { label: event.status, tone: 'gray' };
+  const llmSt = useLoad(() => api.llmStatus(), []);
+  const modelReady = !!llmSt.data && llmSt.data.status !== 'unconfigured';
+  const [ai, setAi] = useState<{ busy: boolean; job: Job | null; error: ApiError | null }>({ busy: false, job: null, error: null });
+  const autoTried = useRef<string>('');
+
+  // the model writes the review/suggestions from aggregate numbers (no names or contacts); the server checks
+  // every number against the statistics, and falls back to the labelled rules template if it cannot
+  const genAi = async () => {
+    setAi({ busy: true, job: null, error: null });
+    try {
+      const j0 = await api.generateSummary(event.id);
+      const j = j0.status === 'succeeded' || j0.status === 'failed' ? j0 : await waitJob(j0.id, (x) => setAi((s) => ({ ...s, job: x })), undefined, 240000);
+      if (j.status === 'failed') throw new ApiError(502, j.error?.code || 'UPSTREAM_FAILED', j.error?.message || '大模型生成小结失败', '', null);
+      setAi({ busy: false, job: null, error: null });
+    } catch (e) {
+      setAi({ busy: false, job: null, error: toApiError(e) });
+    } finally {
+      st.reload();
+    }
+  };
+
+  useEffect(() => {
+    const src = rep?.summary_source;
+    if (!rep || !src || llmSt.data?.engines?.default !== 'llm' || !modelReady) return;
+    if (src.engine !== 'rules' || src.ai_error || rep.review_edited || !rep.stats.registered || ai.busy) return;
+    const key = `${event.id}:${JSON.stringify(rep.stats)}`;
+    if (autoTried.current === key) return; // once per set of numbers; a failure is shown, retry is manual
+    autoTried.current = key;
+    void genAi();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rep, llmSt.data, modelReady]);
 
   const save = async (review_text: string, next_actions: NextAction[]) => {
     const r = await api.saveReport(event.id, { review_text, next_actions });
@@ -49,7 +80,7 @@ export function ReportPage() {
   const exportPdf = async () => {
     setExp({ busy: true, job: null, info: null, sha: '', error: null });
     try {
-      const { material, info } = await exportAndDownload(() => api.reportPdf(event.id), (j) => setExp((s) => ({ ...s, job: j })));
+      const { material, info } = await exportAndDownload(() => api.reportPdf(event.id), (j) => setExp((s) => ({ ...s, job: j })), undefined, MODEL_JOB_TIMEOUT_MS);
       setExp({ busy: false, job: null, info, sha: material.sha256, error: null });
       st.reload();
     } catch (e) {
@@ -133,9 +164,33 @@ export function ReportPage() {
         </section>
 
         <section className="card" aria-labelledby="review-title">
-          <h2 className="card__title card__title--sm" style={{ fontSize: 24 }} id="review-title">
-            现场回顾
-          </h2>
+          <div className="row row--between row--wrap" style={{ gap: 8 }}>
+            <h2 className="card__title card__title--sm" style={{ fontSize: 24 }} id="review-title">
+              现场回顾
+            </h2>
+            <span className="row" style={{ gap: 8 }}>
+              {rep ? (
+                <Tag tone={rep.review_edited ? 'blue' : rep.summary_source.engine === 'llm' ? 'teal' : 'amber'} title={rep.summary_source.engine === 'llm' ? '数字已由服务端逐项核对统计' : '离线模板，只复述统计数字'}>
+                  <span data-testid="report-source">{rep.review_edited ? '组织者编辑' : rep.summary_source.label}</span>
+                </Tag>
+              ) : null}
+              {modelReady ? (
+                <Button size="sm" icon="sparkle" onClick={genAi} busy={ai.busy} data-testid="report-ai">
+                  {ai.busy ? (ai.job ? `${JOB_LABEL[ai.job.status] || '生成中'}…` : '大模型生成中…') : rep?.summary_source.engine === 'llm' ? 'AI 重新生成' : 'AI 生成小结'}
+                </Button>
+              ) : null}
+            </span>
+          </div>
+          <div aria-live="polite">
+            {ai.error ? <div className="mt-8"><ErrorBanner error={ai.error} onRetry={genAi} title="大模型生成小结失败，当前显示规则模板" /></div> : null}
+            {!ai.error && rep?.summary_source.ai_error ? (
+              <div className="banner banner--warn mt-8" data-testid="report-ai-error">
+                <Icon name="info" size={20} />
+                <div className="banner__body">大模型生成失败：{rep.summary_source.ai_error}。当前为规则模板，可点「AI 生成小结」重试。</div>
+              </div>
+            ) : null}
+            {rep?.summary_source.stale_ai && !ai.busy ? <p className="muted mt-8" style={{ fontSize: 13.5 }}>统计数字已变化，原 AI 小结已失效，显示规则模板。</p> : null}
+          </div>
           <p className="mt-12" style={{ whiteSpace: 'pre-wrap', fontSize: 16, lineHeight: 1.85 }} data-testid="report-review">
             {rep ? rep.review_text || <span className="muted">尚未填写现场回顾，点击右上角「编辑小结」补充。</span> : '…'}
           </p>
@@ -164,7 +219,13 @@ export function ReportPage() {
           {rep && rep.suggestions.length ? (
             <div className="mt-24">
               <div className="section-title" style={{ fontSize: 18, marginBottom: 10 }}>
-                <Icon name="sparkle" size={20} /> 系统建议
+                {rep.summary_source.engine === 'llm' ? (
+                  <>
+                    <Icon name="sparkle" size={20} /> AI 改进建议
+                  </>
+                ) : (
+                  '改进建议（规则模板）'
+                )}
               </div>
               <div className="stack" style={{ gap: 8 }} data-testid="report-suggestions">
                 {rep.suggestions.map((s, i) => (

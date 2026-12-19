@@ -35,6 +35,11 @@ def _env(name: str, default: str = "") -> str:
     return os.environ.get(name, default)
 
 
+def _env_or(name: str, default: str) -> str:
+    """Like _env, but an empty value (e.g. `ORG_NAME=` copied from .env.example) also means the default."""
+    return os.environ.get(name) or default
+
+
 @dataclass
 class Settings:
     env: str
@@ -72,6 +77,14 @@ class Settings:
     register_rate_per_min: int
     demo_rate_per_hour: int
     max_upload_bytes: int
+    org_name: str
+    org_footer: str
+    mail_from: str
+    engine_default: str
+    demo_engine: str
+    judge_plan_engine: str
+    auto_ai_copy: bool
+    unit_prices_file: Path
     extra: dict = field(default_factory=dict)
 
     @property
@@ -130,4 +143,30 @@ def get_settings() -> Settings:
         register_rate_per_min=int(_env("REGISTER_RATE_PER_MIN", "240")),
         demo_rate_per_hour=int(_env("DEMO_RATE_PER_HOUR", "60")),
         max_upload_bytes=int(_env("MAX_UPLOAD_BYTES", str(8 * 1024 * 1024))),
+        # organiser identity shown on posters, PDFs and notifications
+        org_name=_env_or("ORG_NAME", "墨以文化"),
+        org_footer=_env_or("ORG_FOOTER", "主办：墨以文化 · 武汉市江岸区"),
+        mail_from=_env_or("MAIL_FROM", "墨以文化活动通知 <notice@saig24.local>"),
+        # which engine writes plans / copy / summaries: auto = the model when SAIG is configured, else the
+        # labelled rules engine. DEMO_ENGINE: judge demo loading; JUDGE_PLAN_ENGINE: judge case 24-01.
+        engine_default=_engine(_env_or("ENGINE_DEFAULT", "auto")),
+        demo_engine=_engine(_env_or("DEMO_ENGINE", "auto")),
+        judge_plan_engine=_engine(_env_or("JUDGE_PLAN_ENGINE", "auto")),
+        auto_ai_copy=_env_or("AUTO_AI_COPY", "1") != "0",
+        unit_prices_file=Path(_env_or("PLAN_UNIT_PRICES_FILE", str(REPO_ROOT / "backend" / "app" / "data" / "unit_prices.json"))),
     )
+
+
+def _engine(v: str) -> str:
+    v = (v or "auto").strip().lower()
+    if v not in ("auto", "llm", "rules"):
+        raise ValueError(f"engine setting must be auto | llm | rules, got {v!r}")
+    return v
+
+
+def resolve_engine(setting: str) -> str:
+    """auto → 'llm' when the model gateway is configured, else 'rules' (always labelled as such)."""
+    s = get_settings()
+    if setting == "auto":
+        return "llm" if s.llm_configured else "rules"
+    return setting

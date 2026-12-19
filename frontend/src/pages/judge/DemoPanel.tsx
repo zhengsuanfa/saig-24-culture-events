@@ -7,7 +7,7 @@ import type { IconName } from '../../components/Icon';
 import { Button, ConfirmDialog, ErrorBanner, FileMeta, Tag } from '../../components/ui';
 import { fmtDateTime, fmtMs, fmtStamp, shortHash } from '../../lib/format';
 import { toApiError } from '../../lib/hooks';
-import { exportAndDownload } from '../../lib/jobs';
+import { exportAndDownload, MODEL_JOB_TIMEOUT_MS } from '../../lib/jobs';
 
 type Timed = { at: string; ms: number; ok: boolean; error?: ApiError; node?: ReactNode };
 type Btn = { label: string; testId: string; run: () => Promise<ReactNode>; variant?: 'primary' | 'outline' | 'soft' };
@@ -327,7 +327,7 @@ export function DemoPanel({ demo, state, onCreate, onReset, onChanged }: { demo:
               label: '导出小结 PDF',
               testId: 'judge-export-report',
               run: async () => {
-                const { material, info } = await exportAndDownload(() => api.reportPdf(demo!.event_id));
+                const { material, info } = await exportAndDownload(() => api.reportPdf(demo!.event_id), undefined, undefined, MODEL_JOB_TIMEOUT_MS);
                 return <FileMeta info={info} expected={material.sha256} />;
               },
             },

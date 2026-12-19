@@ -13,6 +13,7 @@ from ..db import get_db
 from ..deps import Principal, principal
 from ..errors import Conflict, NotFound, ValidationFailed
 from ..models import AuditLog, Event, Material, MessageOutbox, Revision, Task
+from ..config import get_settings, resolve_engine
 from ..schemas import CopyGenerateIn, CopyIn, EventIn, EventPatch, PlanGenerateIn, PlanSaveIn, PrepToggleIn
 from ..services import jobs as jobsvc
 from ..services import llm, materials, notify, planner
@@ -93,7 +94,7 @@ def duplicate(event_id: str, request: Request, p: Principal = Depends(principal)
     src = get_event(db, p.space.id, event_id)
     fields = {k: getattr(src, k) for k in ("title", "subtitle", "theme", "start_at", "end_at", "timezone", "checkin_time", "location",
                                            "meet_point", "fee_cents", "capacity", "budget_cents", "equipment", "owners",
-                                           "registration_deadline", "retention_days")}
+                                           "registration_deadline", "retention_days", "archive_categories")}
     ev = create_event(db, p.space, fields, slug_hint="copy")
     rev = db.scalar(select(Revision).where(Revision.event_id == src.id).order_by(Revision.no.desc()).limit(1))
     if rev:
@@ -125,9 +126,12 @@ def publish(event_id: str, request: Request, p: Principal = Depends(principal), 
         superseded = notify.supersede_old(db, ev, now) if changed else 0
         scheduled = notify.schedule_reminders_all(db, ev, now)
     job = jobsvc.create_job(db, p.space.id, ev.id, "materials.generate", {"source": "published"})
-    audit(db, p, ev, "event.publish", f"v{ev.published_version} schedule_v{ev.schedule_version} superseded={superseded}", request)
+    copy_job = jobsvc.queue_ai_copy(db, p.space, ev, "publish")  # model copy + poster lines when SAIG is the engine
+    audit(db, p, ev, "event.publish", f"v{ev.published_version} schedule_v{ev.schedule_version} superseded={superseded}"
+          + (" ai_copy" if copy_job else ""), request)
     db.commit()
-    return {"event": serialize_event(db, ev), "superseded": superseded, "scheduled": scheduled, "materials_job": jobsvc.serialize_job(job)}
+    return {"event": serialize_event(db, ev), "superseded": superseded, "scheduled": scheduled, "materials_job": jobsvc.serialize_job(job),
+            "copy_job": jobsvc.serialize_job(copy_job) if copy_job else None}
 
 
 # ---- plan ----------------------------------------------------------------------
@@ -168,7 +172,8 @@ def get_plan(event_id: str, p: Principal = Depends(principal), db: Session = Dep
             cur["plan"]["checks"] = plan_now["checks"]
         cur["validation"] = live
     return {"revision": cur, "revisions": [serialize_revision(r, full=False) for r in revs],
-            "engines": {"rules": {"status": "ok", "detail": "规则引擎（离线，非大模型），按名额/设备/时段/预算计算"}, "llm": llm.status(db=db)}}
+            "engines": {"rules": {"status": "ok", "detail": "规则引擎（离线，非大模型），模型不可用时的降级方案"}, "llm": llm.status(db=db),
+                        "default": resolve_engine(get_settings().engine_default)}}
 
 
 @router.post("/events/{event_id}/plan", status_code=202, summary="Generate a plan (async job). engine=rules|llm")
@@ -247,7 +252,10 @@ def materials_payload(db: Session, ev: Event) -> dict:
     from ..models import Job
     lj = db.scalar(select(Job).where(Job.event_id == ev.id, Job.kind == "materials.generate").order_by(Job.created_at.desc()).limit(1))
     last_job = {"id": lj.id, "status": lj.status, "error": lj.error, "created_at": iso(lj.created_at)} if lj else None
-    return {"items": items, "last_job": last_job, "copy": {"wechat": ev.copy_wechat, "moments": ev.copy_moments,
+    cj = db.scalar(select(Job).where(Job.event_id == ev.id, Job.kind == "copy.generate").order_by(Job.created_at.desc()).limit(1))
+    copy_job = {"id": cj.id, "status": cj.status, "error": cj.error, "created_at": iso(cj.created_at),
+                "auto": (cj.params or {}).get("auto")} if cj else None
+    return {"items": items, "last_job": last_job, "copy_job": copy_job, "copy": {"wechat": ev.copy_wechat, "moments": ev.copy_moments,
                                      "source": materials.copy_label(ev), "engine": "manual" if ev.copy_edited else (ev.copy_source or "rules"),
                                      "edited": ev.copy_edited, "llm": ev.copy_meta if ev.copy_source == "llm" else None},
             "stale": stale, "register_url": materials.register_url(ev.slug)}
@@ -276,8 +284,9 @@ def get_materials(event_id: str, p: Principal = Depends(principal), db: Session 
 def gen_materials(event_id: str, p: Principal = Depends(principal), db: Session = Depends(get_db)):
     ev = get_event(db, p.space.id, event_id)
     job = jobsvc.create_job(db, p.space.id, ev.id, "materials.generate", {"source": "draft"})
+    copy_job = jobsvc.queue_ai_copy(db, p.space, ev, "materials")
     db.commit()
-    return jobsvc.serialize_job(job)
+    return {**jobsvc.serialize_job(job), "copy_job": jobsvc.serialize_job(copy_job) if copy_job else None}
 
 
 @router.put("/events/{event_id}/materials/copy", summary="Save edited copy (must still state time/place/fee/capacity)")

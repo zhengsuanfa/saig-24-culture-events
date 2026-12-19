@@ -34,10 +34,18 @@ THEME_ACTIVITIES: List[Tuple[re.Pattern, str, str, str]] = [
     (re.compile(r"音乐|戏曲|汉剧|楚剧|演出"), "现场欣赏", "互动交流", "近距离欣赏本地表演并与表演者交流"),
 ]
 
-UNIT_PRICES = {  # 估算单价（分）, documented in README as estimates, editable in the plan
-    "地图打印": 200, "电池": 300, "防风罩": 1500, "急救包": 6000, "饮用水": 200, "雨衣": 800,
-    "签到胸牌": 150, "活动保险": 500, "物料备用金": 0,
-}
+def unit_prices() -> Dict[str, int]:
+    """估算单价（分） for the rules engine (a labelled fallback), read from PLAN_UNIT_PRICES_FILE so they are
+    configuration, not code. Every budget line built from them is marked 「估算单价」 and editable in the plan."""
+    import json
+
+    from ..config import get_settings
+    path = get_settings().unit_prices_file
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise RuntimeError(f"估算单价文件不可读：{path}（PLAN_UNIT_PRICES_FILE）：{e}") from e
+    return {k: int(v) for k, v in data.items() if not k.startswith("_")}
 
 
 def _hm(dt: datetime) -> str:
@@ -152,8 +160,9 @@ def rules_plan(ev) -> dict:
         budget_items.append(("雨衣", math.ceil(ev.capacity * 0.25), "按 25% 备用"))
         budget_items.append(("活动保险", ev.capacity + staff, "户外活动建议投保"))
     budget_items.append(("签到胸牌", ev.capacity, "按名额"))
-    items = [{"name": n, "qty": q, "unit_cents": UNIT_PRICES[n], "subtotal_cents": q * UNIT_PRICES[n],
-              "note": f"{note}；估算单价"} for n, q, note in budget_items]
+    prices = unit_prices()
+    items = [{"name": n, "qty": q, "unit_cents": prices.get(n, 0), "subtotal_cents": q * prices.get(n, 0),
+              "note": f"{note}；" + ("估算单价" if n in prices else "单价未配置（PLAN_UNIT_PRICES_FILE）")} for n, q, note in budget_items]
     limit = ev.budget_cents
     # keep within limit: drop optional items from the end if necessary
     optional = {"签到胸牌", "防风罩", "活动保险"}

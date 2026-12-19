@@ -17,6 +17,17 @@ class LoginIn(Strict):
     password: str = Field(min_length=1, max_length=200)
 
 
+def _clean_categories(v: List[str]) -> List[str]:
+    out = []
+    for c in v:
+        c = (c or "").strip()
+        if not c or len(c) > 20:
+            raise ValueError("归档分类每项 1–20 字")
+        if c not in out:
+            out.append(c)
+    return out
+
+
 class EventIn(Strict):
     title: str = Field(min_length=2, max_length=60)
     subtitle: str = Field(default="", max_length=60)
@@ -34,6 +45,12 @@ class EventIn(Strict):
     owners: List[str] = Field(default_factory=list, max_length=10)
     registration_deadline: Optional[datetime] = None
     retention_days: int = Field(default=30, ge=1, le=365)
+    archive_categories: List[str] = Field(default_factory=list, max_length=8, description="现场归档的作品/声音分类，按活动配置")
+
+    @field_validator("archive_categories")
+    @classmethod
+    def _cats(cls, v):
+        return _clean_categories(v)
 
     @field_validator("start_at", "end_at", "registration_deadline")
     @classmethod
@@ -73,6 +90,12 @@ class EventPatch(Strict):
     registration_deadline: Optional[datetime] = None
     retention_days: Optional[int] = Field(default=None, ge=1, le=365)
     reminders_enabled: Optional[bool] = None
+    archive_categories: Optional[List[str]] = Field(default=None, max_length=8)
+
+    @field_validator("archive_categories")
+    @classmethod
+    def _cats(cls, v):
+        return None if v is None else _clean_categories(v)
 
     @field_validator("start_at", "end_at", "registration_deadline")
     @classmethod
@@ -151,6 +174,10 @@ class PlanModel(BaseModel):
     rain_plan: List[str] = Field(min_length=1, max_length=10)
     safety_plan: List[str] = Field(min_length=1, max_length=12)
     checks: List[PlanCheck] = Field(default_factory=list)
+
+
+class SummaryGenerateIn(Strict):
+    instructions: str = Field(default="", max_length=300)
 
 
 class PlanGenerateIn(Strict):

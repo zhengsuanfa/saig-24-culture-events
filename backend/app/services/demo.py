@@ -55,6 +55,8 @@ def event_fields(ev_json: dict) -> dict:
         "fee_cents": int(round(float(ev_json.get("fee", 0)) * 100)), "capacity": int(ev_json["capacity"]),
         "budget_cents": int(ev_json.get("budget_cents", DEMO_BUDGET_CENTS)), "equipment": ev_json.get("equipment", {}),
         "owners": ev_json.get("owners", DEMO_OWNERS), "registration_deadline": None, "retention_days": int(ev_json.get("retention_days", 30)),
+        # check-in archive kinds come from the material (its "sounds" block), not from the app
+        "archive_categories": list(ev_json.get("archive_categories") or (ev_json.get("sounds") or {}).keys())[:8],
     }
 
 
@@ -68,10 +70,20 @@ def new_space(db: Session) -> Space:
     return sp
 
 
-def build_event(db: Session, sp: Space, ev_json: dict, publish: bool = True, slug_hint: str = "lihuangpi") -> Event:
+def build_event(db: Session, sp: Space, ev_json: dict, publish: bool = True, slug_hint: str = "lihuangpi",
+                engine: Optional[str] = None) -> Event:
+    """engine: None = DEMO_ENGINE setting (auto → the model when SAIG is configured). With the model, the plan is
+    written by a worker job (fallback_rules: a model failure saves a rules plan labelled 「模型失败后降级」)."""
+    from ..config import get_settings, resolve_engine
     ev = create_event(db, sp, event_fields(ev_json), slug_hint=slug_hint)
-    plan, validation = planner.validate_plan(planner.rules_plan(ev), ev)
-    jobsvc.save_revision(db, ev, plan, validation, "rules", None, "演示载入：规则引擎生成")
+    engine = engine or resolve_engine(get_settings().demo_engine)
+    if engine == "llm":
+        jobsvc.count_llm_call(db, sp)
+        jobsvc.create_job(db, sp.id, ev.id, "plan.generate", {"engine": "llm", "fallback_rules": True, "instructions": ""})
+    else:
+        plan, validation = planner.validate_plan(planner.rules_plan(ev), ev)
+        why = "大模型未配置" if not get_settings().llm_configured else f"DEMO_ENGINE={get_settings().demo_engine}"
+        jobsvc.save_revision(db, ev, plan, validation, "rules", None, f"演示载入：规则引擎生成（{why}）")
     if publish:
         ev.published_snapshot = snapshot(ev)
         ev.published_version = 1
@@ -99,11 +111,14 @@ def import_registrations(db: Session, ev: Event, rows: List[dict], key_prefix: s
     return results
 
 
-def load_demo(db: Session, sp: Space) -> Event:
+def load_demo(db: Session, sp: Space, engine: Optional[str] = None) -> Event:
+    from ..config import get_settings, resolve_engine
     ev_json = json.loads(read_fixture("event.json", sp.id, db))
-    ev = build_event(db, sp, ev_json)
+    engine = engine or resolve_engine(get_settings().demo_engine)
+    ev = build_event(db, sp, ev_json, engine=engine)
     db.commit()
     render_now(db, ev)
+    jobsvc.queue_ai_copy(db, sp, ev, "demo", engine=engine)  # model copy + poster lines (re-renders the poster when done)
     db.commit()
     import_registrations(db, ev, csv_rows(read_fixture("registrations.csv", sp.id, db)), f"demo-{sp.id}-base")
     db.refresh(ev)

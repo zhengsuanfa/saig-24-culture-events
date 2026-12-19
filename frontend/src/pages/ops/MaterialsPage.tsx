@@ -27,6 +27,8 @@ export function MaterialsPage() {
   const [dl, setDl] = useState<{ info: DownloadInfo | null; sha: string; error: ApiError | null; busy: string }>({ info: null, sha: '', error: null, busy: '' });
   const taRef = useRef<HTMLTextAreaElement>(null);
   const [editing, setEditing] = useState(false);
+  const llmSt = useLoad(() => api.llmStatus(), []);
+  const [ai, setAi] = useState<{ busy: boolean; job: Job | null; error: ApiError | null }>({ busy: false, job: null, error: null });
 
   useEffect(() => {
     if (data) setDraft({ wechat: data.copy.wechat || '', moments: data.copy.moments || '' });
@@ -51,6 +53,13 @@ export function MaterialsPage() {
   useInterval(() => {
     if (Date.now() < pollUntil && !gen.busy) st.reload();
   }, stale && !bgFailed && !event.needs_republish ? 3000 : null);
+  // publishing (model configured) also queues a model copy job that rewrites copy + poster banner line
+  const autoCopy = data?.copy_job && !ai.busy ? data.copy_job : null;
+  const autoCopyRunning = !!autoCopy && (autoCopy.status === 'queued' || autoCopy.status === 'running');
+  useInterval(() => {
+    if (!gen.busy) st.reload();
+  }, autoCopyRunning ? 3000 : null);
+  const posterSource = poster?.meta?.poster_copy;
 
   const insert = (text: string) => {
     const ta = taRef.current;
@@ -79,8 +88,6 @@ export function MaterialsPage() {
     }
   };
 
-  const llmSt = useLoad(() => api.llmStatus(), []);
-  const [ai, setAi] = useState<{ busy: boolean; job: Job | null; error: ApiError | null }>({ busy: false, job: null, error: null });
   const aiCopy = async () => {
     if (dirty && !window.confirm('当前文案有未保存的修改，模型生成会覆盖页面上的草稿。继续？')) return;
     setAi({ busy: true, job: null, error: null });
@@ -219,6 +226,18 @@ export function MaterialsPage() {
           </div>
         ) : null}
         <div aria-live="polite">
+          {autoCopyRunning ? (
+            <div className="banner banner--ok mt-8" data-testid="copy-auto-running">
+              <span className="spinner" aria-hidden="true" />
+              <div className="banner__body">大模型正在按当前活动信息改写文案和海报标语（{autoCopy!.auto === 'publish' ? '发布后自动触发' : '自动触发'}），完成后自动刷新；在此之前显示的是规则模板。</div>
+            </div>
+          ) : null}
+          {autoCopy?.status === 'failed' && data?.copy.engine !== 'llm' && !ai.error ? (
+            <div className="banner banner--warn mt-8" data-testid="copy-auto-failed">
+              <Icon name="info" size={20} />
+              <div className="banner__body">大模型写文案失败：{autoCopy.error?.message || '未知错误'}。当前为规则模板，可点「用模型写文案」重试。</div>
+            </div>
+          ) : null}
           {gen.error ? <ErrorBanner error={gen.error} onRetry={regenerate} title="重新生成失败" /> : null}
           {ai.error ? <ErrorBanner error={ai.error} onRetry={aiCopy} title="模型生成文案失败（未改动现有文案）" /> : null}
         </div>
@@ -248,6 +267,11 @@ export function MaterialsPage() {
         <div className="card__head">
           <h2 className="card__title" id="poster-title">
             海报预览
+            {posterSource ? (
+              <span className={`tag ${posterSource.source === 'llm' ? 'tag--teal' : 'tag--amber'}`} style={{ marginLeft: 10, fontSize: 13, verticalAlign: 'middle' }} title="标题、日期、地点、费用与二维码按活动数据排版；横幅标语与插画由此来源给出" data-testid="poster-source">
+                标语：{posterSource.label}
+              </span>
+            ) : null}
           </h2>
           <Menu
             trigger={({ open, toggle, id }) => (

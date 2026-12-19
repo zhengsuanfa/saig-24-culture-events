@@ -81,6 +81,8 @@ class Event(Base):
     copy_meta: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
     review_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     next_actions: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
+    archive_categories: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)  # check-in archive kinds, per event
+    summary_ai: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)  # model-written summary + stats hash + trace
     purged_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)

@@ -28,7 +28,7 @@ def main() -> int:
     with session_scope() as db:
         sp = db.get(Space, ORG_ID)
         if sp is None:
-            sp = Space(id=ORG_ID, kind="org", name="墨以文化", clock_mode="system", created_at=utcnow())
+            sp = Space(id=ORG_ID, kind="org", name=s.org_name, clock_mode="system", created_at=utcnow())
             db.add(sp)
             db.flush()
         u = db.scalar(select(User).where(User.username == s.organizer_username))

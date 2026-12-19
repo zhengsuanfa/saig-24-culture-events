@@ -1,36 +1,36 @@
-<testsuites id="" name="" tests="17" failures="0" skipped="0" errors="0" time="60.06179">
-<testsuite name="judge.spec.ts" timestamp="2026-12-19T09:19:40.888Z" hostname="" tests="4" failures="0" skipped="0" time="14.624" errors="0">
-<testcase name="评委页：首屏信息 → 8 个演示动作逐个真实执行" classname="judge.spec.ts" time="7.052">
+<testsuites id="" name="" tests="17" failures="0" skipped="0" errors="0" time="61.329819">
+<testsuite name="judge.spec.ts" timestamp="2026-12-19T10:03:04.812Z" hostname="" tests="4" failures="0" skipped="0" time="15.892" errors="0">
+<testcase name="评委页：首屏信息 → 8 个演示动作逐个真实执行" classname="judge.spec.ts" time="6.18">
 </testcase>
-<testcase name="评委页：单题实测与批量重测，输入/原始结果/预期/判定分开；导出 JSON" classname="judge.spec.ts" time="4.543">
+<testcase name="评委页：单题实测与批量重测，输入/原始结果/预期/判定分开；导出 JSON" classname="judge.spec.ts" time="5.675">
 </testcase>
-<testcase name="评委页 390 / 320 宽度无横向溢出" classname="judge.spec.ts" time="1.465">
+<testcase name="评委页 390 / 320 宽度无横向溢出" classname="judge.spec.ts" time="1.529">
 </testcase>
-<testcase name="评委页重置只清本次演示（需确认）" classname="judge.spec.ts" time="1.564">
+<testcase name="评委页重置只清本次演示（需确认）" classname="judge.spec.ts" time="2.508">
 </testcase>
 </testsuite>
-<testsuite name="motion.spec.ts" timestamp="2026-12-19T09:19:40.888Z" hostname="" tests="7" failures="0" skipped="0" time="14.024" errors="0">
-<testcase name="运营端主视觉 › WebGL 不可用：静态回退，策划页照常可用，不加载 three.js，无报错" classname="motion.spec.ts" time="1.563">
+<testsuite name="motion.spec.ts" timestamp="2026-12-19T10:03:04.812Z" hostname="" tests="7" failures="0" skipped="0" time="16.201" errors="0">
+<testcase name="运营端主视觉 › WebGL 不可用：静态回退，策划页照常可用，不加载 three.js，无报错" classname="motion.spec.ts" time="1.475">
 </testcase>
-<testcase name="运营端主视觉 › 减少动态：不加载 three.js、无 rAF 循环、模块切换无过渡" classname="motion.spec.ts" time="3.073">
+<testcase name="运营端主视觉 › 减少动态：不加载 three.js、无 rAF 循环、模块切换无过渡" classname="motion.spec.ts" time="3.393">
 </testcase>
-<testcase name="运营端主视觉 › WebGL：装饰性画布不挡控件、离屏/隐藏暂停、切换模块释放上下文、无报错" classname="motion.spec.ts" time="4.708">
+<testcase name="运营端主视觉 › WebGL：装饰性画布不挡控件、离屏/隐藏暂停、切换模块释放上下文、无报错" classname="motion.spec.ts" time="5.016">
 <properties>
-<property name="motion" value="drawCalls=2 cpuMsPerFrame=0.087 dprRatio=1.00">
+<property name="motion" value="drawCalls=2 cpuMsPerFrame=0.093 dprRatio=1.00">
 </property>
 </properties>
 </testcase>
-<testcase name="小结页主视觉（高 DPR 屏） › 小结页 1440px@3x：同一主视觉，像素比封顶 2，不横向溢出" classname="motion.spec.ts" time="1.319">
+<testcase name="小结页主视觉（高 DPR 屏） › 小结页 1440px@3x：同一主视觉，像素比封顶 2，不横向溢出" classname="motion.spec.ts" time="2.044">
 </testcase>
-<testcase name="小结页主视觉（高 DPR 屏） › 小结页 1280px@3x：同一主视觉，像素比封顶 2，不横向溢出" classname="motion.spec.ts" time="1.096">
+<testcase name="小结页主视觉（高 DPR 屏） › 小结页 1280px@3x：同一主视觉，像素比封顶 2，不横向溢出" classname="motion.spec.ts" time="1.855">
 </testcase>
-<testcase name="公众报名页轻量动效 › 456px：用途告知与同意完整可见、提交按钮 ≥44px、无横向溢出" classname="motion.spec.ts" time="1.137">
+<testcase name="公众报名页轻量动效 › 456px：用途告知与同意完整可见、提交按钮 ≥44px、无横向溢出" classname="motion.spec.ts" time="1.308">
 </testcase>
-<testcase name="公众报名页轻量动效 › 320px：用途告知与同意完整可见、提交按钮 ≥44px、无横向溢出" classname="motion.spec.ts" time="1.128">
+<testcase name="公众报名页轻量动效 › 320px：用途告知与同意完整可见、提交按钮 ≥44px、无横向溢出" classname="motion.spec.ts" time="1.11">
 </testcase>
 </testsuite>
-<testsuite name="ops.spec.ts" timestamp="2026-12-19T09:19:40.888Z" hostname="" tests="4" failures="0" skipped="0" time="22.675" errors="0">
-<testcase name="策划 → 宣传素材（下载海报 PNG/PDF，解码二维码）→ 报名管理 → 小结 PDF" classname="ops.spec.ts" time="7.409">
+<testsuite name="ops.spec.ts" timestamp="2026-12-19T10:03:04.812Z" hostname="" tests="4" failures="0" skipped="0" time="21.793" errors="0">
+<testcase name="策划 → 宣传素材（下载海报 PNG/PDF，解码二维码）→ 报名管理 → 小结 PDF" classname="ops.spec.ts" time="9.191">
 <system-err>
 <![CDATA[Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
 Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
@@ -38,21 +38,21 @@ Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parame
 ]]>
 </system-err>
 </testcase>
-<testcase name="改期 15:00 → 提示重新发布 → 发布后海报与报名页同步，旧提醒作废" classname="ops.spec.ts" time="6.36">
+<testcase name="改期 15:00 → 提示重新发布 → 发布后海报与报名页同步，旧提醒作废" classname="ops.spec.ts" time="6.441">
 <system-err>
 <![CDATA[Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
 ]]>
 </system-err>
 </testcase>
-<testcase name="新活动尚无海报：不显示「海报基于旧版本」；发布后渲染期间也不显示，海报出现后可下载" classname="ops.spec.ts" time="6.277">
+<testcase name="新活动尚无海报：不显示「海报基于旧版本」；发布后渲染期间也不显示，海报出现后可下载" classname="ops.spec.ts" time="3.537">
 </testcase>
-<testcase name="未登录访问管理页跳转登录；越权活动显示无权限" classname="ops.spec.ts" time="2.629">
+<testcase name="未登录访问管理页跳转登录；越权活动显示无权限" classname="ops.spec.ts" time="2.624">
 </testcase>
 </testsuite>
-<testsuite name="register.spec.ts" timestamp="2026-12-19T09:19:40.888Z" hostname="" tests="2" failures="0" skipped="0" time="5.726" errors="0">
-<testcase name="公众手机报名 /events/:slug/register › 同意校验 → 报名成功回执 → 重复被拒 → 取消 → 重新报名" classname="register.spec.ts" time="3.797">
+<testsuite name="register.spec.ts" timestamp="2026-12-19T10:03:04.812Z" hostname="" tests="2" failures="0" skipped="0" time="5.228" errors="0">
+<testcase name="公众手机报名 /events/:slug/register › 同意校验 → 报名成功回执 → 重复被拒 → 取消 → 重新报名" classname="register.spec.ts" time="3.364">
 </testcase>
-<testcase name="公众手机报名 /events/:slug/register › 满员与 320px 宽度可用" classname="register.spec.ts" time="1.929">
+<testcase name="公众手机报名 /events/:slug/register › 满员与 320px 宽度可用" classname="register.spec.ts" time="1.864">
 </testcase>
 </testsuite>
 </testsuites>

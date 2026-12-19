@@ -92,7 +92,7 @@ def test_validator_rejects_bad_structure():
 def test_poster_render_checks_glyphs_and_margins():
     info = {"title_main": "听见黎黄陂路", "title_sub": "街巷声音采集工作坊", "date_line": "2026.12.26 14:00–16:00",
             "location": "黎黄陂路街区模拟集合点", "fee_line": "免费 · 限24人 · 13:40 签到",
-            "register_url": "http://127.0.0.1:6124/events/x-1/register", "illustration": True}
+            "register_url": "http://127.0.0.1:6124/events/x-1/register", "art": "street"}
     png, pdf, texts = render.render_poster(info)
     assert png[:8] == b"\x89PNG\r\n\x1a\n" and pdf[:5] == b"%PDF-"
     from app.judge.runner import pdf_text, qr_decode
@@ -115,7 +115,7 @@ def test_long_poster_title_breaks_into_two_lines_inside_the_safe_area():
     from app.judge.runner import pdf_text, qr_decode
     info = {"title_main": "江岸老照片里的“汉口之夏”·一元街社区夜话会", "title_sub": "翻一本旧相册，讲一段老街坊",
             "date_line": "2027.01.16 18:30–20:30", "location": "江岸区一元街社区文化活动室", "fee_line": "免费 · 限20人 · 18:10 签到",
-            "register_url": "http://127.0.0.1:6124/events/x-2/register", "illustration": False}
+            "register_url": "http://127.0.0.1:6124/events/x-2/register", "art": "waveform"}
     ops = render.poster_scene(info)
     assert render.check_scene(ops) == []
     titles = [o for o in ops if o[0] == "text" and o[4] == "serif_black"]
@@ -141,7 +141,7 @@ def test_poster_pdf_embeds_each_weight_as_its_own_font():
     import pypdf
     info = {"title_main": "听见黎黄陂路", "title_sub": "街巷声音采集工作坊", "date_line": "2026.12.26 14:00–16:00",
             "location": "黎黄陂路街区模拟集合点", "fee_line": "免费 · 限24人 · 13:40 签到",
-            "register_url": "http://127.0.0.1:6124/events/lihuangpi-abc123/register", "illustration": True}
+            "register_url": "http://127.0.0.1:6124/events/lihuangpi-abc123/register", "art": "street"}
     _, pdf, _ = render.render_poster(info)
     page = pypdf.PdfReader(io.BytesIO(pdf)).pages[0]
     names = [str(f.get_object()["/BaseFont"]).split("+")[-1] for f in page["/Resources"]["/Font"].values()
@@ -191,7 +191,10 @@ def test_suggestions_are_data_driven():
           "reminders": {"confirmation": {"targets": 20, "delivered": 20}, "reminder": {"targets": 20, "delivered": 19}},
           "sounds": {"total": 36, "by_category": [{"category": "脚步声", "count": 16}, {"category": "门铃声", "count": 12}, {"category": "风声", "count": 8}]}}
     texts = " ".join(s["text"] + s["basis"] for s in suggestions(st, 6))
-    assert "未到 2 人" in texts and "90%" in texts and "防风罩" in texts and "1 人未确认送达" in texts
+    assert "未到 2 人" in texts and "90%" in texts and "1 人未确认送达" in texts
+    # the 风声→防风罩 special case was theme-specific hard-coding (removed per the de-hardcoding checklist);
+    # theme-aware advice now comes from the model summary, the rules fallback only restates the numbers
+    assert "防风罩" not in texts and "共 36 份 / 6 组" in texts
 
 
 def test_dotenv_never_loads_voice_over_credentials(tmp_path, monkeypatch):
@@ -233,3 +236,56 @@ def test_qr_decode_falls_back_when_classic_detector_misses(monkeypatch):
     monkeypatch.undo()
     assert decode_qr(blank.getvalue()) == (None, "none")
     assert decode_qr(b"not a png") == (None, "unreadable")
+
+
+def test_rules_unit_prices_come_from_config_file(tmp_path, monkeypatch):
+    """估算单价 are configuration (PLAN_UNIT_PRICES_FILE), every line says so, and an unreadable file is an error."""
+    import dataclasses
+    import json as _json
+    from types import SimpleNamespace
+
+    from app import config
+    from app.services import planner
+    f = tmp_path / "prices.json"
+    f.write_text(_json.dumps({"_note": "x", "急救包": 9900, "饮用水": 100}), encoding="utf-8")
+    s = dataclasses.replace(config.get_settings(), unit_prices_file=f)
+    monkeypatch.setattr(config, "get_settings", lambda: s)
+    assert planner.unit_prices() == {"急救包": 9900, "饮用水": 100}
+    ev = SimpleNamespace(title="江滩夜听", subtitle="", theme="", capacity=10, equipment={}, owners=["甲"], budget_cents=0,
+                         location="汉口江滩", meet_point="", checkin_time="", timezone="Asia/Shanghai", fee_cents=0,
+                         start_at=__import__("datetime").datetime(2027, 1, 16, 10, 30, tzinfo=__import__("datetime").timezone.utc),
+                         end_at=__import__("datetime").datetime(2027, 1, 16, 12, 30, tzinfo=__import__("datetime").timezone.utc))
+    items = {i["name"]: i for i in planner.rules_plan(ev)["budget"]["items"]}
+    assert items["急救包"]["unit_cents"] == 9900 and items["急救包"]["note"].endswith("估算单价")
+    assert items["签到胸牌"]["unit_cents"] == 0 and "单价未配置" in items["签到胸牌"]["note"]
+    s2 = dataclasses.replace(s, unit_prices_file=tmp_path / "missing.json")
+    monkeypatch.setattr(config, "get_settings", lambda: s2)
+    with pytest.raises(RuntimeError, match="PLAN_UNIT_PRICES_FILE"):
+        planner.unit_prices()
+
+
+def test_organiser_identity_is_configuration(monkeypatch):
+    import dataclasses
+
+    from app import config
+    from app.services import notify, render
+    s = dataclasses.replace(config.get_settings(), org_name="江岸社区文化站", org_footer="主办：江岸社区文化站",
+                            mail_from="社区文化站 <notice@example.invalid>")
+    monkeypatch.setattr(config, "get_settings", lambda: s)
+    monkeypatch.setattr(render, "get_settings", lambda: s)
+    assert notify.org_name() == "江岸社区文化站"
+    info = {"title_main": "江滩夜听", "title_sub": "", "date_line": "2027.01.16 18:30–20:30", "location": "汉口江滩",
+            "fee_line": "免费 · 限30人", "register_url": "http://127.0.0.1:6124/events/x-3/register", "art": "waveform"}
+    texts = [op[3] for op in render.poster_scene(info) if op[0] == "text"]
+    assert "江岸社区文化站" in texts and "主办：江岸社区文化站" in texts and not any("墨以" in t for t in texts)
+
+
+def test_rules_copy_and_summary_have_no_theme_specific_text():
+    """The rules fallback restates facts only: no 「闭上眼」 hook, no 声音地图 narrative, no 风→防风罩 trigger."""
+    from app.services.report import rules_review, suggestions
+    st = {"registered": 12, "arrived": 10, "absent": 2, "cancelled": 0, "attendance_rate": 10 / 12, "capacity": 16,
+          "reminders": {"confirmation": {"targets": 12, "delivered": 12, "accepted": 12, "failed": 0},
+                        "reminder": {"targets": 12, "delivered": 12, "accepted": 12, "failed": 0}},
+          "sounds": {"total": 14, "by_category": [{"category": "江风声", "count": 10}, {"category": "汽笛声", "count": 4}]}}
+    text = rules_review(st, 3) + "".join(s["text"] + s["basis"] for s in suggestions(st, 3))
+    assert "83%" in text and "声音地图" not in text and "防风罩" not in text

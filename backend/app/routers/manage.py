@@ -19,7 +19,7 @@ from ..db import get_db
 from ..deps import Principal, principal
 from ..errors import AppError, Conflict, NotFound, ValidationFailed
 from ..models import Archive, AuditLog, Checkin, Event, MessageOutbox, Receipt, Registration
-from ..schemas import CheckinIn, ReportIn
+from ..schemas import CheckinIn, ReportIn, SummaryGenerateIn
 from ..services import jobs as jobsvc
 from ..services import notify
 from ..services.events import get_event, public_view_fields
@@ -345,9 +345,36 @@ def save_report(event_id: str, body: ReportIn, request: Request, p: Principal = 
     return report_payload(db, ev)
 
 
-@router.post("/events/{event_id}/report/pdf", status_code=202, tags=["report"], summary="Render the one-page PDF (async)")
+@router.post("/events/{event_id}/report/pdf", status_code=202, tags=["report"],
+             summary="Render the one-page PDF (async); with the model as engine, writes the review/suggestions first")
 def report_pdf(event_id: str, p: Principal = Depends(principal), db: Session = Depends(get_db)):
+    from ..config import get_settings, resolve_engine
     ev = get_event(db, p.space.id, event_id)
-    job = jobsvc.create_job(db, p.space.id, ev.id, "report.pdf", {})
+    ai = resolve_engine(get_settings().engine_default) == "llm"
+    if ai:
+        jobsvc.count_llm_call(db, p.space)
+    job = jobsvc.create_job(db, p.space.id, ev.id, "report.pdf", {"ai": ai})
+    db.commit()
+    return jobsvc.serialize_job(job)
+
+
+@router.post("/events/{event_id}/report/generate", status_code=202, tags=["report"],
+             summary="Write the review and suggestions with the model from aggregate numbers only (async job)")
+def report_generate(event_id: str, body: SummaryGenerateIn, request: Request, p: Principal = Depends(principal),
+                    db: Session = Depends(get_db)):
+    from ..models import Job
+    from ..services import llm
+    ev = get_event(db, p.space.id, event_id)
+    st = llm.status(probe=False, db=db)
+    if st["status"] == "unconfigured":
+        from ..errors import Unconfigured
+        raise Unconfigured(st["detail"], code="UNCONFIGURED")
+    pending = db.scalar(select(Job).where(Job.event_id == ev.id, Job.kind == "summary.generate",
+                                          Job.status.in_(("queued", "running"))).limit(1))
+    if pending is not None:
+        return jobsvc.serialize_job(pending)
+    jobsvc.count_llm_call(db, p.space)
+    job = jobsvc.create_job(db, p.space.id, ev.id, "summary.generate", {"instructions": body.instructions})
+    audit(db, p, ev, "summary.generate", "llm", request)
     db.commit()
     return jobsvc.serialize_job(job)

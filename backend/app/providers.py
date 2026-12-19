@@ -48,7 +48,7 @@ def smtp_target(recipient: str) -> Tuple[str, int, str]:
 def send_email(recipient: str, subject: str, body: str, message_id: str, headers: Dict[str, str]) -> Tuple[str, str]:
     host, port, provider = smtp_target(recipient)
     msg = EmailMessage()
-    msg["From"] = "墨以文化活动通知 <notice@saig24.local>"
+    msg["From"] = get_settings().mail_from
     msg["To"] = recipient
     msg["Subject"] = subject
     msg["Message-ID"] = message_id

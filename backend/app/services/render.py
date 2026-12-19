@@ -17,7 +17,19 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import qrcode
 from PIL import Image, ImageDraw, ImageFont
 
-from ..config import ASSETS
+from ..config import ASSETS, get_settings
+
+
+def _org() -> str:
+    return get_settings().org_name
+
+
+# Poster art assets. `place`: the asset shows that place (a street sign), so it may only be used for an event
+# held there; `None` = generic. The model picks one by key (validated); the rules fallback matches `place`.
+POSTER_ART = {
+    "street": {"label": "黎黄陂路街景与复古录音机插画（画面里有「黎黄陂路」路牌）", "place": "黎黄陂"},
+    "waveform": {"label": "抽象声波图形（通用，不含地名）", "place": None},
+}
 
 FONT_DIR = ASSETS / "fonts"
 FONTS = {
@@ -123,12 +135,13 @@ def qr_png(url: str) -> bytes:
 
 
 def poster_scene(info: dict) -> List[Op]:
-    """info: title_main, title_sub, date_line, location, fee_line, register_url, org, illustration(bool)."""
+    """info: title_main, title_sub, date_line, location, fee_line, register_url, art (POSTER_ART key),
+    cta (banner line), org/footer (default: ORG_NAME / ORG_FOOTER settings)."""
     ops: List[Op] = [("rect", 0, 0, W, H, PAPER, None, 0, 0),
                      ("rect", 34, 34, W - 68, H - 68, None, GOLD, 4, 18),
                      ("rect", 50, 50, W - 100, H - 100, None, GOLD, 1.5, 12)]
     # logo row
-    org = info.get("org", "墨以文化")
+    org = info.get("org") or _org()
     osz = 46
     ow = text_width(org, "serif_semi", osz)
     cx = W / 2 + 30
@@ -160,8 +173,8 @@ def poster_scene(info: dict) -> List[Op]:
         ops.append(("text", W / 2, 452 if len(lines) == 1 else 466, sub, "serif_semi", ssz, "#1F4A43", "m", ssz * 0.3))
         ops += [("line", W / 2 - sw / 2 - 90, 434, W / 2 - sw / 2 - 30, 434, "#1F4A43", 2),
                 ("line", W / 2 + sw / 2 + 30, 434, W / 2 + sw / 2 + 90, 434, "#1F4A43", 2)]
-    # illustration or generated sound-wave art
-    if info.get("illustration"):
+    # art: street illustration (place-bound asset) or generic generated sound-wave art
+    if info.get("art") == "street":
         ops.append(("image", "street", 64, 500, W - 128, int((W - 128) * 368 / 911)))
     else:
         ops.append(("rect", 64, 500, W - 128, 488, "#E7F1EC", None, 0, 24))
@@ -195,13 +208,13 @@ def poster_scene(info: dict) -> List[Op]:
     ops.append(("text", 1042, 1310, "扫码报名", "sans_bold", 34, TEAL_DARK, "m", 0))
     # CTA banner
     ops.append(("rect", 150, 1370, W - 300, 96, TEAL, TEAL_DARK, 3, 48))
-    cta = info.get("cta", "扫码进入报名页 · 每人限报 1 位")
+    cta = info.get("cta") or "扫码进入报名页 · 每人限报 1 位"
     ops.append(("text", W / 2, 1432, cta, "sans_bold", fit_size(cta, "sans_bold", 40, W - 380, 24), "#FFFFFF", "m", 0))
     url = info["register_url"]
     ops.append(("text", W / 2, 1530, url, "sans", fit_size(url, "sans", 28, W - 2 * SAFE - 80, 14), MUTED, "m", 0))
     note = "报名信息仅用于本次活动签到与通知，活动结束后按期删除"
     ops.append(("text", W / 2, 1598, note, "sans", fit_size(note, "sans", 28, W - 2 * SAFE - 80, 14), MUTED, "m", 0))
-    foot = info.get("footer", "主办：墨以文化 · 武汉市江岸区")
+    foot = info.get("footer") or get_settings().org_footer
     ops.append(("text", W / 2, 1662, foot, "sans", 26, MUTED, "m", 0))
     return ops
 
@@ -254,7 +267,7 @@ def check_scene(ops: Sequence[Op]) -> List[str]:
 
 def _images(info: dict) -> Dict[str, Image.Image]:
     imgs = {"qr": qr_image(info["register_url"], 480)}
-    if info.get("illustration"):
+    if info.get("art") == "street":
         imgs["street"] = Image.open(ASSETS / "img" / "poster-street.png").convert("RGB")
     return imgs
 
@@ -313,7 +326,7 @@ def render_pdf(ops: Sequence[Op], imgs: Dict[str, Image.Image], title: str) -> b
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=A4, pageCompression=1)
     c.setTitle(title)
-    c.setAuthor("墨以文化")
+    c.setAuthor(_org())
     c.setSubject("活动海报")
     Y = lambda y: A4[1] - y * s  # noqa: E731
     for op in ops:
@@ -406,7 +419,7 @@ def render_report_pdf(rep: dict) -> bytes:
     c = canvas.Canvas(buf, pagesize=A4, pageCompression=1)
     ev, st = rep["event"], rep["stats"]
     c.setTitle(f"活动小结 · {ev['title']}")
-    c.setAuthor("墨以文化")
+    c.setAuthor(_org())
 
     def text(x, y, s, key="sans", size=10, col=INK, align="l"):
         miss = missing_glyphs(s, key)
@@ -428,7 +441,7 @@ def render_report_pdf(rep: dict) -> bytes:
     c.setFillColor(TEAL)
     c.rect(0, Hp - 8, Wp, 8, stroke=0, fill=1)
     y = Hp - 56
-    text(m, y + 14, "墨以文化 · 活动小结", "sans_bold", 10, TEAL)
+    text(m, y + 14, f"{_org()} · 活动小结", "sans_bold", 10, TEAL)
     title = ev["title"]
     tsz = 22
     while tsz > 12 and text_width(title, "serif_black", tsz * 4) / 4 > Wp - 2 * m:
@@ -477,7 +490,11 @@ def render_report_pdf(rep: dict) -> bytes:
     # review (right column)
     ry = Hp - 270
     rx = Wp / 2 + 10
+    src = (rep.get("summary_source") or {}).get("label") or ""
     text(rx, ry, "现场回顾", "serif_black", 14, INK)
+    rev_src = "组织者编辑" if rep.get("review_edited") else src
+    if rev_src:
+        text(Wp - m, ry, rev_src, "sans", 8, MUTED, align="r")
     ry = para(rx, ry - 20, rep["review_text"] or "（未填写）", Wp - m - rx, size=10, leading=15, max_lines=7)
     y = min(y, ry) - 16
     text(m, y, "下次调整", "serif_black", 14, INK)
@@ -487,7 +504,7 @@ def render_report_pdf(rep: dict) -> bytes:
         mark = "√ " if a.get("done") else "○ "
         y = para(m, y, f"{mark}{a['text']}" + (f"（{a['owner']}）" if a.get("owner") else ""), Wp - 2 * m, size=10, leading=15, max_lines=2)
     y -= 6
-    text(m, y, "系统建议（由签到、提醒与归档数据自动得出）", "serif_black", 12, INK)
+    text(m, y, f"改进建议（{src or '由签到、提醒与归档数据得出'}）", "serif_black", 12, INK)
     y -= 18
     for sgt in rep["suggestions"][:5]:
         y = para(m, y, f"· {sgt['text']}", Wp - 2 * m, size=9.5, leading=13, max_lines=2)
@@ -530,7 +547,7 @@ def render_plan_pdf(ev_info: dict, plan: dict, revision_label: str) -> bytes:
 
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=16 * mm, rightMargin=16 * mm, topMargin=14 * mm, bottomMargin=14 * mm,
-                            title=f"策划案 · {ev_info['title']}", author="墨以文化")
+                            title=f"策划案 · {ev_info['title']}", author=_org())
     fw = A4[0] - 32 * mm
     s = [P(ev_info["title"], h1), P(f"{ev_info['when']} · {ev_info['location']} · {ev_info['fee']} · 限 {ev_info['capacity']} 人", base),
          P(f"方案版本：{revision_label}", small), Spacer(1, 6), P(plan["summary"]), Spacer(1, 4)]

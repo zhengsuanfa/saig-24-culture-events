@@ -97,11 +97,14 @@ def make_sandbox(judge_space_id: str, case_id: str, load_base: bool = True) -> C
         sid = sp.id
     with session_scope() as db:
         sp = db.get(Space, sid)
+        # sandbox copies test registration/notification/check-in rules, not plan writing: their base plan is
+        # rules-generated (labelled) so eight cases do not each wait on the model. Case 24-01 asks for the plan
+        # with JUDGE_PLAN_ENGINE itself.
         if load_base:
-            ev = demosvc.load_demo(db, sp)
+            ev = demosvc.load_demo(db, sp, engine="rules")
         else:
             import json as _j
-            ev = demosvc.build_event(db, sp, _j.loads(demosvc.read_fixture("event.json", sid, db)), publish=False)
+            ev = demosvc.build_event(db, sp, _j.loads(demosvc.read_fixture("event.json", sid, db)), publish=False, engine="rules")
         eid, slug = ev.id, ev.slug
     ctx = CaseCtx(case_id, tok, sid, eid, slug)
     ctx.steps.append({"at": datetime.now(timezone.utc).isoformat(), "method": "SETUP", "path": f"sandbox {sid}", "status": 0, "ms": 0,
@@ -134,8 +137,11 @@ def qr_decode(png: bytes) -> Optional[str]:
 def case_01(judge_space: str) -> dict:
     ctx = make_sandbox(judge_space, "24-01", load_base=False)
     evj = fixture_event(ctx)
-    r = ctx.call("POST", f"/events/{ctx.event_id}/plan", json={"engine": "rules"})
-    job = ctx.wait_job(r.json()["id"])
+    from ..config import get_settings, resolve_engine
+    s = get_settings()
+    engine = resolve_engine(s.judge_plan_engine)  # auto → the model when SAIG is configured; a model failure falls back, labelled
+    r = ctx.call("POST", f"/events/{ctx.event_id}/plan", json={"engine": engine, "fallback_rules": True})
+    job = ctx.wait_job(r.json()["id"], timeout=60 if engine == "rules" else s.llm_timeout * (s.llm_max_repairs + 1) + 120)
     plan = ctx.call("GET", f"/events/{ctx.event_id}/plan").json()
     rev = plan["revision"]["plan"]
     pj = ctx.call("POST", f"/events/{ctx.event_id}/plan/pdf").json()
@@ -145,7 +151,8 @@ def case_01(judge_space: str) -> dict:
         text = pdf_text(ctx.download(pjob["result"]["material"]["download_url"], "策划案 PDF"))
     owners = sorted({t["owner"] for t in rev["timeline"]} | {p["owner"] for p in rev["prep"]})
     raw = {"input_event": {k: evj.get(k) for k in ("title", "start", "end", "capacity", "equipment")},
-           "job_status": job["status"], "engine": plan["revision"]["engine_label"], "groups": rev["groups"],
+           "job_status": job["status"], "engine_requested": engine, "engine": plan["revision"]["engine_label"],
+           "fallback": (plan["revision"].get("llm") or {}).get("fallback_reason"), "groups": rev["groups"],
            "owners": owners, "timeline": [f"{t['time']} {t['title']}（{t['owner']}）" for t in rev["timeline"]],
            "equipment": {e["name"]: e["qty"] for e in rev["equipment"]}, "rain_plan": rev["rain_plan"], "safety_plan_count": len(rev["safety_plan"]),
            "budget_total_yuan": rev["budget"]["total_cents"] / 100, "budget_limit_yuan": rev["budget"]["limit_cents"] / 100,

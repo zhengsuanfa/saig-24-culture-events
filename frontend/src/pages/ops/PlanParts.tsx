@@ -13,7 +13,7 @@ import { JOB_LABEL, jobPct } from '../../lib/jobs';
 export function GenerateDialog({ open, onClose, eventId, engines, onDone }: { open: boolean; onClose: () => void; eventId: string; engines: PlanResponse['engines'] | undefined; onDone: (job: Job) => void }) {
   const [engine, setEngine] = useState<'rules' | 'llm'>('rules');
   const [instructions, setInstructions] = useState('');
-  const [fallback, setFallback] = useState(false);
+  const [fallback, setFallback] = useState(true);
   const [running, setRunning] = useState(false);
   const [job, setJob] = useState<Job | null>(null);
   const [err, setErr] = useState<ApiError | null>(null);
@@ -21,14 +21,17 @@ export function GenerateDialog({ open, onClose, eventId, engines, onDone }: { op
   const ctl = useRef<AbortController | null>(null);
   const llm = engines?.llm;
   const llmDisabled = !llm || llm.status === 'unconfigured';
+  // the model is the default whenever it is configured; the rules engine is the labelled fallback
+  const preferred: 'rules' | 'llm' = !llmDisabled && engines?.default !== 'rules' ? 'llm' : 'rules';
 
   useEffect(() => {
     if (open) {
       setErr(null);
       setNote('');
       setJob(null);
+      setEngine(preferred);
     }
-  }, [open]);
+  }, [open, preferred]);
 
   const start = async () => {
     setRunning(true);
@@ -84,11 +87,11 @@ export function GenerateDialog({ open, onClose, eventId, engines, onDone }: { op
           <label className="engine-opt">
             <input type="radio" name="engine" value="rules" checked={engine === 'rules'} onChange={() => setEngine('rules')} />
             <span>
-              <b>规则引擎（离线）</b>
+              <b>规则引擎（离线 · 降级备用）</b>
               <span className="tag tag--teal" style={{ marginLeft: 8 }}>
                 {engines?.rules.status === 'ok' ? '可用' : engines?.rules.status || '可用'}
               </span>
-              <div className="field__hint">按人数、设备、时长与预算推算分组、节点、物资和预案，结果可复现；不调用外部服务。</div>
+              <div className="field__hint">大模型不可用时使用：按人数、设备、时长与预算推算分组、节点、物资和预案，预算按配置的估算单价；版本上标注「规则引擎」。</div>
             </span>
           </label>
           <label className={`engine-opt ${llmDisabled ? 'engine-opt--disabled' : ''}`}>

@@ -15,7 +15,11 @@ from ..models import Event, MessageOutbox, Receipt, Registration, new_id
 from .events import public_view_fields, short_title
 
 PENDING = ("queued", "retry", "sending")
-ORG_NAME = "墨以文化"
+
+
+def org_name() -> str:
+    from ..config import get_settings
+    return get_settings().org_name
 
 
 def _channel(reg: Registration) -> str:
@@ -31,8 +35,8 @@ def confirmation_text(ev: Event, reg: Registration) -> tuple:
     t = short_title(pv["title"])
     when = fmt_range(pv["start_at"], pv["end_at"], ev.timezone)
     checkin = f"，{pv['checkin_time']} 签到" if pv["checkin_time"] else ""
-    subject = f"【{ORG_NAME}】报名成功：{t}"
-    body = (f"【{ORG_NAME}】{reg.alias}，你已成功报名「{pv['title']}」。时间：{when}{checkin}；地点：{pv['location']}。"
+    subject = f"【{org_name()}】报名成功：{t}"
+    body = (f"【{org_name()}】{reg.alias}，你已成功报名「{pv['title']}」。时间：{when}{checkin}；地点：{pv['location']}。"
             f"回执码 {reg.receipt_code}，签到时出示。如需取消请使用报名回执页。报名信息仅用于本次活动签到与通知。")
     return subject, body
 
@@ -43,8 +47,8 @@ def reminder_text(ev: Event, reg_alias: Optional[str] = None) -> tuple:
     t = short_title(pv["title"])
     meet = pv["meet_point"] or pv["location"]
     checkin = pv["checkin_time"] or f"{st:%H:%M}"
-    subject = f"【{ORG_NAME}】明天 {st:%H:%M}，{t}"
-    body = f"【{ORG_NAME}】明天{st:%H:%M}，{t}。请于{checkin}到{meet}签到。"
+    subject = f"【{org_name()}】明天 {st:%H:%M}，{t}"
+    body = f"【{org_name()}】明天{st:%H:%M}，{t}。请于{checkin}到{meet}签到。"
     if reg_alias:
         body = f"{reg_alias}，" + body
     return subject, body

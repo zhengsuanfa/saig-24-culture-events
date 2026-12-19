@@ -16,7 +16,10 @@ export type Me = {
 export type ReadyCheck = { status: 'ok' | 'unconfigured' | 'error' | 'sandbox' | 'local' | 'stale'; detail: string; label?: string };
 export type LlmUsage = { calls: number; prompt_tokens: number; completion_tokens: number };
 /** Model gateway status (no secrets): 真实可用 / 未配置 / 上游故障. */
+export type Engines = { default: 'rules' | 'llm'; demo: 'rules' | 'llm'; judge_plan: 'rules' | 'llm'; auto_copy: boolean };
 export type LlmStatus = ReadyCheck & {
+  /** which engine each flow uses (auto = the model when configured; rules only as a labelled fallback) */
+  engines?: Engines;
   provider?: string;
   model?: string | null;
   vision_model?: string | null;
@@ -73,6 +76,7 @@ export type EventInput = {
   owners: string[]; // ["林青", "陈禾"]
   registration_deadline?: string | null;
   retention_days?: number;
+  archive_categories?: string[];
 };
 
 export type EventT = EventInput & {
@@ -86,6 +90,7 @@ export type EventT = EventInput & {
   registration_deadline: string;
   retention_days: number;
   reminders_enabled: boolean;
+  archive_categories: string[]; // check-in archive kinds for this event (from its material or set by the organiser)
   schedule_version: number; // bumps when time/place changes are published
   published_version: number | null;
   needs_republish: boolean; // draft differs from what the public sees
@@ -138,7 +143,8 @@ export type RevisionMeta = Omit<Revision, 'plan' | 'validation' | 'llm'> & { ok:
 export type PlanResponse = {
   revision: Revision | null;
   revisions: RevisionMeta[];
-  engines: { rules: ReadyCheck; llm: LlmStatus };
+  /** default: which engine the dialog preselects (ENGINE_DEFAULT; auto = the model when configured) */
+  engines: { rules: ReadyCheck; llm: LlmStatus; default?: 'rules' | 'llm' };
 };
 
 export type JobStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled';
@@ -165,10 +171,14 @@ export type Material = {
   stale: boolean; // generated for an older schedule_version / unpublished data
   created_at: string;
   download_url: string; // relative to API base, needs bearer token
+  /** poster: who wrote the banner line / chose the art (model or rules template) */
+  meta?: { poster_copy?: { source: 'llm' | 'rules'; label: string; art: string } } & Record<string, unknown>;
 };
 export type MaterialsResponse = {
   items: Material[];
   copy: { wechat: string; moments: string; source: string; engine?: 'rules' | 'llm' | 'manual'; edited: boolean; llm?: LlmTrace | null };
+  /** latest model copy job (queued automatically on publish when the model is the engine) */
+  copy_job?: { id: string; status: string; error: { code: string; message: string } | null; created_at: string; auto?: string | null } | null;
   /** latest poster/QR (re)generation job — a failure here is shown instead of an endless "regenerating" */
   last_job?: { id: string; status: string; error: { code: string; message: string } | null; created_at: string } | null;
   stale: boolean;
@@ -289,8 +299,11 @@ export type Report = {
     sounds: { total: number; by_category: { category: string; count: number }[] };
   };
   review_text: string;
+  review_edited: boolean;
   next_actions: NextAction[];
   suggestions: Suggestion[];
+  /** who wrote the review/suggestions: the model (numbers checked server-side) or the rules template */
+  summary_source: { engine: 'llm' | 'rules'; label: string; llm: LlmTrace | null; stale_ai?: boolean; ai_error?: string | null };
   generated_at: string;
   pdf: Material | null;
 };

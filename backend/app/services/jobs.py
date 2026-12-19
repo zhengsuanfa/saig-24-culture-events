@@ -112,6 +112,18 @@ def _run_materials(job: Job) -> dict:
 
 
 def _run_report_pdf(job: Job) -> dict:
+    """params.ai: write the review/suggestions with the model first when the current numbers have no AI summary yet;
+    if the model fails the PDF is still produced from the rules template and says so (summary_source.label)."""
+    ai_error = None
+    if job.params.get("ai"):
+        with session_scope() as db:
+            ev = db.get(Event, job.event_id)
+            fresh = build_report(db, ev)["summary_source"]["engine"] == "llm"
+        if not fresh:
+            try:
+                generate_ai_summary(job)
+            except Exception as e:  # noqa: BLE001 — recorded on the event; the PDF falls back to the labelled template
+                ai_error = getattr(e, "message", None) or str(e)
     with session_scope() as db:
         ev = db.get(Event, job.event_id)
         rep = build_report(db, ev)
@@ -122,7 +134,8 @@ def _run_report_pdf(job: Job) -> dict:
         m = materials.store_file(db, ev, "report_pdf", pdf, f"{ev.slug}-summary.pdf", "", {"stats": rep["stats"]}, now)
         db.add(Summary(event_id=ev.id, content={k: rep[k] for k in ("stats", "review_text", "next_actions", "suggestions")},
                        material_id=m.id, generated_at=now))
-        return {"material": materials.serialize_material(m, ""), "stats": rep["stats"]}
+        return {"material": materials.serialize_material(m, ""), "stats": rep["stats"],
+                "summary_source": {k: v for k, v in rep["summary_source"].items() if k != "llm"}, "ai_error": ai_error}
 
 
 def _run_plan_pdf(job: Job) -> dict:
@@ -159,12 +172,62 @@ def _run_copy(job: Job) -> dict:
     with session_scope() as db:
         ev = db.get(Event, job.event_id)
         ev.copy_wechat, ev.copy_moments = data["wechat"], data["moments"]
-        ev.copy_source, ev.copy_edited, ev.copy_meta = "llm", False, {**meta, "fields_hash": materials.fields_hash(ev)}
-        return {"copy": data, "llm": meta}
+        ev.copy_source, ev.copy_edited = "llm", False
+        ev.copy_meta = {**meta, "fields_hash": materials.fields_hash(ev), "poster": data.get("poster")}
+        # the poster's slogan/subtitle/art come from this call: re-render so poster and copy stay one version
+        mj = create_job(db, ev.space_id, ev.id, "materials.generate", {"source": "published" if ev.published_snapshot else "draft"})
+        return {"copy": data, "llm": meta, "materials_job": mj.id}
+
+
+def generate_ai_summary(job: Job) -> dict:
+    """Model-written review + suggestions from aggregate numbers only (never names or contacts).
+    Every number in the text must be one of the computed statistics (else repair, else error).
+    A failure is recorded against the numbers it was for, so the page shows why it fell back."""
+    from .report import stats_hash, summary_facts, summary_validator
+    with session_scope() as db:
+        ev = db.get(Event, job.event_id)
+        rep = build_report(db, ev)
+    facts, h = summary_facts(rep), stats_hash(rep["stats"])
+    try:
+        data, trace = llm.chat_json(llm.summary_messages(facts, job.params.get("instructions", "")),
+                                    validate=summary_validator(facts), purpose="summary", space_id=job.space_id)
+    except Exception as e:
+        with session_scope() as db:
+            ev = db.get(Event, job.event_id)
+            prev = ev.summary_ai if isinstance(ev.summary_ai, dict) else {}
+            ev.summary_ai = {**prev, "failed": {"stats_hash": h, "message": getattr(e, "message", None) or str(e),
+                                                "code": getattr(e, "code", "INTERNAL"), "at": iso(now_for(db, ev.space_id))}}
+        raise
+    meta = trace.as_dict()
+    with session_scope() as db:
+        ev = db.get(Event, job.event_id)
+        ev.summary_ai = {**data, "stats_hash": h, "model": trace.model, "llm": meta}
+    return {"summary": data, "llm": meta}
+
+
+def _run_summary(job: Job) -> dict:
+    return generate_ai_summary(job)
+
+
+def queue_ai_copy(db: Session, space: Space, ev: Event, reason: str, engine: Optional[str] = None) -> Optional[Job]:
+    """When the model is the engine (ENGINE_DEFAULT, or the caller's), publishing / regenerating also asks it for
+    copy + poster lines (AUTO_AI_COPY). Hand-edited or model copy that still states the current facts is kept."""
+    from ..config import get_settings, resolve_engine
+    s = get_settings()
+    if not s.auto_ai_copy or (engine or resolve_engine(s.engine_default)) != "llm":
+        return None
+    if (ev.copy_edited or ev.copy_source == "llm") and materials.copy_current(ev, materials.draft_view(ev)):
+        return None  # hand-edited or model copy that still states the current facts is kept
+    pending = db.scalar(select(Job).where(Job.event_id == ev.id, Job.kind == "copy.generate",
+                                          Job.status.in_(("queued", "running"))).limit(1))
+    if pending is not None:
+        return pending
+    count_llm_call(db, space)
+    return create_job(db, space.id, ev.id, "copy.generate", {"engine": "llm", "auto": reason})
 
 
 RUNNERS = {"plan.generate": _run_plan, "materials.generate": _run_materials, "report.pdf": _run_report_pdf, "plan.pdf": _run_plan_pdf,
-           "copy.generate": _run_copy}
+           "copy.generate": _run_copy, "summary.generate": _run_summary}
 
 
 def execute(job_id: str) -> None:
@@ -190,7 +253,19 @@ def execute(job_id: str) -> None:
         j.locked_by = None
 
 
-def claim_next(worker_id: str) -> Optional[str]:
+def is_model_job(kind: str, params: Optional[dict]) -> bool:
+    """Jobs that wait on the model gateway (up to minutes). The worker runs them on their own threads so
+    notifications, posters and PDFs never queue behind a model call."""
+    params = params or {}
+    if kind == "plan.generate":
+        return params.get("engine") == "llm"
+    if kind == "report.pdf":
+        return bool(params.get("ai"))
+    return kind in ("copy.generate", "summary.generate")
+
+
+def claim_next(worker_id: str, lane: Optional[str] = None) -> Optional[str]:
+    """lane: None = any job (inline/test runs), "fast" = no model calls, "model" = model calls only."""
     now = utcnow()
     with session_scope() as db:
         # crash recovery: running jobs whose lease expired go back to the queue (max 3 attempts)
@@ -199,11 +274,16 @@ def claim_next(worker_id: str) -> Optional[str]:
                 j.status, j.error, j.finished_at = "failed", {"code": "INTERRUPTED", "message": "任务多次中断"}, now
             else:
                 j.status = "queued"
-        j = db.scalar(select(Job).where(Job.status == "queued").order_by(Job.created_at).limit(1))
+        j = None
+        for cand in db.scalars(select(Job).where(Job.status == "queued").order_by(Job.created_at).limit(200)):
+            if lane is None or (lane == "model") == is_model_job(cand.kind, cand.params):
+                j = cand
+                break
         if j is None:
             return None
         # model calls (up to 1 + SAIG_MAX_REPAIRS calls × SAIG_TIMEOUT each, plus retries) need a longer lease
-        lease = timedelta(minutes=15) if j.kind in ("plan.generate", "copy.generate") else timedelta(minutes=3)
+        slow = is_model_job(j.kind, j.params) or j.kind in ("plan.generate", "copy.generate", "summary.generate")
+        lease = timedelta(minutes=15) if slow else timedelta(minutes=3)
         res = db.execute(update(Job).where(Job.id == j.id, Job.status == "queued").values(
             status="running", locked_by=worker_id, locked_until=now + lease, attempts=Job.attempts + 1, progress=10))
         return j.id if res.rowcount == 1 else None

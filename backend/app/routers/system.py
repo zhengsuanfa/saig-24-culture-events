@@ -99,7 +99,12 @@ def job(job_id: str, p: Principal = Depends(principal), db: Session = Depends(ge
 
 @router.get("/llm/status", tags=["system"], summary="Model gateway status: 真实可用 / 未配置 / 上游故障 (+ 24 h usage, no secrets)")
 def llm_status(db: Session = Depends(get_db)):
-    return llm.status(db=db)
+    from ..config import get_settings, resolve_engine
+    s = get_settings()
+    # which engine each flow uses (auto = the model when SAIG is configured); the rules engine is a labelled fallback
+    engines = {"default": resolve_engine(s.engine_default), "demo": resolve_engine(s.demo_engine),
+               "judge_plan": resolve_engine(s.judge_plan_engine), "auto_copy": s.auto_ai_copy}
+    return {**llm.status(db=db), "engines": engines}
 
 
 @router.post("/llm/ping", tags=["system"], summary="Real round trip browser → backend → model: '只回复 SAIG OK' (organizer/demo token)")

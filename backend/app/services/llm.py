@@ -452,17 +452,39 @@ def plan_messages(ev, instructions: str) -> List[dict]:
     return [{"role": "system", "content": PLAN_SYSTEM}, {"role": "user", "content": user}]
 
 
-COPY_SYSTEM = """你是武汉江岸区文化机构的新媒体编辑，为一场小型文化活动写宣传文案。只输出 JSON：{"wechat": string, "moments": string}。
+COPY_SYSTEM = """你是武汉江岸区文化机构的新媒体编辑，为一场小型文化活动写宣传文案和海报标语。
+只输出 JSON：{"wechat": string, "moments": string, "poster": {"slogan": string, "subtitle": string, "art": string}}。
 wechat：公众号推文正文，250–600 字，有标题行、导语、活动亮点、活动信息块（时间/地点/费用与名额/报名方式）和用途告知。
 moments：朋友圈文案，60–140 字，口语化。
 硬性要求：两段文案都必须原样包含给定的「必须原样出现」各项文字和报名链接；不得编造嘉宾、奖品、赞助或与约束不同的时间地点费用名额；
-不得出现任何手机号、邮箱、二维码以外的联系方式；公众号文末写明“报名信息仅用于本次活动签到与通知”。"""
+不得出现任何手机号、邮箱、二维码以外的联系方式；公众号文末写明“报名信息仅用于本次活动签到与通知”。
+poster：海报上的创意文字（标题、时间、地点、费用和二维码由系统按活动数据排版，不要写进 poster）。
+slogan 是海报底部横幅上的一句号召语，6–16 个字，不含数字、日期、价格和链接；
+subtitle 只在活动没有副标题时使用，0–16 个字，不含数字；art 从给定的「可选插画」里选一个 key，带地名的插画只能用于在该地点举办的活动。"""
 
 
 def copy_messages(ev, must: Dict[str, str], url: str, instructions: str = "") -> List[dict]:
+    from .render import POSTER_ART
+    art = {k: a["label"] for k, a in POSTER_ART.items()}
     user = ("活动：" + json.dumps({"标题": ev.title, "副标题": ev.subtitle, "主题说明": ev.theme, "集合点": ev.meet_point},
                                  ensure_ascii=False) +
-            "\n必须原样出现：" + json.dumps(must, ensure_ascii=False) + f"\n报名链接：{url}")
+            "\n必须原样出现：" + json.dumps(must, ensure_ascii=False) + f"\n报名链接：{url}" +
+            "\n可选插画：" + json.dumps(art, ensure_ascii=False))
     if instructions:
         user += f"\n补充要求：{instructions}"
     return [{"role": "system", "content": COPY_SYSTEM}, {"role": "user", "content": user}]
+
+
+SUMMARY_SYSTEM = """你是文化活动的复盘助手。根据给定的活动统计，写一页活动小结里的「现场回顾」和「改进建议」。只输出 JSON：
+{"review_text": string, "suggestions": [{"text": string, "basis": string}]}。
+review_text：80–200 字，客观复述报名、到场、到场率、提醒送达和归档情况，必须写明到场人数和到场率（如 90%）。
+suggestions：2–4 条，每条 text 是下次可执行的具体改进（不超过 40 字），basis 写出依据的统计数字（不超过 40 字）。
+硬性要求：只能使用给定的统计数字，不得编造人数、比例、时长或任何新数字；不写嘉宾、天气等没有给出的事实；
+不得出现任何人名、手机号、邮箱。"""
+
+
+def summary_messages(facts: Dict[str, Any], instructions: str = "") -> List[dict]:
+    user = "活动统计（只含汇总数字，不含任何报名人信息）：\n" + json.dumps(facts, ensure_ascii=False, indent=1)
+    if instructions:
+        user += f"\n补充要求：{instructions}"
+    return [{"role": "system", "content": SUMMARY_SYSTEM}, {"role": "user", "content": user}]

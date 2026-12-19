@@ -11,8 +11,6 @@ import { fmtBytes, fmtDateTime, fmtMs, fmtTime, shortHash } from '../../lib/form
 import { toApiError, useDebounced, useLoad } from '../../lib/hooks';
 import { soundIcon } from '../../lib/sound';
 
-const PRESET = ['脚步声', '门铃声', '风声'];
-
 export function CheckinPage() {
   const { event, reload: reloadEvent } = useEventCtx();
   const toast = useToast();
@@ -181,16 +179,22 @@ export function CheckinPage() {
             </div>
           ) : null}
         </section>
-        <ArchivePanel eventId={event.id} tz={event.timezone} />
+        <ArchivePanel eventId={event.id} tz={event.timezone} categories={event.archive_categories ?? []} onCategoriesChanged={reloadEvent} />
       </div>
     </div>
   );
 }
 
-function ArchivePanel({ eventId, tz }: { eventId: string; tz: string }) {
+/** Archive kinds are per event: from its material / the organiser (event.archive_categories), plus kinds already used. */
+function ArchivePanel({ eventId, tz, categories, onCategoriesChanged }: { eventId: string; tz: string; categories: string[]; onCategoriesChanged: () => void }) {
   const toast = useToast();
   const st = useLoad(() => api.listArchives(eventId), [eventId]);
-  const [cat, setCat] = useState(PRESET[0]);
+  const options = Array.from(new Set([...categories, ...(st.data?.by_category.map((c) => c.category) ?? [])]));
+  const [cat, setCat] = useState(options[0] ?? '__other');
+  useEffect(() => {
+    if (cat !== '__other' && !options.includes(cat)) setCat(options[0] ?? '__other');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [options.join('|')]);
   const [custom, setCustom] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -215,6 +219,17 @@ function ArchivePanel({ eventId, tz }: { eventId: string; tz: string }) {
     try {
       const a = await api.uploadArchive(eventId, category, file);
       toast.ok(`已归档「${a.category}」：${a.filename}`);
+      if (cat === '__other' && !categories.includes(a.category) && categories.length < 8) {
+        // a new kind typed by the organiser joins this event's list (not other events')
+        try {
+          await api.updateEvent(eventId, { archive_categories: [...categories, a.category] });
+          onCategoriesChanged();
+          setCat(a.category);
+          setCustom('');
+        } catch {
+          /* the upload itself succeeded; the list simply keeps the kind via "already used" */
+        }
+      }
       setFile(null);
       if (fileRef.current) fileRef.current.value = '';
       st.reload();
@@ -240,12 +255,12 @@ function ArchivePanel({ eventId, tz }: { eventId: string; tz: string }) {
           <label className="field">
             <span className="field__label">类别</span>
             <select className="select" value={cat} onChange={(e) => setCat(e.target.value)} data-testid="archive-category">
-              {PRESET.map((p) => (
+              {options.map((p) => (
                 <option key={p} value={p}>
                   {p}
                 </option>
               ))}
-              <option value="__other">其他（自填）</option>
+              <option value="__other">{options.length ? '其他（自填，会加入本活动的类别）' : '自填类别（本活动尚未设置类别）'}</option>
             </select>
           </label>
           {cat === '__other' ? (

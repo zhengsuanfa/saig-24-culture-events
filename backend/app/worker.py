@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import argparse
 import os
+import threading
+from concurrent.futures import Future, ThreadPoolExecutor
 import shutil
 import signal
 import socket
@@ -206,11 +208,39 @@ def remove_space(db: Session, sp: Space) -> None:
     db.delete(sp)
 
 
-def run_once(worker_id: str = "inline") -> dict:
+class ModelLane:
+    """Runs model-gateway jobs on up to SAIG_MAX_CONCURRENCY threads, so a slow model call never holds up
+    notification delivery, posters or PDFs in the main loop."""
+
+    def __init__(self, worker_id: str, size: int):
+        self.worker_id, self.size = worker_id, max(1, size)
+        self.pool = ThreadPoolExecutor(max_workers=self.size, thread_name_prefix="model-job")
+        self.running: List[Future] = []
+        self.lock = threading.Lock()
+
+    def fill(self) -> int:
+        started = 0
+        with self.lock:
+            self.running = [f for f in self.running if not f.done()]
+            while len(self.running) < self.size:
+                jid = jobsvc.claim_next(self.worker_id, lane="model")
+                if not jid:
+                    break
+                self.running.append(self.pool.submit(jobsvc.execute, jid))
+                started += 1
+        return started
+
+    def shutdown(self) -> None:
+        self.pool.shutdown(wait=True, cancel_futures=True)
+
+
+def run_once(worker_id: str = "inline", lane: "ModelLane | None" = None) -> dict:
     global _last_maint
     stats = {"recovered": recover_stale(), "jobs": 0, "sent": 0, "delivered": 0}
+    if lane is not None:
+        stats["jobs"] += lane.fill()
     for _ in range(3):
-        jid = jobsvc.claim_next(worker_id)
+        jid = jobsvc.claim_next(worker_id, lane="fast" if lane is not None else None)
         if not jid:
             break
         jobsvc.execute(jid)
@@ -238,10 +268,11 @@ def main() -> None:
 
     signal.signal(signal.SIGTERM, _sig)
     signal.signal(signal.SIGINT, _sig)
-    print(f"[worker] {wid} env={s.env} db={s.database_url} poll={s.worker_poll}s", flush=True)
+    print(f"[worker] {wid} env={s.env} db={s.database_url} poll={s.worker_poll}s model_threads={s.llm_max_concurrency}", flush=True)
+    lane = None if args.once else ModelLane(wid, s.llm_max_concurrency)
     while not _stop:
         try:
-            st = run_once(wid)
+            st = run_once(wid, lane)
             heartbeat(wid, {"env": s.env, **{k: v for k, v in st.items() if isinstance(v, int)}})
             if any(st.get(k) for k in ("jobs", "sent", "delivered", "recovered", "purged")):
                 print(f"[worker] {st}", flush=True)
@@ -250,6 +281,8 @@ def main() -> None:
         if args.once:
             break
         time.sleep(s.worker_poll)
+    if lane is not None:
+        lane.shutdown()  # finish in-flight model jobs; a killed worker's jobs are re-queued when their lease expires
 
 
 if __name__ == "__main__":

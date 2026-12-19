@@ -88,6 +88,8 @@ def _public_report(db: Session, slug: str) -> dict:
     rep = build_report(db, ev)
     rep["next_actions"] = []  # internal planning, not public
     rep["pdf"] = None
+    # only who wrote it; model traces and failure reasons stay on the organiser side
+    rep["summary_source"] = {k: rep["summary_source"][k] for k in ("engine", "label")}
     return rep
 
 

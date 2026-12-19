@@ -53,15 +53,15 @@
 | GET/POST | /events | 组织者 | 列表 / 新建草稿 |
 | GET/PATCH | /events/{id} | 组织者 | 读取 / 修改（已发布活动改时间地点费用人数后需重新发布） |
 | POST | /events/{id}/duplicate | 组织者 | 复制为新草稿（不复制报名） |
-| POST | /events/{id}/publish | 组织者 | 发布 / 重新发布：重绘海报与二维码，改期时作废旧提醒并按新时间重排 |
+| POST | /events/{id}/publish | 组织者 | 发布 / 重新发布：重绘海报与二维码，改期时作废旧提醒并按新时间重排；模型为引擎且 `AUTO_AI_COPY=1` 时同时排模型文案任务，响应 `copy_job`（无则 null） |
 | GET/POST/PUT | /events/{id}/plan | 组织者 | 当前方案与历史 / 生成（`engine=rules\|llm`，异步；`fallback_rules=true` 时模型失败显式降级为规则引擎并标注）/ 人工编辑保存新版本（同一结构化校验）。版本带 `engine_label`（模型生成 · 模型名 / 规则引擎 / 规则引擎（模型失败后降级）/ 人工编辑）与 `llm` 调用记录 |
-| POST | /events/{id}/copy | 组织者 | 模型生成公众号与朋友圈文案（异步）；时间、地点、费用、名额、报名链接逐项原样核对，不通过则修复或报错 |
+| POST | /events/{id}/copy | 组织者 | 模型生成公众号与朋友圈文案和海报标语 `poster{slogan,subtitle,art}`（异步）；时间、地点、费用、名额、报名链接逐项原样核对，标语不得含数字/价格/链接，插画须与地点相符；不通过则修复或报错；成功后自动重绘海报 |
 | GET | /llm/status | 公开 | 模型网关状态：`真实可用 / 未配置 / 上游故障`、模型名、24 小时调用次数与 tokens（不含密钥） |
 | POST | /llm/ping | 组织者/演示 | 真实往返：浏览器 → 本服务 → 模型网关，提示词「只回复 SAIG OK」；返回回复、耗时、requestId、tokens（演示空间每小时 5 次） |
 | POST | /events/{id}/plan/revisions/{no}/restore | 组织者 | 恢复旧版本为新版本 |
 | PATCH | /events/{id}/plan/prep/{prep_id} | 组织者 | 勾选物资准备 |
 | POST | /events/{id}/plan/pdf | 组织者 | 导出策划案 PDF（异步） |
-| GET/POST | /events/{id}/materials | 组织者 | 文案 + 最新海报/二维码 / 重新生成（异步） |
+| GET/POST | /events/{id}/materials | 组织者 | 文案 + 最新海报/二维码（海报 `meta.poster_copy` 标出标语来源）+ 最近一次模型文案任务 `copy_job` / 重新生成（异步；文案已过期且模型为引擎时附带 `copy_job`） |
 | PUT | /events/{id}/materials/copy | 组织者 | 保存编辑后的文案（缺时间/地点/费用/人数会被拒） |
 | GET | /events/{id}/materials/{mid}/download | 组织者 | 真实字节，`Content-Disposition` 文件名、`X-Content-SHA256` |
 | GET | /events/{id}/registrations | 组织者 | 名单（只返回脱敏联系方式） |
@@ -77,7 +77,8 @@
 | GET | /events/{id}/notifications/{nid}/receipts | 组织者 | 回执 |
 | POST | /events/{id}/notifications/{nid}/retry | 组织者 | 失败队列手动重排 |
 | GET/PUT | /events/{id}/report | 组织者 | 一页小结（由数据计算，零分母显示“—”） / 编辑复盘文字 |
-| POST | /events/{id}/report/pdf | 组织者 | 导出一页 PDF（异步） |
+| POST | /events/{id}/report/pdf | 组织者 | 导出一页 PDF（异步）；模型为引擎且当前数字还没有 AI 小结时先请模型写回顾与建议，失败则用规则模板并在结果 `ai_error` 与 PDF 上标明 |
+| POST | /events/{id}/report/generate | 组织者 | `{"instructions": ""}` → 模型只凭汇总数字写现场回顾与改进建议（异步 `summary.generate`）；文中每个数字须来自统计，否则修复或报错；未配置 503 UNCONFIGURED；已有排队中的同类任务则直接返回它 |
 | GET | /public/events/{slug} | 公开 | 已发布活动、余量、用途告知（不含名单） |
 | POST | /public/events/{slug}/registrations | 公开 | 报名，必须带 `Idempotency-Key` |
 | POST | /public/events/{slug}/cancel | 公开 | 凭回执取消令牌取消 |
@@ -144,3 +145,11 @@ for m in json.load(sys.stdin)["items"]: print(m["kind"], m["download_url"], m["s
 ```
 
 完整契约以 OpenAPI 为准；请求/响应类型的前端镜像在 `frontend/src/api/types.ts`。
+
+## 生成来源字段（本次去硬编码新增）
+
+- `GET /llm/status` 多了 `engines`：`{"default","demo","judge_plan": "llm"|"rules", "auto_copy": bool}`，由 `ENGINE_DEFAULT`、`DEMO_ENGINE`、`JUDGE_PLAN_ENGINE`、`AUTO_AI_COPY` 决定（`auto` = 配置了 SAIG 就用模型）。
+- `GET /events/{id}/plan` 的 `engines.default`：生成对话框默认选中的引擎。
+- `GET /events/{id}/report` 多了 `summary_source`：`{"engine":"llm"|"rules","label","llm","stale_ai","ai_error"}`，以及 `review_edited`。
+- 活动的 `archive_categories`（字符串数组，最多 8 项，每项 1–20 字）：现场归档分类，按活动配置；创建、PATCH、复制活动都带上。
+

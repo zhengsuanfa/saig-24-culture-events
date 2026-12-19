@@ -241,6 +241,8 @@ export const api = {
   saveReport: (id: string, body: { review_text: string; next_actions: { text: string; owner: string; done: boolean }[] }) =>
     request<Report>(`/events/${id}/report`, { method: 'PUT', body }),
   reportPdf: (id: string) => request<Job>(`/events/${id}/report/pdf`, { method: 'POST' }),
+  /** Model-written review + suggestions from aggregate numbers only (async job). */
+  generateSummary: (id: string, instructions = '') => request<Job>(`/events/${id}/report/generate`, { body: { instructions } }),
 
   clock: () => request<Clock>('/clock'),
   job: (jid: string) => request<Job>(`/jobs/${jid}`),
