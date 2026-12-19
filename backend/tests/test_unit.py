@@ -109,6 +109,43 @@ def test_poster_render_checks_glyphs_and_margins():
         render.poster_scene(dict(info, location="很长" * 60))
 
 
+def test_poster_pdf_embeds_each_weight_as_its_own_font():
+    """Regression: static weights once shared one internal name, so the PDF writer merged
+    them into a single embedded font (wrong widths, clipped date/URL in the PDF only)."""
+    import io
+    import pypdf
+    info = {"title_main": "听见黎黄陂路", "title_sub": "街巷声音采集工作坊", "date_line": "2026.12.26 14:00–16:00",
+            "location": "黎黄陂路街区模拟集合点", "fee_line": "免费 · 限24人 · 13:40 签到",
+            "register_url": "http://127.0.0.1:6124/events/lihuangpi-abc123/register", "illustration": True}
+    _, pdf, _ = render.render_poster(info)
+    page = pypdf.PdfReader(io.BytesIO(pdf)).pages[0]
+    names = [str(f.get_object()["/BaseFont"]).split("+")[-1] for f in page["/Resources"]["/Font"].values()
+             if f.get_object().get("/Subtype") == "/TrueType"]
+    assert {"NotoSerifSC-Black", "NotoSerifSC-SemiBold", "NotoSansSC-Regular", "NotoSansSC-Bold"} <= set(names), names
+    # every text line keeps its own width: the full URL and the privacy note survive extraction
+    t = page.extract_text()
+    assert info["register_url"] in t and "活动结束后按期删除" in t
+    # Regression: char spacing (Tc) of the letter-spaced subtitle once leaked into every later line
+    # (Tc is graphics state and survives ET). Track Tc through q/Q and count text shows drawn with Tc≠0.
+    from pypdf.generic import ContentStream
+    cs = ContentStream(page.get_contents(), page.pdf)
+    stack, tc, spaced, plain = [], 0.0, 0, 0
+    for operands, op in cs.operations:
+        if op == b"q":
+            stack.append(tc)
+        elif op == b"Q":
+            tc = stack.pop()
+        elif op == b"Tc":
+            tc = float(operands[0])
+        elif op in (b"Tj", b"TJ", b"'", b'"'):
+            if tc:
+                spaced += 1
+            else:
+                plain += 1
+    assert spaced == 1, f"only the subtitle may be letter-spaced, got {spaced} spaced text shows"
+    assert plain >= 8
+
+
 def test_poster_missing_glyph_detected():
     assert render.missing_glyphs("听见\U0001F600", "sans") == ["\U0001F600"]
 

@@ -336,11 +336,16 @@ def render_pdf(ops: Sequence[Op], imgs: Dict[str, Image.Image], title: str) -> b
             if spacing:
                 total = text_width(text, key, int(size), spacing)
                 cx = x - total / 2 if align == "m" else x
+                # Tc (char spacing) is graphics state and outlives BT/ET: isolate it with q/Q,
+                # otherwise every later line inherits this letter spacing.
+                c.saveState()
                 t = c.beginText(cx * s, Y(y))
                 t.setFont(key, size * s)
                 t.setCharSpace(spacing * s)
                 t.textOut(text)
+                t.setCharSpace(0)
                 c.drawText(t)
+                c.restoreState()
             elif align == "m":
                 c.drawCentredString(x * s, Y(y), text)
             elif align == "r":

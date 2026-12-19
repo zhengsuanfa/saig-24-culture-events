@@ -80,7 +80,7 @@ def get_run(run_id: str, p: Principal = Depends(principal), db: Session = Depend
 @router.get("/runs/{run_id}/export", summary="Export results as json / csv / printable html (run id acts as capability)")
 def export_run(run_id: str, format: str = "json", db: Session = Depends(get_db)):
     r = serialize_run(_run(db, run_id))
-    disclaimer = "表中判定为本系统自动核验结果与证据，不是老师评分；需人工复核项不计为通过。"
+    disclaimer = "示例分不是老师打分：表中判定为本系统自动核验结果与证据；需人工复核项不计为通过。"
     if format == "json":
         data = json.dumps({"disclaimer": disclaimer, "task": "#24 文化活动策划和报名助手", **r}, ensure_ascii=False, indent=1).encode()
         return Response(data, media_type="application/json", headers={"Content-Disposition": f'attachment; filename="saig24-{run_id}.json"'})

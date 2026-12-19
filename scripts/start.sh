@@ -18,7 +18,13 @@ start mailsink "$PY" -m app.mailsink
 start api .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port "$API_PORT" --workers 1
 start worker "$PY" -m app.worker
 cd ../frontend
-start web npx vite --port "$FRONTEND_PORT" --strictPort
+if [ "$PROFILE" = "test" ]; then
+  # Test profile serves a production build (no HMR, same bundle a judge would get).
+  npx vite build --outDir .dist-test --emptyOutDir --logLevel warn
+  start web npx vite preview --outDir .dist-test --port "$FRONTEND_PORT" --strictPort
+else
+  start web npx vite --port "$FRONTEND_PORT" --strictPort
+fi
 cd ..
 wait_http "http://127.0.0.1:$API_PORT/api/v1/health"
 wait_http "http://127.0.0.1:$SINK_HTTP_PORT/api/health"

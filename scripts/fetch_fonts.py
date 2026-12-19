@@ -14,12 +14,39 @@ FILES = {
     "OFL.txt": ("https://github.com/google/fonts/raw/main/ofl/notoserifsc/OFL.txt",
                 "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6"),
 }
-INSTANCES = {  # output name -> (source, wght)
-    "NotoSerifSC-Black.ttf": ("NotoSerifSC-VF.ttf", 900),
-    "NotoSerifSC-SemiBold.ttf": ("NotoSerifSC-VF.ttf", 600),
-    "NotoSansSC-Regular.ttf": ("NotoSansSC-VF.ttf", 400),
-    "NotoSansSC-Bold.ttf": ("NotoSansSC-VF.ttf", 700),
+INSTANCES = {  # output name -> (source, wght, family, style)
+    "NotoSerifSC-Black.ttf": ("NotoSerifSC-VF.ttf", 900, "Noto Serif SC", "Black"),
+    "NotoSerifSC-SemiBold.ttf": ("NotoSerifSC-VF.ttf", 600, "Noto Serif SC", "SemiBold"),
+    "NotoSansSC-Regular.ttf": ("NotoSansSC-VF.ttf", 400, "Noto Sans SC", "Regular"),
+    "NotoSansSC-Bold.ttf": ("NotoSansSC-VF.ttf", 700, "Noto Sans SC", "Bold"),
 }
+
+
+def postscript_name(family: str, style: str) -> str:
+    return family.replace(" ", "") + "-" + style
+
+
+def set_names(font, family: str, style: str) -> None:
+    """Give every static instance its own family/full/PostScript name. Without this all
+    weights keep the variable font's default-instance name (e.g. NotoSansSC-Thin) and PDF
+    writers that key embedded fonts by name merge them, producing wrong glyph widths."""
+    ps = postscript_name(family, style)
+    ribbi = style in ("Regular", "Bold")
+    values = {
+        1: family if ribbi else f"{family} {style}",
+        2: style if ribbi else "Regular",
+        3: f"{ps};saig24-static",
+        4: f"{family} {style}",
+        6: ps,
+        16: family,
+        17: style,
+    }
+    name = font["name"]
+    for nid in values:
+        name.removeNames(nameID=nid)
+    for nid, val in values.items():
+        name.setName(val, nid, 3, 1, 0x409)
+        name.setName(val, nid, 1, 0, 0)
 
 
 def sha(p: Path) -> str:
@@ -38,13 +65,19 @@ def main() -> int:
             return 1
     from fontTools.ttLib import TTFont
     from fontTools.varLib import instancer
-    for out, (src, w) in INSTANCES.items():
+    for out, (src, w, family, style) in INSTANCES.items():
         target = ROOT / out
         if target.exists() and target.stat().st_size > 1_000_000:
-            continue
-        print(f"instantiate {out} (wght={w})")
+            existing = TTFont(target, lazy=True)
+            ok = existing["name"].getDebugName(6) == postscript_name(family, style) and existing["OS/2"].usWeightClass == w
+            existing.close()
+            if ok:
+                continue
+        print(f"instantiate {out} (wght={w}, {postscript_name(family, style)})")
         font = TTFont(SRC / src)
         static = instancer.instantiateVariableFont(font, {"wght": w}, updateFontNames=False)
+        set_names(static, family, style)
+        static["OS/2"].usWeightClass = w
         static.save(target)
     (ROOT / "OFL.txt").write_bytes((SRC / "OFL.txt").read_bytes())
     print("fonts ready:", ", ".join(sorted(INSTANCES)))
