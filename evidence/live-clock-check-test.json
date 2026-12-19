@@ -1,0 +1,106 @@
+{
+ "env": "test",
+ "base": "http://127.0.0.1:9124",
+ "ran_at": "2026-12-19T10:02:33+0800",
+ "ok": true,
+ "note": "黑盒 HTTP + 真实 worker 进程 + 本地收件器；不直接调用投递函数",
+ "timings": {
+  "backlog_spaces": 27,
+  "backlog_seconds": 18.8,
+  "reminder_inbox_seconds": 1.1,
+  "event_end_skip_seconds": 0.5,
+  "retention_purge_seconds": 4.8
+ },
+ "checks": [
+  {
+   "check": "时钟推进到前一天 14:00",
+   "pass": true,
+   "actual": "2026-12-25T14:00:00+08:00",
+   "expected": "2026-12-25T14:00+08:00"
+  },
+  {
+   "check": "本地信箱出现行前提醒",
+   "pass": true,
+   "actual": 20,
+   "expected": 20
+  },
+  {
+   "check": "提醒 Message-ID 唯一",
+   "pass": true,
+   "actual": 20,
+   "expected": 20
+  },
+  {
+   "check": "发件箱：行前提醒已送达且无排队",
+   "pass": true,
+   "actual": {
+    "queued": 0,
+    "accepted": 0,
+    "delivered": 20
+   },
+   "expected": "queued 0 / delivered 20"
+  },
+  {
+   "check": "唯一收件目标",
+   "pass": true,
+   "actual": 20,
+   "expected": 20
+  },
+  {
+   "check": "重复轮询不重复投递",
+   "pass": true,
+   "actual": 20,
+   "expected": 20
+  },
+  {
+   "check": "活动结束后：行前提醒全部跳过",
+   "pass": true,
+   "actual": {
+    "queued": 0,
+    "skipped": 20,
+    "delivered": 0
+   },
+   "expected": "skipped 20 / delivered 0"
+  },
+  {
+   "check": "活动结束后：信箱无行前提醒",
+   "pass": true,
+   "actual": 0,
+   "expected": 0
+  },
+  {
+   "check": "活动结束后：报名关闭",
+   "pass": true,
+   "actual": false,
+   "expected": false
+  },
+  {
+   "check": "活动结束后：报名被拒",
+   "pass": true,
+   "actual": "409 CLOSED",
+   "expected": "409 CLOSED/DEADLINE_PASSED"
+  },
+  {
+   "check": "保留期满：个人信息被清理",
+   "pass": true,
+   "actual": [
+    "purged"
+   ],
+   "expected": [
+    "purged"
+   ]
+  },
+  {
+   "check": "保留期满：名单不再含联系方式",
+   "pass": true,
+   "actual": 0,
+   "expected": 0
+  },
+  {
+   "check": "保留期满：汇总数字保留",
+   "pass": true,
+   "actual": 20,
+   "expected": 20
+  }
+ ]
+}

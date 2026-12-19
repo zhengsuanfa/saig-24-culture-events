@@ -151,6 +151,34 @@ def test_temporary_failure_backoff_then_success(client):
         assert kinds.count("attempt_failed") == 2 and "accepted" in kinds and "delivered" in kinds
 
 
+def test_not_yet_due_backlog_never_blocks_a_space_whose_clock_advanced(client, monkeypatch):
+    """Regression (judge demo on the dev stack): many demo spaces with frozen clocks still before
+    12-25 14:00 each hold 20 queued reminders with the same due_at. A bounded scan ordered by due_at
+    used to fill up with those not-yet-due rows, so the space whose clock was advanced never sent."""
+    import app.worker as worker
+    monkeypatch.setattr(worker, "CLAIM_BATCH", 10)  # smaller than the backlog below, like 500 vs 598 on dev
+    backlog = [demo_event(client) for _ in range(2)]  # 40 queued reminders, not due in their spaces
+    target, h, eid, _ = demo_event(client)
+    worker_drain()  # confirmations of all three spaces delivered; reminders stay queued
+    client.post(f"/api/v1/demo/sessions/{target['demo_id']}/clock", json={"preset": "reminder"}, headers=h)
+    for _ in range(6):
+        run_once("pytest")
+    st = client.get(f"/api/v1/events/{eid}/notifications", headers=h).json()["stats"]["reminder"]
+    assert st["delivered"] == 20 and st["queued"] == 0 and st["unique_targets"] == 20
+    mb = client.get(f"/api/v1/demo/sessions/{target['demo_id']}/mailbox", headers=h).json()["items"]
+    assert sum(1 for m in mb if "明天" in m["body"]) == 20
+    for d, hb, eb, _ in backlog:  # untouched spaces are still waiting, nothing sent early
+        sb = client.get(f"/api/v1/events/{eb}/notifications", headers=hb).json()["stats"]["reminder"]
+        assert sb["queued"] == 20 and sb["delivered"] == 0
+    # event_end on a backlog space: its due reminders are skipped (never sent after the event)
+    d, hb, eb, _ = backlog[0]
+    client.post(f"/api/v1/demo/sessions/{d['demo_id']}/clock", json={"preset": "event_end"}, headers=hb)
+    for _ in range(4):
+        run_once("pytest")
+    sb = client.get(f"/api/v1/events/{eb}/notifications", headers=hb).json()["stats"]["reminder"]
+    assert sb["skipped"] == 20 and sb["delivered"] == 0 and sb["queued"] == 0
+
+
 def test_injected_fault_is_bound_to_one_message_not_shared_address(client):
     """Fixture addresses are shared by every isolated demo space. A fault injected in space A
     must not be consumed by space B delivering to the same address (regression of a flaky 24-06)."""

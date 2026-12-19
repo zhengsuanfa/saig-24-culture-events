@@ -20,14 +20,15 @@
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | 静态交接检查 | 1 | 1 | 0 | 0 | 0 | `python3 tests/verify.py` |
 | 单元 | 21 | 21 | 0 | 0 | 0 | 联系方式规范化、脱敏、提醒时刻、方案推导与校验、海报字形/边距/PDF 字体与字距、零分母 |
-| 真实数据库集成 | 15 | 15 | 0 | 0 | 0 | 真实 SQLite + 真实 worker + 真实本地 SMTP 收件器：50 抢 1、并发同人、幂等、改期作废、退避、死信、收件器宕机、崩溃恢复、到期清理、重启持久化、故障隔离 |
+| 真实数据库集成 | 16 | 16 | 0 | 0 | 0 | 真实 SQLite + 真实 worker + 真实本地 SMTP 收件器：50 抢 1、并发同人、幂等、改期作废、退避、死信、收件器宕机、崩溃恢复、到期清理、重启持久化、故障隔离、未到期积压不阻塞已推进时钟的空间 |
 | API 契约 | 14 | 14 | 0 | 0 | 0 | 错误体与 requestId、鉴权与跨空间、文件真实字节与哈希、导出审计、上传类型识别、限流与额度 |
 | 独立未见样本 | 4 | 4 | 0 | 0 | 0 | 运行时随机种子生成新主题/名额/联系方式变体，独立集合运算判定（不读 expected.json） |
 | 浏览器 E2E | 9 | 9 | 0 | 0 | 0 | Playwright 真实点击/填写/下载；jsQR 解码海报 PNG、pdf.js 读海报/策划/小结 PDF；390/320 宽度；控制台与 5xx 监听 |
 | 评委用例（HTTP 实跑） | 8 | 7 | 0 | 0 | 0 | 24-01 自动核验 9/9 后标「人工复核」（可执行性需老师判断），不计为自动通过 |
+| 实时栈时钟回归 | 13 | 13 | 0 | 0 | 0 | 运行中的 API + 真实 worker 进程 + 本地收件器，只经 HTTP：先造 27 个未到期演示空间积压，再按 reminder / event_end / retention 推进；提醒 1.1 s 进信箱、结束后 0.5 s 全部跳过、保留期满 4.8 s 清理。开发栈同样 13/13，见 [live-clock-check-test.json](live-clock-check-test.json)、[live-clock-check-dev.json](live-clock-check-dev.json) |
 | 真实外部服务 | 3 | 0 | 0 | 0 | 3 | 大模型网关、外部 SMTP 测试信箱、短信沙箱：均未授权，见 [real-services.json](real-services.json) |
 
-原始结果：[test-results/pytest.xml](test-results/pytest.xml)、[test-results/e2e.xml](test-results/e2e.xml)、[test-results/judge-cases.txt](test-results/judge-cases.txt)、汇总 [test-summary.json](test-summary.json)。
+原始结果：[test-results/live-clock.txt](test-results/live-clock.txt)、[test-results/pytest.xml](test-results/pytest.xml)、[test-results/e2e.xml](test-results/e2e.xml)、[test-results/judge-cases.txt](test-results/judge-cases.txt)、汇总 [test-summary.json](test-summary.json)。
 
 ## 评委用例报告
 

@@ -18,8 +18,8 @@
   "skipped": 0
  },
  "真实数据库集成": {
-  "total": 15,
-  "passed": 15,
+  "total": 16,
+  "passed": 16,
   "failed": 0,
   "skipped": 0
  },
@@ -42,5 +42,11 @@
   "skipped": 0,
   "blocked": 0,
   "manual": 1
+ },
+ "实时栈时钟回归（真实 worker）": {
+  "total": 13,
+  "passed": 13,
+  "failed": 0,
+  "skipped": 0
  }
 }

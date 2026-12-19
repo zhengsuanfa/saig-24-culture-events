@@ -19,7 +19,7 @@ import time
 from datetime import datetime, timedelta
 from typing import Dict, List
 
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
 from . import providers
@@ -32,6 +32,8 @@ from .services.events import public_view_fields
 from .services.registration import purge_registration
 
 LEASE = timedelta(seconds=60)
+CLAIM_BATCH = 200  # rows examined per claim round; every examined row is due, so none can block others
+RECEIPT_BATCH = 500
 BACKOFF_BASE = float(os.environ.get("BACKOFF_BASE_SECONDS", "2"))
 BACKOFF_MAX = float(os.environ.get("BACKOFF_MAX_SECONDS", "300"))
 _stop = False
@@ -75,21 +77,25 @@ def recover_stale() -> int:
 
 
 def claim_outbox(worker_id: str, limit: int = 50) -> List[dict]:
+    """Claim messages that are due *by their own space's clock* and whose backoff has elapsed.
+
+    Eligibility is decided in SQL. An earlier version scanned the first N queued rows ordered by
+    due_at and checked the space clock in Python: with many demo spaces whose frozen clocks were
+    still before 12-25 14:00, those not-yet-due rows filled the window and a space whose clock
+    had been advanced never got its reminders (head-of-line blocking)."""
     now = utcnow()
+    frozen = and_(Space.clock_mode == "frozen", Space.clock_value.isnot(None))
+    due_by_space_clock = or_(and_(frozen, MessageOutbox.due_at <= Space.clock_value),
+                             and_(~frozen, MessageOutbox.due_at <= now))
     claimed = []
     with session_scope() as db:
-        spaces: Dict[str, Space] = {}
-        rows = db.scalars(select(MessageOutbox).where(MessageOutbox.status.in_(("queued", "retry")))
-                          .order_by(MessageOutbox.due_at).limit(500)).all()
-        for r in rows:
-            if r.next_attempt_at and r.next_attempt_at > now:
-                continue
-            sp = spaces.get(r.space_id) or db.get(Space, r.space_id)
-            if sp is None:
-                continue
-            spaces[r.space_id] = sp
-            if r.due_at > space_now(sp):
-                continue
+        rows = db.execute(
+            select(MessageOutbox, Space).join(Space, Space.id == MessageOutbox.space_id)
+            .where(MessageOutbox.status.in_(("queued", "retry")),
+                   or_(MessageOutbox.next_attempt_at.is_(None), MessageOutbox.next_attempt_at <= now),
+                   due_by_space_clock)
+            .order_by(MessageOutbox.due_at, MessageOutbox.created_at).limit(CLAIM_BATCH)).all()
+        for r, sp in rows:
             reg = db.get(Registration, r.registration_id)
             ev = db.get(Event, r.event_id)
             # only active, consenting registrants of THIS event are ever contacted
@@ -143,20 +149,27 @@ def deliver(item: dict) -> None:
 
 
 def poll_receipts() -> int:
-    with session_scope() as db:
-        rows = db.scalars(select(MessageOutbox).where(MessageOutbox.status == "accepted").limit(500)).all()
-        if not rows:
-            return 0
-        found = providers.fetch_receipts([r.message_id for r in rows])
-        n = 0
-        for r in rows:
-            rc = found.get(r.message_id)
-            if rc:
-                at = datetime.fromisoformat(rc["delivered_at"])
-                r.status, r.delivered_at = "delivered", at
-                _receipt(db, r, "delivered", rc["provider_ref"], "本地收件器回执：已入信箱（非真实手机/外部邮箱）", utcnow())
-                n += 1
-        return n
+    """Pull local-sink receipts for every accepted message (in ordered chunks, so old accepted
+    messages without a receipt can never hide newer ones)."""
+    n = 0
+    last_id = ""
+    while True:
+        with session_scope() as db:
+            rows = db.scalars(select(MessageOutbox).where(MessageOutbox.status == "accepted", MessageOutbox.id > last_id)
+                              .order_by(MessageOutbox.id).limit(RECEIPT_BATCH)).all()
+            if not rows:
+                return n
+            last_id = rows[-1].id
+            found = providers.fetch_receipts([r.message_id for r in rows])
+            for r in rows:
+                rc = found.get(r.message_id)
+                if rc:
+                    at = datetime.fromisoformat(rc["delivered_at"])
+                    r.status, r.delivered_at = "delivered", at
+                    _receipt(db, r, "delivered", rc["provider_ref"], "本地收件器回执：已入信箱（非真实手机/外部邮箱）", utcnow())
+                    n += 1
+        if len(rows) < RECEIPT_BATCH:
+            return n
 
 
 def maintenance() -> dict:
@@ -206,7 +219,7 @@ def run_once(worker_id: str = "inline") -> dict:
         deliver(item)
         stats["sent"] += 1
     stats["delivered"] = poll_receipts()
-    if time.time() - _last_maint > 30 or worker_id == "inline":
+    if time.time() - _last_maint > get_settings().maintenance_seconds or worker_id == "inline":
         stats.update(maintenance())
         _last_maint = time.time()
     return stats

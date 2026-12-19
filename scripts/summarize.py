@@ -46,6 +46,12 @@ def main():
             c = json.loads(m.group(1))
             layers["评委用例（HTTP 实跑）"] = {"total": sum(c.values()), "passed": c.get("pass", 0), "failed": c.get("fail", 0),
                                          "skipped": 0, "blocked": c.get("blocked", 0), "manual": c.get("manual", 0)}
+    lc = E / "test-results" / "live-clock.txt"
+    if lc.exists():
+        m = re.search(r"LIVE_CLOCK (\{.*\})", lc.read_text())
+        if m:
+            c = json.loads(m.group(1))
+            layers["实时栈时钟回归（真实 worker）"] = {"total": c["total"], "passed": c["passed"], "failed": c["total"] - c["passed"], "skipped": 0}
     (E / "test-summary.json").write_text(json.dumps(layers, ensure_ascii=False, indent=1))
     print(f"{'层':<24}{'总数':>6}{'通过':>6}{'失败':>6}{'跳过':>6}{'阻塞':>6}{'人工':>6}")
     for k, v in layers.items():

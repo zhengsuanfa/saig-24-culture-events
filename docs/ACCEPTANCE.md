@@ -1,7 +1,7 @@
 # 验收矩阵 · SAIG #24
 
 题目要求 → 控件 → 方法+URL → 持久化（表/文件） → 异常 → 测试编号 → 实测证据。
-测试编号前缀：`U` = `backend/tests/test_unit.py`，`I` = `test_integration.py`（真实 SQLite + 真实 worker + 真实本地 SMTP 收件器），`A` = `test_api.py`（HTTP 契约），`B` = `test_blind.py`（随机种子盲测），`E` = `frontend/e2e/*.spec.ts`（Playwright + Google Chrome 真实点击/下载），`J` = 评委用例 24-01…24-08 经 HTTP 实跑（`scripts/run_cases.py`）。
+测试编号前缀：`U` = `backend/tests/test_unit.py`，`I` = `test_integration.py`（真实 SQLite + 真实 worker + 真实本地 SMTP 收件器），`A` = `test_api.py`（HTTP 契约），`B` = `test_blind.py`（随机种子盲测），`E` = `frontend/e2e/*.spec.ts`（Playwright + Google Chrome 真实点击/下载），`J` = 评委用例 24-01…24-08 经 HTTP 实跑（`scripts/run_cases.py`），`L` = 实时栈时钟回归（`scripts/live_clock_check.py`，运行中的 API + worker + 本地收件器）。
 证据文件在 `evidence/`；数字以 `evidence/test-summary.json` 与 `evidence/judge-run-*.json` 的实跑结果为准，汇总见 `evidence/README.md`。
 
 ## 一、评分项
@@ -22,7 +22,7 @@
 | 事务内创建 outbox；真实 worker 调度“报名确认”与“活动前一天 14:00 (Asia/Shanghai)” | `open-outbox` `outbox-status` `reminders-panel` | GET /events/{id}/notifications | message_outbox（dedupe_key=event:registration:kind:version）、receipts、worker_heartbeats | 取消报名的通知作废；活动结束后不补发 | U reminder_due_is_day_before_1400_shanghai；I outbox_dedupe_and_delivery_and_receipts、cancelled_registration_never_contacted；J 24-05 | evidence/04-registrations.png |
 | 改期、取消、重试、退避、失败队列、重启恢复、提供商回执；已排队/已接受/已送达分开 | `outbox-retry-*` `receipts-*` | POST …/notifications/{nid}/retry；GET …/receipts | message_outbox.attempts/next_attempt_at/last_error；receipts | 451 临时失败 → 指数退避；5 次后 dead；收件器宕机后恢复；崩溃租约回收按 Message-ID 对账不重发 | I temporary_failure_backoff_then_success、injected_fault_is_bound_to_one_message_not_shared_address、permanent_failure_goes_to_dead_letter_and_manual_retry、sink_down_then_recovers、crash_recovery_does_not_resend、restart_persistence；J 24-06 | judge-run-test.json |
 | `.invalid` 只进本地收件器，严禁外发；短信写明沙箱 | 评委页 `judge-mailbox` | GET /demo/sessions/{id}/mailbox；本地收件器 http://127.0.0.1:7241/ | `.data/<env>/mailbox.sqlite` | 保留域名一律本地；外部 SMTP 需 SMTP_ALLOW_EXTERNAL=1 | U local_only_domains；J 24-05 | evidence/real-services.json（外部通道 BLOCKED） |
-| 可注入时钟，不改系统时钟 | 评委页 `judge-clock-*` | POST /demo/sessions/{id}/clock | spaces.clock_now | 只能前进；正式空间不可设 | I retention_purge_after_clock；E judge | — |
+| 可注入时钟，不改系统时钟；推进后真实 worker 按空间时钟投递 | 评委页 `judge-clock-*` → `judge-mailbox` | POST /demo/sessions/{id}/clock → GET /demo/sessions/{id}/mailbox | spaces.clock_value；到期判断在 SQL 里按各空间时钟过滤（未到期积压不占扫描窗口） | 只能前进；正式空间不可设 | I retention_purge_after_clock、not_yet_due_backlog_never_blocks_a_space_whose_clock_advanced；L `scripts/live_clock_check.py`（27 空间积压 + reminder/event_end/retention 三个 preset，黑盒 HTTP + 真实 worker 进程）；E judge | evidence/live-clock-check-test.json |
 | 签到、作品/声音归档与统计，自动得出报名/到场/未到/到场率/提醒成功/改进建议，零分母 | `archive-upload` `report-*` | POST /events/{id}/archives；GET /events/{id}/report | archives + 文件；summaries | 文件头识别：伪装文件 415、过大 413；零报名显示 “—”/分母为 0 | U report_pdf_zero_denominator、suggestions_are_data_driven；A archive_upload_sniffing、checkin_idempotent_and_report；J 24-07 | evidence/05-report.png |
 | 一页预览并导出 PDF；海报与小结中文字体、打印边界 | `report-pdf` | POST /events/{id}/report/pdf → 下载 | materials(kind=report_pdf) | 长文本自动换行，超出则拒绝渲染；PDF 字距不外溢、各字重独立嵌入 | U poster_render_checks_glyphs_and_margins、poster_pdf_embeds_each_weight_as_its_own_font、report_pdf_zero_denominator；E ops（pdf.js 读页数=1、文字） | evidence/05-report.png |
 

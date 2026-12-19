@@ -50,6 +50,8 @@ class Settings:
     llm_model: str
     llm_timeout: float
     worker_poll: float
+    maintenance_seconds: float
+    demo_rate_per_ip_hour: int
     register_rate_per_min: int
     demo_rate_per_hour: int
     demo_llm_quota: int
@@ -93,6 +95,8 @@ def get_settings() -> Settings:
         llm_model=_env("SAIG_MODEL"),
         llm_timeout=float(_env("SAIG_TIMEOUT", "60")),
         worker_poll=float(_env("WORKER_POLL_SECONDS", "0.5")),
+        maintenance_seconds=float(_env("MAINTENANCE_SECONDS", "5")),
+        demo_rate_per_ip_hour=int(_env("DEMO_RATE_PER_IP_HOUR", "20")),
         register_rate_per_min=int(_env("REGISTER_RATE_PER_MIN", "240")),
         demo_rate_per_hour=int(_env("DEMO_RATE_PER_HOUR", "60")),
         demo_llm_quota=int(_env("DEMO_LLM_QUOTA", "3")),

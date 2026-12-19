@@ -12,7 +12,7 @@ TMP = Path(tempfile.mkdtemp(prefix="saig24-pytest-"))
 os.environ.update({
     "APP_ENV": "pytest", "DATA_DIR": str(TMP), "SAIG24_SKIP_DOTENV": "1", "SMTP_HOST": "127.0.0.1", "SMTP_PORT": "7244",
     "MAILBOX_API": "http://127.0.0.1:7245", "SMTP_MODE": "local-sink", "ORGANIZER_USERNAME": "linqing", "ORGANIZER_PASSWORD": "pytest-pass",
-    "PUBLIC_BASE_URL": "http://127.0.0.1:6124", "BACKOFF_BASE_SECONDS": "0", "REGISTER_RATE_PER_MIN": "10000", "DEMO_RATE_PER_HOUR": "10000",
+    "PUBLIC_BASE_URL": "http://127.0.0.1:6124", "BACKOFF_BASE_SECONDS": "0", "REGISTER_RATE_PER_MIN": "10000", "DEMO_RATE_PER_HOUR": "10000", "DEMO_RATE_PER_IP_HOUR": "10000",
     "SAIG_BASE_URL": "", "SAIG_API_KEY": "", "SAIG_MODEL": "",
 })
 BACKEND = Path(__file__).resolve().parents[1]

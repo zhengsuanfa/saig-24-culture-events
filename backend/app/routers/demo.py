@@ -42,7 +42,7 @@ def session_payload(db: Session, sp, token: str = "") -> dict:
 @router.post("/sessions", status_code=201, summary="Create an isolated demo space with the fictional event loaded")
 def create(request: Request, db: Session = Depends(get_db)):
     check("demo:create", get_settings().demo_rate_per_hour, 3600)
-    check(f"demo:create:{request.client.host if request.client else '-'}", 20, 3600)
+    check(f"demo:create:{request.client.host if request.client else '-'}", get_settings().demo_rate_per_ip_hour, 3600)
     sp = demosvc.new_space(db)
     user = db.scalar(select(User).where(User.space_id == sp.id))
     tok = issue_token(db, user, hours=24)

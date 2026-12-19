@@ -49,7 +49,13 @@ scripts/reset-demo.sh
 scripts/test-all.sh
 ```
 
-单命令全量：静态交接检查 → 后端 pytest（单元 / 真实数据库集成 / API 契约 / 随机种子盲测，使用临时数据目录与 7244/7245 收件器）→ 以 test 配置启动隔离栈（9124/6124/7242/7243，`.data/test`）→ 8 道评委用例经真实 HTTP 实跑 → Playwright 浏览器端到端（真实点击、填写、下载并解析 PNG 二维码与 PDF 文字）→ 停止测试栈 → 汇总到 `evidence/test-summary.json`。
+单命令全量：静态交接检查 → 后端 pytest（单元 / 真实数据库集成 / API 契约 / 随机种子盲测，使用临时数据目录与 7244/7245 收件器）→ 以 test 配置启动隔离栈（9124/6124/7242/7243，`.data/test`）→ 8 道评委用例经真实 HTTP 实跑 → 实时栈时钟回归（先造 27 个未到期演示空间积压，再推进时钟，只经 HTTP 观察真实 worker 把 20 封行前提醒投进本地信箱、活动结束后跳过、保留期满清理）→ Playwright 浏览器端到端（真实点击、填写、下载并解析 PNG 二维码与 PDF 文字）→ 停止测试栈 → 汇总到 `evidence/test-summary.json`。
+
+开发栈上也可以随时复核评委演示的时钟链路（真实 worker，不直接调投递函数）：
+
+```bash
+backend/.venv/bin/python scripts/live_clock_check.py --base http://127.0.0.1:8124
+```
 
 ```bash
 scripts/test-real.sh
