@@ -1,22 +1,38 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.jpg">
+  <img src="docs/readme/banner-light.jpg" width="880" alt="听见黎黄陂路 · 文化活动策划和报名助手（插画为 AI 生成）">
+</picture>
+
 # 听见黎黄陂路 · 文化活动策划和报名助手
 
-**一个活动主题，从策划、报名到小结**
+An event planning and sign-up assistant for small cultural organisers: plan, copy, poster, sign-up, reminders and a one-page recap from one event record.<br>
+一个活动主题，从策划、报名到小结 · SAIG 黑客松 · 赛题 #24 · 发单方：江岸区墨以文化 · 验收导师席：T04 文化创意与内容
 
-SAIG 黑客松 · 赛题 #24 · 发单方：江岸区墨以文化 · 验收导师席：T04 文化创意与内容
+[![SAIG](https://img.shields.io/badge/SAIG-%E7%9C%9F%E5%AE%9E%E6%8E%A5%E5%85%A5-2ea44f?style=flat-square)](#真实接入-api-声明)
+![模型](https://img.shields.io/badge/%E6%A8%A1%E5%9E%8B-qwen4--max-127a68?style=flat-square)
+[![测试](https://img.shields.io/badge/%E6%B5%8B%E8%AF%95-121%20%E9%A1%B9%E9%80%9A%E8%BF%87-brightgreen?style=flat-square)](#测试)
+[![线上演示](https://img.shields.io/badge/%E7%BA%BF%E4%B8%8A%E6%BC%94%E7%A4%BA-%E5%8F%AA%E8%AF%BB%E9%9D%99%E6%80%81%E7%89%88-e8692c?style=flat-square)](https://saig-24-culture-events.netlify.app)
+![Python](https://img.shields.io/badge/Python-%E2%89%A5%203.9-3776AB?style=flat-square&logo=python&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A5%2020-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+![仓库](https://img.shields.io/badge/%E4%BB%93%E5%BA%93-%E4%B8%8D%E5%90%AB%E5%AF%86%E9%92%A5-lightgrey?style=flat-square)
 
-[![真实接入 SAIG](https://img.shields.io/badge/SAIG-%E7%9C%9F%E5%AE%9E%E6%8E%A5%E5%85%A5-2ea44f)](#真实接入-api-声明)
-![模型](https://img.shields.io/badge/SAIG%20%E6%A8%A1%E5%9E%8B-qwen4--max-blue)
-![测试](https://img.shields.io/badge/%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95-121%20%E9%80%9A%E8%BF%87-brightgreen)
-![仓库不含密钥](https://img.shields.io/badge/%E4%BB%93%E5%BA%93-%E4%B8%8D%E5%90%AB%E5%AF%86%E9%92%A5-lightgrey)
-
-[在线演示](https://saig-24-culture-events.netlify.app) · [演示视频](#赛题对应) · [评委页面](https://saig-24-culture-events.netlify.app/judge) · [快速开始](#快速开始)
+[在线演示](https://saig-24-culture-events.netlify.app) · [评委页面](https://saig-24-culture-events.netlify.app/judge) · [演示视频](#赛题对应) · [界面预览](#界面预览) · [快速开始](#快速开始) · [真实接入声明](#真实接入-api-声明)
 
 </div>
 
-<p align="center"><img src="evidence/saig-real/04-materials-ai-copy-poster.png" width="860" alt="宣传素材页：SAIG 模型为新主题写的公众号文案，旁边是服务端排版的海报"></p>
-<p align="center"><sub>宣传素材页，2026-12-19 真实联调截图。画面里是真实联调时另输入的新主题「江岸老照片里的“汉口之夏”」，不是预置样例：左边公众号文案由 SAIG qwen4-max 实时生成，底部标「AI 生成 · qwen4-max」和 requestId；右边海报由服务端按活动数据排版，二维码指向报名页。</sub></p>
+> [!IMPORTANT]
+> **评委 3 分钟路线**
+> 1. 打开线上只读版的[评委页](https://saig-24-culture-events.netlify.app/judge)，看题目、评分表、红线和用例清单；再点开[策划案](https://saig-24-culture-events.netlify.app/manage/evt_1cdab973c67e4b1e/plan)和[手机报名页](https://saig-24-culture-events.netlify.app/events/lihuangpi-75237b/register)。线上不调用模型，策划案标「规则引擎（离线，非大模型）」，报名按钮已禁用。
+> 2. 看模型真实生成的样子：[策划案截图](evidence/saig-real/02-plan-model-generated.png)标「模型生成 · qwen4-max」和 requestId；[去硬编码后的实测记录](evidence/saig-real/dehardcode-run.md)写了「载入虚构活动」走模型、AI 小结 2 轮的结果。
+> 3. 本地跑完整版：运行 `scripts/init.sh`，在生成的 `.env` 里填 `SAIG_BASE_URL`、`SAIG_API_KEY`、`SAIG_MODEL`，再运行 `scripts/start.sh`，打开 http://127.0.0.1:5124/judge 点「载入虚构活动」。模型现场写策划案和文案，海报自动重绘，实测约 72 秒。
+
+> [!NOTE]
+> - 线上站是只读静态快照：2026-12-19 部署，构建来自提交 7cd5fa7，早于去硬编码改动。它没有后端，不调用模型，不能报名，也不能生成。
+> - 本地配好 SAIG 后，策划案、文案、海报标语和小结默认实时调用模型。模型较慢：2026-12-19 实测新主题策划案单次 46.5 秒，「载入虚构活动」到策划、文案、海报全部完成约 72 秒。单次调用默认 120 秒超时（`SAIG_TIMEOUT`）；失败时按各项规则降级并标明来源（策划案标「模型失败后降级」，小结显示「规则模板」），不冒充 AI。
+> - 活动、时间和人员都是虚构的，报名人用 `.invalid` 合成邮箱。界面和海报插画裁切自设计交接图，设计图是 AI 生成的。
+> - `evidence/` 下 5 张关键截图、评审视频和线上版都早于去硬编码改动，画面里的策划案标「规则引擎」；模型生成的样子见 `evidence/saig-real/`。
 
 ## 一眼看懂
 
@@ -34,6 +50,26 @@ SAIG 黑客松 · 赛题 #24 · 发单方：江岸区墨以文化 · 验收导�
 | 代码仓库 | https://github.com/zhengsuanfa/saig-24-culture-events/tree/feat/saig-24 |
 | 演示视频 | 见下方「赛题对应」 |
 | 评委页面 | 线上只读版 https://saig-24-culture-events.netlify.app/judge ；完整版需本地启动后打开 http://127.0.0.1:5124/judge ；评委手册 [JUDGE.md](JUDGE.md) |
+
+## 界面预览
+
+第一张写这道题做什么、AI 用在哪；后两张是截图拼图：一张走完真实联调的主线，一张看报名管理和版本留痕。截图都来自本仓库。标「模型生成 · qwen4-max」「AI 生成 · qwen4-max」的内容，是 2026-12-19 本地接真实 SAIG 网关时模型当场写的；线上只读版不调用模型。
+
+<p align="center"><img src="docs/readme/preview-24.jpg" width="880" alt="#24 策划报名：左边是要点，右边是模型生成的策划案和手机报名页"></p>
+
+<p align="center"><img src="docs/readme/preview-24-flow.jpg" width="880" alt="真实联调：连通测试回复 SAIG OK，模型写文案、服务端排版海报，扫码报名成功"></p>
+
+<p align="center"><img src="docs/readme/preview-24-ops.jpg" width="880" alt="报名管理与自动提醒；策划案第 1 版模型生成、第 2 版人工编辑"></p>
+
+配图由 [docs/readme/make_art.py](docs/readme/make_art.py) 生成。底图是仓库里的海报插画 `backend/assets/img/poster-street.png`，截图取自 `evidence/` 和 `evidence/saig-real/`，标题字体是马善政楷书和思源黑体（字体文件不进仓库，运行时用 `--fonts` 指定）。
+
+<details>
+<summary>原图：宣传素材页真实联调截图</summary>
+
+<p align="center"><img src="evidence/saig-real/04-materials-ai-copy-poster.png" width="860" alt="宣传素材页：SAIG 模型为新主题写的公众号文案，旁边是服务端排版的海报"></p>
+<p align="center"><sub>宣传素材页，2026-12-19 真实联调截图。画面里是真实联调时另输入的新主题「江岸老照片里的“汉口之夏”」，不是预置样例：左边公众号文案由 SAIG qwen4-max 实时生成，底部标「AI 生成 · qwen4-max」和 requestId；右边海报由服务端按活动数据排版，二维码指向报名页。</sub></p>
+
+</details>
 
 ## 真实接入 API 声明
 
@@ -84,14 +120,14 @@ SAIG 黑客松 · 赛题 #24 · 发单方：江岸区墨以文化 · 验收导�
 
 ## 快速开始
 
-### 环境要求
+### ⅰ. 环境要求
 
 - macOS 或 Linux。
 - Python 3.9 及以上；Node.js 20 及以上（含 npm）。
 - 可选：Google Chrome，浏览器端到端测试用。没有 Chrome 时先运行 `cd frontend && npx playwright install chromium`。
 - 不需要 Docker。SAIG 模型网关按调用计费，配置后策划、文案、海报标语和小结默认调用模型；不配置时界面显示「未配置」，自动改用规则引擎或规则模板并标注。
 
-### 安装与启动
+### ⅱ. 安装与启动
 
 ```bash
 scripts/init.sh     # 一次性初始化
@@ -113,11 +149,14 @@ scripts/start.sh    # 启动开发环境（dev 档）
 
 5 分钟现场演示的操作顺序见 [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md)。
 
-### 配置
+### ⅲ. 配置模型密钥
 
 后端从仓库根目录的 `.env` 读取配置，真实环境变量优先。`.env` 已被 `.gitignore` 忽略，不进 Git；`.env.example` 只有变量名和无敏感意义的示例值。密钥只放本地 `.env`，只在后端读取，前端不出现密钥（静态演示版构建后还会扫描 `.env` 的值，命中必须为 0）。
 
-`.env.example` 里的变量：
+最少只要在 `.env` 里填 `SAIG_BASE_URL`、`SAIG_API_KEY`、`SAIG_MODEL` 三项，三项都填才算已配置；其余变量在 `scripts/init.sh` 生成 `.env` 时已按 `.env.example` 填好示例值。
+
+<details>
+<summary>全部 41 个环境变量（<code>.env.example</code>），另有 6 个可选变量和 2 个脚本专用变量</summary>
 
 | 变量 | 用途 |
 | --- | --- |
@@ -146,9 +185,11 @@ scripts/start.sh    # 启动开发环境（dev 档）
 
 只给脚本用、产品进程不读的变量：`REAL_TEST_INBOX`（`scripts/test-real.sh` 用的外部测试信箱）；`VOLC_TTS_API_KEY`（评审视频配音）。后端加载 `.env` 时会跳过 `VOLC_TTS_*` 和 `DOUBAO_TTS_*`。
 
+</details>
+
 `SAIG_API_KEY` 在环境变量和 `.env` 里都为空、且设置了 `SAIG_KEYCHAIN_SERVICE` 时，`scripts/env.sh`（test 档除外）会静默尝试读本机钥匙串，读不到就显示「未配置」。钥匙串条目名只来自环境变量或 `.env`，不写在仓库里。密钥不打印到终端，也不写进日志。
 
-### 停止与重置
+### ⅳ. 停止与重置
 
 ```bash
 scripts/stop.sh                     # 停止开发环境（只停本项目按进程号文件启动的进程）；停测试栈用 scripts/stop.sh test
@@ -343,6 +384,25 @@ https://saig-24-culture-events.netlify.app 是用 `VITE_STATIC_DEMO=1` 构建的
 - 线上版是只读静态副本，不能报名、不能生成，完整功能要本地运行。
 - 评审视频录制脚本 `scripts/video/q24.mjs` 依赖一个未入库的录制工具包，单独跑不起来（见附录）。
 - 和设计图的差异：设计图里的头像和真实地名是示意，实现用首字头像和虚构集合点。
+
+### 有意不做
+
+以下几项是刻意不做的，不是遗漏：
+
+- **把报名人信息发给模型**：发往模型的只有活动设置和汇总数字；发送前扫描手机号、邮箱、身份证号，命中就返回 `PII_BLOCKED`，请求不发出。
+- **让模型决定海报上的事实**：标题、日期、地点、费用和二维码按活动数据确定性排版，模型只给横幅标语和插画选择，且要过服务端校验。
+- **采信模型自填的校验结果**：策划案的 `checks` 由服务端计算，模型自填的一律丢弃。
+- **默认外发通知**：`.invalid`、`example.*` 等保留域名永远只进本地收件器；外部 SMTP 要显式设置 `SMTP_ALLOW_EXTERNAL=1`。
+- **在线上版收报名**：报名按钮写「演示版不接收报名」并禁用，不收集、不存储、不发送任何信息。
+
+## 鸣谢
+
+- [马善政毛笔楷书 Ma Shan Zheng](https://github.com/googlefonts/mashanzheng)：本页横幅和预览卡的标题用字，SIL Open Font License 1.1。只在生成 README 配图时用，字体文件不进仓库。
+- [思源黑体 Noto Sans SC](https://github.com/notofonts/noto-cjk)：界面、海报、小结 PDF 和本页配图用字，SIL Open Font License 1.1。
+- [思源宋体 Noto Serif SC](https://github.com/notofonts/noto-cjk)：界面标题、海报和小结 PDF 用字，SIL Open Font License 1.1。
+- FastAPI、SQLAlchemy、Alembic、Pillow、ReportLab、qrcode、aiosmtpd、React、Vite、three.js、Playwright、jsQR、pdf.js 等开源项目，见「依赖与许可」。
+- 赛题交接包提供的设计参考图、Figma 原型和离线评审页（`docs/design/`、[figma-map.json](figma-map.json)、`docs/index.html`）；界面和海报插画由这些设计图裁切而来。
+- SAIG 黑客松提供的大模型接口（qwen4-max）。
 
 ## 附录
 
