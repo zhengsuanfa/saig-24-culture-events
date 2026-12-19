@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, ApiError, blobUrl, download, waitJob } from '../../api/client';
+import { api, ApiError, blobUrl, download, STATIC_DEMO, waitJob } from '../../api/client';
 import type { Job, Material } from '../../api/types';
 import { Icon } from '../../components/Icon';
 import { LlmTraceLine } from '../../components/Llm';
@@ -362,6 +362,11 @@ export function MaterialsPage() {
               查看报名表 <Icon name="external" size={14} />
             </a>
           </div>
+          {STATIC_DEMO ? (
+            <p className="muted" style={{ fontSize: 13, margin: 0 }} data-testid="static-qr-note">
+              线上演示版：扫码打开的是本站的演示报名页，只展示表单，不接收报名。
+            </p>
+          ) : null}
           {poster ? (
             <dl className="kv" style={{ fontSize: 13 }}>
               <dt>海报文件</dt>

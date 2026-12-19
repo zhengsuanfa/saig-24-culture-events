@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ToastProvider } from './components/Toast';
+import { STATIC_DEMO, STATIC_DEMO_NOTE } from './api/client';
 import { Loading } from './components/ui';
 import { RequireAuth } from './pages/ops/RequireAuth';
 import { EventLayout } from './pages/ops/EventLayout';
@@ -25,6 +26,11 @@ export default function App() {
         <a className="skip-link" href="#main">
           跳到主要内容
         </a>
+        {STATIC_DEMO ? (
+          <div role="note" data-testid="static-demo-banner" className="static-demo-banner">
+            {STATIC_DEMO_NOTE}
+          </div>
+        ) : null}
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />

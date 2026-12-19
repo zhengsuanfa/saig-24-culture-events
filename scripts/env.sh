@@ -12,6 +12,15 @@ if [ "$PROFILE" = "test" ]; then
   export DEMO_RATE_PER_HOUR=1000 DEMO_RATE_PER_IP_HOUR=1000 REGISTER_RATE_PER_MIN=1000
   # the default test run never calls the paid model gateway (real calls: scripts/test-real.sh on dev)
   export SAIG_BASE_URL= SAIG_API_KEY= SAIG_MODEL=
+elif [ "$PROFILE" = "snapshot" ]; then
+  # Static-demo snapshot export (scripts/static-demo/export.mjs): own ports and data dir, .env is NOT read
+  # (no model, no keys), public URLs point at the static Netlify copy so poster QR codes open its demo pages.
+  export APP_ENV=snapshot API_PORT=9154 FRONTEND_PORT=6154 SINK_SMTP_PORT=7250 SINK_HTTP_PORT=7251 SAIG24_SKIP_DOTENV=1
+  export SMTP_PORT=7250 MAILBOX_API=http://127.0.0.1:7251 PUBLIC_BASE_URL=${STATIC_DEMO_ORIGIN:-https://saig-24-culture-events.netlify.app}
+  export DATA_DIR="$ROOT/.data/snapshot" BACKEND_URL=http://127.0.0.1:9154 SMTP_MODE=local-sink SMTP_HOST=127.0.0.1
+  export WORKER_POLL_SECONDS=0.3 DEMO_RATE_PER_HOUR=1000 DEMO_RATE_PER_IP_HOUR=1000 REGISTER_RATE_PER_MIN=1000
+  # throwaway organizer for the seed step only (snapshot DB is temporary; the export uses a demo space token)
+  export ORGANIZER_USERNAME=snapshot ORGANIZER_PASSWORD=${ORGANIZER_PASSWORD_SNAPSHOT:-$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')}
 elif [ "$PROFILE" = "video" ]; then
   # Judge-video recording (scripts/video/q24.mjs): own ports and data dir, real model from .env, production build.
   export APP_ENV=video API_PORT=9144 FRONTEND_PORT=6144 SINK_SMTP_PORT=7248 SINK_HTTP_PORT=7249

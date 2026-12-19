@@ -9,6 +9,49 @@ import type {
 export const API_BASE: string = (import.meta.env.VITE_API_BASE as string | undefined) || '/api/v1';
 const DEFAULT_TIMEOUT = 20000;
 
+/*
+ * Static demo build (VITE_STATIC_DEMO=1, used only for the public Netlify copy): no backend at all.
+ * GET requests are answered from /demo/index.json + /demo/api/* — snapshots exported by
+ * scripts/static-demo/export.mjs from a real local run. Every write is refused with STATIC_DEMO and a
+ * "run it locally" message; nothing pretends to succeed and nothing is sent anywhere. The default
+ * build (and every test) never takes this path.
+ */
+export const STATIC_DEMO: boolean = import.meta.env.VITE_STATIC_DEMO === '1';
+export const STATIC_DEMO_NOTE = '线上为静态演示版：数据为预置演示数据，不调用模型，完整功能需本地运行（见 README）';
+type StaticEntry = { file: string; type: string; disposition?: string; sha256?: string };
+let staticIndex: Promise<Record<string, StaticEntry>> | null = null;
+/** Same rule as the exporter: the snapshot file name of an API path. */
+export const staticFile = (path: string) => 'api/' + path.replace(/^\//, '').replace(/[^A-Za-z0-9._-]/g, '_');
+function staticKey(method: string, path: string) {
+  const [p, qs] = path.split('?');
+  return `${method} ${p}${qs ? '?' + qs.split('&').sort().join('&') : ''}`;
+}
+function staticUnavailable(method: string, path: string) {
+  const what = /mailbox/.test(path) ? '本地信箱'
+    : /\/clock/.test(path) ? '演示时钟'
+    : /\/registrations$/.test(path) && method === 'POST' ? '报名'
+    : /\/(plan|copy|materials)$/.test(path) && method === 'POST' ? '生成（模型与渲染）'
+    : /\/judge\/runs/.test(path) ? '用例实测'
+    : method === 'GET' ? '这份数据' : '此操作';
+  return new ApiError(0, 'STATIC_DEMO', `线上为静态演示版，${what}不可用，请本地运行（见 README）`, '');
+}
+async function staticLookup(method: string, path: string): Promise<StaticEntry> {
+  staticIndex ??= fetch('/demo/index.json').then((r) => {
+    if (!r.ok) throw new ApiError(r.status, 'STATIC_DEMO', '演示数据加载失败', '');
+    return r.json().then((j) => j.entries as Record<string, StaticEntry>);
+  });
+  const idx = await staticIndex;
+  const e = idx[staticKey(method, path)] || (method === 'GET' ? idx[staticKey('GET', path.split('?')[0])] : undefined);
+  if (!e) throw staticUnavailable(method, path);
+  return e;
+}
+async function staticFetch(method: string, path: string): Promise<{ res: Response; entry: StaticEntry }> {
+  const entry = await staticLookup(method, path);
+  const res = await fetch('/demo/' + entry.file);
+  if (!res.ok) throw new ApiError(res.status, 'STATIC_DEMO', '演示数据加载失败', '');
+  return { res, entry };
+}
+
 export class ApiError extends Error {
   status: number;
   code: string;
@@ -25,14 +68,18 @@ export class ApiError extends Error {
 
 const TOKEN_KEY = 'saig24.token';
 export const auth = {
-  get: (): string | null => localStorage.getItem(TOKEN_KEY),
-  set: (t: string) => localStorage.setItem(TOKEN_KEY, t),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
+  get: (): string | null => (STATIC_DEMO ? 'static-demo' : localStorage.getItem(TOKEN_KEY)),
+  set: (t: string) => { if (!STATIC_DEMO) localStorage.setItem(TOKEN_KEY, t); },
+  clear: () => { if (!STATIC_DEMO) localStorage.removeItem(TOKEN_KEY); },
 };
 
 type Opts = { method?: string; body?: unknown; form?: FormData; headers?: Record<string, string>; signal?: AbortSignal; timeout?: number; anonymous?: boolean };
 
 export async function request<T>(path: string, opts: Opts = {}): Promise<T> {
+  if (STATIC_DEMO) {
+    const { res, entry } = await staticFetch(opts.method || (opts.body !== undefined || opts.form ? 'POST' : 'GET'), path);
+    return (entry.type.includes('application/json') ? await res.json() : await res.text()) as T;
+  }
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(new DOMException('timeout', 'TimeoutError')), opts.timeout ?? DEFAULT_TIMEOUT);
   const onAbort = () => ctl.abort(opts.signal?.reason);
@@ -73,7 +120,14 @@ export async function download(path: string, fallbackName: string): Promise<{ fi
   const headers: Record<string, string> = {};
   const token = auth.get();
   if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await fetch(API_BASE + path, { headers });
+  let res: Response;
+  if (STATIC_DEMO) {
+    const got = await staticFetch('GET', path);
+    const h = new Headers({ 'Content-Type': got.entry.type });
+    if (got.entry.disposition) h.set('Content-Disposition', got.entry.disposition);
+    if (got.entry.sha256) h.set('X-Content-SHA256', got.entry.sha256);
+    res = new Response(await got.res.blob(), { status: 200, headers: h });
+  } else res = await fetch(API_BASE + path, { headers });
   if (!res.ok) {
     let msg = `下载失败 (${res.status})`;
     try { msg = (await res.json()).error.message; } catch { /* binary */ }
@@ -96,6 +150,7 @@ export async function download(path: string, fallbackName: string): Promise<{ fi
 
 /** Fetch an authenticated binary as an object URL (for <img> previews). */
 export async function blobUrl(path: string): Promise<string> {
+  if (STATIC_DEMO) return URL.createObjectURL(await (await staticFetch('GET', path)).res.blob());
   const headers: Record<string, string> = {};
   const token = auth.get();
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -197,11 +252,11 @@ export const api = {
   publicCancel: (slug: string, cancel_token: string) => request<{ status: string; remaining: number }>(`/public/events/${slug}/cancel`, { body: { cancel_token }, anonymous: true }),
   publicReceipt: (slug: string, cancel_token: string) => request<RegistrationReceipt>(`/public/events/${slug}/receipt`, { body: { cancel_token }, anonymous: true }),
   publicSummary: (slug: string) => request<Report>(`/public/events/${slug}/summary`, { anonymous: true }),
-  publicSummaryPdfUrl: (slug: string) => `${API_BASE}/public/events/${slug}/summary.pdf`,
-  publicPosterUrl: (slug: string) => `${API_BASE}/public/events/${slug}/poster.png`,
+  publicSummaryPdfUrl: (slug: string) => (STATIC_DEMO ? '/demo/' + staticFile(`/public/events/${slug}/summary.pdf`) : `${API_BASE}/public/events/${slug}/summary.pdf`),
+  publicPosterUrl: (slug: string) => (STATIC_DEMO ? '/demo/' + staticFile(`/public/events/${slug}/poster.png`) : `${API_BASE}/public/events/${slug}/poster.png`),
 
   // judge / demo (isolated demo spaces only)
-  kitUrl: `${API_BASE}/kit.zip`,
+  kitUrl: STATIC_DEMO ? '/demo/' + staticFile('/kit.zip') : `${API_BASE}/kit.zip`,
   judgeCases: () => request<{ cases: JudgeCase[]; scores: [string, number][]; redline: string[] }>('/judge/cases', { anonymous: true }),
   createDemo: () => request<DemoSession>('/demo/sessions', { method: 'POST', anonymous: true, timeout: 60000 }),
   demoState: (demoId: string) => request<DemoState>(`/demo/sessions/${demoId}`),

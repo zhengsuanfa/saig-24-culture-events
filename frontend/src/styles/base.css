@@ -173,3 +173,16 @@ img {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Public static demo copy only (VITE_STATIC_DEMO=1): always-visible notice at the top of every page. */
+.static-demo-banner {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  padding: 8px 16px;
+  background: #0f5257;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}

@@ -136,7 +136,8 @@ export function ErrorBanner({ error, onRetry, title, compact }: { error: ApiErro
   let body = error.message;
   if (error.code === 'NETWORK') {
     head = '网络异常';
-    body = '无法连接后端服务（127.0.0.1:8124）。请确认后端已启动，然后重试。';
+    // the local address is compiled out of the public static demo build (it has no backend at all)
+    body = `无法连接后端服务${import.meta.env.VITE_STATIC_DEMO === '1' ? '' : '（127.0.0.1:8124）'}。请确认后端已启动，然后重试。`;
   } else if (error.code === 'TIMEOUT') {
     head = '请求超时';
     body = '服务响应超时，可以重试；已提交的写操作有幂等保护，不会重复执行。';

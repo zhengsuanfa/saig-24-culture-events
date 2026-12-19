@@ -174,6 +174,18 @@ Git 段只展示本地 `git log`，不打开 GitHub 网页。配音用豆包语�
 
 录制工具包（`studio.mjs`、`tts.mjs`、`pages.mjs`、`slides.mjs`、`compose.swift`）来自本机另一个项目，按约定不提交到本公开仓库；本仓库只有本题的录制脚本 `scripts/video/q24.mjs`。没有工具包时，这个脚本跑不起来。
 
+### 线上静态演示版（Netlify，只读）
+
+`VITE_STATIC_DEMO=1` 构建出一份没有后端的只读副本，计划放在 https://saig-24-culture-events.netlify.app 。每页顶部都有固定横幅：「线上为静态演示版：数据为预置演示数据，不调用模型，完整功能需本地运行（见 README）」。
+
+- 数据来源：`scripts/static-demo/export.mjs` 在本地隔离的 `snapshot` 档（6154/9154/7250-7251，`.data/snapshot`，不读 `.env`，不接模型）里建一个虚构演示空间，经真实 worker 推进提醒、签到和小结，再用 Chrome 打开各页面，把前端实际发出的 GET 结果原样录下，存到 `.data/static-demo/`（不提交）。快照只去掉令牌和本地地址，不手写数据。海报二维码编码的是线上演示报名页地址。
+- 线上能看：活动列表、策划案（标注「规则引擎（离线，非大模型）」）、版本历史、雨天与安全预案、宣传文案、海报预览，以及海报 PNG/PDF 和二维码下载；脱敏报名名单与统计、签到、活动小结与小结 PDF、公开报名页（456 宽）、评委专页（题目、评分表、红线、用例清单）、下载测试材料。
+- 只有本地能用：生成策划案和文案（模型或规则）、编辑保存、发布、提交报名（按钮写「演示版不接收报名」并禁用，不收集、不存储、不发送任何信息）、取消和签到操作、演示时钟、提醒投递、本地信箱、导出 CSV、导出策划案或小结 PDF、评委用例实测。线上点这些操作，都会提示「线上为静态演示版，…不可用，请本地运行（见 README）」，不会假装成功。
+- 构建：`bash scripts/static-demo/build.sh`。依次导出快照、构建 `frontend/.dist-static`，写入 `_redirects`（SPA 回退）和 `_headers`，最后扫描：`.env` 的值、127.0.0.1/localhost、模型网关地址、非测试邮箱和手机号，命中数都必须为 0。
+- 上传：只上传本地已构建好的目录，不在 Netlify 上构建，不设置环境变量，不建 Functions，也不关联 GitHub：`netlify deploy --prod --dir frontend/.dist-static --site <站点 ID>`。
+- 线上验收：`node scripts/static-demo/verify-online.mjs`。用系统 Chrome 在 1440 和 456 两种宽度下检查：横幅、控制台报错、对本地或模型网关的请求、报名按钮、写操作提示，并解码海报二维码。截图和结果写到 `evidence/deploy/`。
+- 默认构建、开发环境和 `scripts/test-all.sh` 不受影响：静态分支只在 `VITE_STATIC_DEMO=1` 时编译进去。
+
 ### 文档
 
 [API 参考与错误码](docs/API.md) · [验收矩阵](docs/ACCEPTANCE.md) · [5 分钟演示稿](docs/DEMO-SCRIPT.md) · [测试证据与截图](evidence/)

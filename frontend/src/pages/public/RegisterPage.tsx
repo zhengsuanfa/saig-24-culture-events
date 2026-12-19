@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { api, ApiError, newIdempotencyKey } from '../../api/client';
+import { api, ApiError, newIdempotencyKey, STATIC_DEMO } from '../../api/client';
 import type { RegistrationReceipt } from '../../api/types';
 import street from '../../assets/illustrations/mobile-street.png';
 import { Icon } from '../../components/Icon';
@@ -104,6 +104,7 @@ export function RegisterPage() {
   };
 
   const submit = async (ev2: FormEvent) => {
+    if (STATIC_DEMO) { ev2.preventDefault(); return; } // static demo: never collects, stores or sends anything
     ev2.preventDefault();
     if (busy) return;
     const x = validate();
@@ -419,9 +420,9 @@ export function RegisterPage() {
                     </div>
                   ) : null}
                 </div>
-                <Button type="submit" variant="primary" size="lg" block busy={busy} className="m-submit" data-testid="register-submit">
+                <Button type="submit" variant="primary" size="lg" block busy={busy} className="m-submit" data-testid="register-submit" disabled={STATIC_DEMO}>
                   {!busy ? <Icon name="ticket" size={26} /> : null}
-                  {busy ? '提交中…' : err && (err.code === 'NETWORK' || err.code === 'TIMEOUT') ? '重试报名' : e.fee_cents ? `报名（${fmtFee(e.fee_cents)}）` : '免费报名'}
+                  {STATIC_DEMO ? '演示版不接收报名' : busy ? '提交中…' : err && (err.code === 'NETWORK' || err.code === 'TIMEOUT') ? '重试报名' : e.fee_cents ? `报名（${fmtFee(e.fee_cents)}）` : '免费报名'}
                 </Button>
                 <p className="m-privacy" id="rf-privacy">
                   <Icon name="shield" size={16} />

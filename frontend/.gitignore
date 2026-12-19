@@ -24,3 +24,5 @@ dist-ssr
 *.sw?
 .dist-test
 .dist-video
+.dist-snapshot
+.dist-static

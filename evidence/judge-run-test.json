@@ -1,11 +1,11 @@
 {
  "disclaimer": "示例分不是老师打分：表中判定为本系统自动核验结果与证据；需人工复核项不计为通过。",
  "task": "#24 文化活动策划和报名助手",
- "id": "run_173e482fb46348e9",
- "demo_id": "demo_5f19bcf82c",
+ "id": "run_a5a8ab7ddc134248",
+ "demo_id": "demo_9f26058758",
  "status": "succeeded",
- "created_at": "2026-12-19T15:33:13.610306+08:00",
- "finished_at": "2026-12-19T15:33:34.255319+08:00",
+ "created_at": "2026-12-19T15:49:55.522833+08:00",
+ "finished_at": "2026-12-19T15:50:16.608071+08:00",
  "env": "test",
  "version": "0.1.0",
  "case_ids": [
@@ -21,8 +21,8 @@
  "results": [
   {
    "case_id": "24-01",
-   "started_at": "2026-12-19T07:33:13.610712+00:00",
-   "duration_ms": 1789,
+   "started_at": "2026-12-19T07:49:55.523082+00:00",
+   "duration_ms": 1393,
    "status": "succeeded",
    "input": "听见黎黄陂路｜街巷声音采集工作坊，24 人，14:00–16:00，录音笔 6 支。",
    "raw": {
@@ -89,60 +89,60 @@
    },
    "steps": [
     {
-     "at": "2026-12-19T07:33:13.628448+00:00",
+     "at": "2026-12-19T07:49:55.537171+00:00",
      "method": "SETUP",
-     "path": "sandbox demo_221cf90255",
+     "path": "sandbox demo_2eac23a557",
      "status": 0,
      "ms": 0,
      "response": "隔离副本：载入 event.json（草稿，未报名）"
     },
     {
-     "at": "2026-12-19T07:33:13.630410+00:00",
+     "at": "2026-12-19T07:49:55.537711+00:00",
      "method": "POST",
-     "path": "/events/evt_43dfe3ef2acf4f6f/plan",
+     "path": "/events/evt_c0f6ce9d92614f19/plan",
      "status": 202,
      "ms": 5,
-     "response": "{\"id\": \"job_bdb3bd91991349f2\", \"kind\": \"plan.generate\", \"status\": \"queued\", \"progress\": 0, \"result\": null, \"error\": null, \"attempts\": 0, \"created_at\": \"2026-12-19T15:33:13.634893+08:00\", \"finished_at\": null}"
+     "response": "{\"id\": \"job_65a86e6a9e004724\", \"kind\": \"plan.generate\", \"status\": \"queued\", \"progress\": 0, \"result\": null, \"error\": null, \"attempts\": 0, \"created_at\": \"2026-12-19T15:49:55.541713+08:00\", \"finished_at\": null}"
     },
     {
-     "at": "2026-12-19T07:33:14.458407+00:00",
+     "at": "2026-12-19T07:49:55.953215+00:00",
      "method": "GET",
-     "path": "/jobs/job_bdb3bd91991349f2",
+     "path": "/jobs/job_65a86e6a9e004724",
      "status": 200,
-     "ms": 821,
-     "response": "{\"id\": \"job_bdb3bd91991349f2\", \"kind\": \"plan.generate\", \"status\": \"succeeded\", \"progress\": 100, \"result\": {\"revision_no\": 2, \"ok\": true, \"errors\": [], \"warnings\": [], \"engine_label\": \"规则引擎（离线，非大模型）\", \"llm\": null}, \"error\": null, \"attempts\": 1, \"created_at\": \"2026-12-19T15:33:13.634893+08:00\", \"finished_at\": \"2026-12-19T15:33:14.123941+08:00\"}"
+     "ms": 409,
+     "response": "{\"id\": \"job_65a86e6a9e004724\", \"kind\": \"plan.generate\", \"status\": \"succeeded\", \"progress\": 100, \"result\": {\"revision_no\": 2, \"ok\": true, \"errors\": [], \"warnings\": [], \"engine_label\": \"规则引擎（离线，非大模型）\", \"llm\": null}, \"error\": null, \"attempts\": 1, \"created_at\": \"2026-12-19T15:49:55.541713+08:00\", \"finished_at\": \"2026-12-19T15:49:55.567883+08:00\"}"
     },
     {
-     "at": "2026-12-19T07:33:14.458443+00:00",
+     "at": "2026-12-19T07:49:55.953274+00:00",
      "method": "GET",
-     "path": "/events/evt_43dfe3ef2acf4f6f/plan",
+     "path": "/events/evt_c0f6ce9d92614f19/plan",
      "status": 200,
-     "ms": 5,
-     "response": "{\"revision\": {\"id\": \"rev_c070ce806ee24d95\", \"no\": 2, \"source\": \"rules\", \"engine_label\": \"规则引擎（离线，非大模型）\", \"model\": null, \"note\": \"\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"plan\": {\"summary\": \"12月26日 14:00–16:00 在黎黄陂路街区模拟集合点举办「听见黎黄陂路｜街巷声音采集工作坊」，免费，限 24 人，6 组 × 4 人开展沿街录音。\", \"objectives\": [\"用声音记录街区日常，形成可回听的声音地图\", \"24 个名额，目标到场率 ≥ 90%\", \"活动后 3 天内完成一页小结\"], \"groups\": {\"count\": 6, \"size\": 4, \"note\": \"每组共用 1 台录音笔，6 组 × 每组最多 4 人 = 24 人上限\"}, \"roles\": [{\"role\": \"总负责 / 签到\", \"owner\": \"林青\", \"duty\": \"统筹进度、签到核验、对外沟通\"}, {\"role\": \"沿街录音指导\", \"owner\": \"陈禾\", \"duty\": \"示范分组、路线带领、内容指导\"}, {\"role\": \"安全与后勤\", \"owner\": \"林青\", \"duty\": \"天气研判、急救包、雨天预案执行\"}], \"timeline\": [{\"time\": \"13:40\", \"title\": \"签到领设备\", \"owner\": \"林青\", \"detail\": \"在黎黄陂路街区模拟集合点核对报名回执码，按组发放录音笔\"}, {\"time\": \"14:00\", \"title\": \"示范分组\", \"owner\": \"陈禾\", \"detail\": \"讲解路线与安全须知，分成 6 组（每组最多 4 人）并指定组长\"}, {\"time\": \"14:18\", \"title\": \"沿街录音\", \"owner\": \"陈禾\", \"detail\": \"各组按路线开展「沿街录音」，组长每 30 分钟在群内报平安\"}, {\"time\": \"15:20\", \"title\": \"拼贴声音地图\", \"owner\": \"林青\", \"detail\": \"回到黎黄陂路街区模拟集合点，各组整理素材，完成「拼贴声音地图」\"}, {\"time\": \"15:55\", \"title\": \"合影还设备\", \"owner\": \"林青\", \"detail\": \"清点设备与人数，收集反馈问卷，提醒带走个人物品\"}], \"prep\": [{\"id\": \"p1\", \"title\": \"确认路线\", \"owner\": \"陈禾\", \"due\": \"12-23\", \"done\": fal"
+     "ms": 7,
+     "response": "{\"revision\": {\"id\": \"rev_7b97c356abc74ec3\", \"no\": 2, \"source\": \"rules\", \"engine_label\": \"规则引擎（离线，非大模型）\", \"model\": null, \"note\": \"\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"plan\": {\"summary\": \"12月26日 14:00–16:00 在黎黄陂路街区模拟集合点举办「听见黎黄陂路｜街巷声音采集工作坊」，免费，限 24 人，6 组 × 4 人开展沿街录音。\", \"objectives\": [\"用声音记录街区日常，形成可回听的声音地图\", \"24 个名额，目标到场率 ≥ 90%\", \"活动后 3 天内完成一页小结\"], \"groups\": {\"count\": 6, \"size\": 4, \"note\": \"每组共用 1 台录音笔，6 组 × 每组最多 4 人 = 24 人上限\"}, \"roles\": [{\"role\": \"总负责 / 签到\", \"owner\": \"林青\", \"duty\": \"统筹进度、签到核验、对外沟通\"}, {\"role\": \"沿街录音指导\", \"owner\": \"陈禾\", \"duty\": \"示范分组、路线带领、内容指导\"}, {\"role\": \"安全与后勤\", \"owner\": \"林青\", \"duty\": \"天气研判、急救包、雨天预案执行\"}], \"timeline\": [{\"time\": \"13:40\", \"title\": \"签到领设备\", \"owner\": \"林青\", \"detail\": \"在黎黄陂路街区模拟集合点核对报名回执码，按组发放录音笔\"}, {\"time\": \"14:00\", \"title\": \"示范分组\", \"owner\": \"陈禾\", \"detail\": \"讲解路线与安全须知，分成 6 组（每组最多 4 人）并指定组长\"}, {\"time\": \"14:18\", \"title\": \"沿街录音\", \"owner\": \"陈禾\", \"detail\": \"各组按路线开展「沿街录音」，组长每 30 分钟在群内报平安\"}, {\"time\": \"15:20\", \"title\": \"拼贴声音地图\", \"owner\": \"林青\", \"detail\": \"回到黎黄陂路街区模拟集合点，各组整理素材，完成「拼贴声音地图」\"}, {\"time\": \"15:55\", \"title\": \"合影还设备\", \"owner\": \"林青\", \"detail\": \"清点设备与人数，收集反馈问卷，提醒带走个人物品\"}], \"prep\": [{\"id\": \"p1\", \"title\": \"确认路线\", \"owner\": \"陈禾\", \"due\": \"12-23\", \"done\": fal"
     },
     {
-     "at": "2026-12-19T07:33:14.464261+00:00",
+     "at": "2026-12-19T07:49:55.961225+00:00",
      "method": "POST",
-     "path": "/events/evt_43dfe3ef2acf4f6f/plan/pdf",
+     "path": "/events/evt_c0f6ce9d92614f19/plan/pdf",
      "status": 202,
      "ms": 3,
-     "response": "{\"id\": \"job_50d4f11d4c334971\", \"kind\": \"plan.pdf\", \"status\": \"queued\", \"progress\": 0, \"result\": null, \"error\": null, \"attempts\": 0, \"created_at\": \"2026-12-19T15:33:14.467029+08:00\", \"finished_at\": null}"
+     "response": "{\"id\": \"job_b872c2b6787f4f64\", \"kind\": \"plan.pdf\", \"status\": \"queued\", \"progress\": 0, \"result\": null, \"error\": null, \"attempts\": 0, \"created_at\": \"2026-12-19T15:49:55.964239+08:00\", \"finished_at\": null}"
     },
     {
-     "at": "2026-12-19T07:33:15.280850+00:00",
+     "at": "2026-12-19T07:49:56.788938+00:00",
      "method": "GET",
-     "path": "/jobs/job_50d4f11d4c334971",
+     "path": "/jobs/job_b872c2b6787f4f64",
      "status": 200,
-     "ms": 813,
-     "response": "{\"id\": \"job_50d4f11d4c334971\", \"kind\": \"plan.pdf\", \"status\": \"succeeded\", \"progress\": 100, \"result\": {\"material\": {\"id\": \"mat_bc046334ca6745a6\", \"kind\": \"plan_pdf\", \"filename\": \"lihuangpi-14057b-plan-v2.pdf\", \"mime\": \"application/pdf\", \"size\": 101416, \"sha256\": \"118d01cb1cd55d03c4aa9ed3159072e43deb99e897b3f4714c994db9dcc452bd\", \"schedule_version\": 1, \"stale\": false, \"created_at\": \"2026-12-19T15:33:15.029666+08:00\", \"download_url\": \"/events/evt_43dfe3ef2acf4f6f/materials/mat_bc046334ca6745a6/download\", \"meta\": {\"revision_no\": 2}}}, \"error\": null, \"attempts\": 1, \"created_at\": \"2026-12-19T15:33:1"
+     "ms": 823,
+     "response": "{\"id\": \"job_b872c2b6787f4f64\", \"kind\": \"plan.pdf\", \"status\": \"succeeded\", \"progress\": 100, \"result\": {\"material\": {\"id\": \"mat_e304221f15f4470a\", \"kind\": \"plan_pdf\", \"filename\": \"lihuangpi-902ed9-plan-v2.pdf\", \"mime\": \"application/pdf\", \"size\": 101416, \"sha256\": \"c4f0297d6a8a2ea1c47903b42577e402660c1b52b92bd90cace3e06db5887200\", \"schedule_version\": 1, \"stale\": false, \"created_at\": \"2026-12-19T15:49:56.377070+08:00\", \"download_url\": \"/events/evt_c0f6ce9d92614f19/materials/mat_e304221f15f4470a/download\", \"meta\": {\"revision_no\": 2}}}, \"error\": null, \"attempts\": 1, \"created_at\": \"2026-12-19T15:49:5"
     },
     {
-     "at": "2026-12-19T07:33:15.280923+00:00",
+     "at": "2026-12-19T07:49:56.789096+00:00",
      "method": "GET",
-     "path": "/events/evt_43dfe3ef2acf4f6f/materials/mat_bc046334ca6745a6/download",
+     "path": "/events/evt_c0f6ce9d92614f19/materials/mat_e304221f15f4470a/download",
      "status": 200,
-     "ms": 5,
-     "response": "<application/pdf 101416 bytes sha256=118d01cb1cd55d03…>"
+     "ms": 9,
+     "response": "<application/pdf 101416 bytes sha256=c4f0297d6a8a2ea1…>"
     }
    ],
    "checks": [
@@ -215,19 +215,19 @@
    "artifacts": [
     {
      "name": "策划案 PDF",
-     "url": "/events/evt_43dfe3ef2acf4f6f/materials/mat_bc046334ca6745a6/download",
-     "sha256": "118d01cb1cd55d03c4aa9ed3159072e43deb99e897b3f4714c994db9dcc452bd",
+     "url": "/events/evt_c0f6ce9d92614f19/materials/mat_e304221f15f4470a/download",
+     "sha256": "c4f0297d6a8a2ea1c47903b42577e402660c1b52b92bd90cace3e06db5887200",
      "size": 101416
     }
    ],
    "error": null,
    "evidence": "real",
-   "sandbox_space": "demo_221cf90255"
+   "sandbox_space": "demo_2eac23a557"
   },
   {
    "case_id": "24-02",
-   "started_at": "2026-12-19T07:33:15.400871+00:00",
-   "duration_ms": 3448,
+   "started_at": "2026-12-19T07:49:56.917730+00:00",
+   "duration_ms": 3770,
    "status": "succeeded",
    "input": "把活动改为 15:00 开始，查看海报和提醒",
    "raw": {
@@ -251,8 +251,8 @@
     "poster_pdf_has_new_time": true,
     "poster_pdf_has_old_time": false,
     "copy_has_new_time": true,
-    "qr_decoded": "http://127.0.0.1:6124/events/copy-c4779d/register",
-    "register_url": "http://127.0.0.1:6124/events/copy-c4779d/register",
+    "qr_decoded": "http://127.0.0.1:6124/events/copy-af3d46/register",
+    "register_url": "http://127.0.0.1:6124/events/copy-af3d46/register",
     "reminder_status_counts": {
      "queued": 2,
      "superseded": 2
@@ -266,156 +266,156 @@
    },
    "steps": [
     {
-     "at": "2026-12-19T07:33:16.124918+00:00",
+     "at": "2026-12-19T07:49:57.641623+00:00",
      "method": "SETUP",
-     "path": "sandbox demo_9c5c4cde70",
+     "path": "sandbox demo_6b8be931a7",
      "status": 0,
      "ms": 0,
      "response": "隔离副本：载入 event.json + registrations.csv（经报名服务逐条提交）"
     },
     {
-     "at": "2026-12-19T07:33:16.124940+00:00",
+     "at": "2026-12-19T07:49:57.641636+00:00",
      "method": "GET",
-     "path": "/events/evt_00d7655452d94e01",
+     "path": "/events/evt_cf13479f9c014e33",
      "status": 200,
-     "ms": 3,
-     "response": "{\"id\": \"evt_00d7655452d94e01\", \"slug\": \"lihuangpi-a330f8\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": 1, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 20, \"remaining\": 4, \"register_url\": \"http://127.0.0.1:6124/events/lihuangpi-a330f8/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-19T15:33:16.117363+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}"
+     "ms": 2,
+     "response": "{\"id\": \"evt_cf13479f9c014e33\", \"slug\": \"lihuangpi-dfd32b\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": 1, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 20, \"remaining\": 4, \"register_url\": \"http://127.0.0.1:6124/events/lihuangpi-dfd32b/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-19T15:49:57.638101+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}"
     },
     {
-     "at": "2026-12-19T07:33:16.128450+00:00",
+     "at": "2026-12-19T07:49:57.644516+00:00",
      "method": "POST",
-     "path": "/events/evt_00d7655452d94e01/duplicate",
-     "status": 201,
-     "ms": 5,
-     "response": "{\"id\": \"evt_e459be51008b4c10\", \"slug\": \"copy-c4779d\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"draft\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": null, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 0, \"remaining\": 24, \"register_url\": \"http://127.0.0.1:6124/events/copy-c4779d/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-20T10:00:00+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}"
-    },
-    {
-     "at": "2026-12-19T07:33:16.133968+00:00",
-     "method": "POST",
-     "path": "/events/evt_e459be51008b4c10/publish",
-     "status": 200,
-     "ms": 5,
-     "response": "{\"event\": {\"id\": \"evt_e459be51008b4c10\", \"slug\": \"copy-c4779d\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": 1, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 0, \"remaining\": 24, \"register_url\": \"http://127.0.0.1:6124/events/copy-c4779d/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-19T15:33:16.137242+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}, \"superseded\": 0, \"scheduled\": 0, \"materials_job\": {\"id\": \"job_e773a36bec7c461b\", \"kind\": \"materials.generate\", \"status\": \"queued\", \"progress\": 0, \"result\": null, \"error\": null, \"attempts\": 0, \"created_at\": \"2026-12-19T15:33:16.137931"
-    },
-    {
-     "at": "2026-12-19T07:33:17.372777+00:00",
-     "method": "GET",
-     "path": "/jobs/job_e773a36bec7c461b",
-     "status": 200,
-     "ms": 1233,
-     "response": "{\"id\": \"job_e773a36bec7c461b\", \"kind\": \"materials.generate\", \"status\": \"succeeded\", \"progress\": 100, \"result\": {\"materials\": {\"poster_png\": \"mat_f209fdafffb84281\", \"poster_pdf\": \"mat_4a37da715cd74273\", \"qr_png\": \"mat_1a5f0fd367e94d09\"}, \"register_url\": \"http://127.0.0.1:6124/events/copy-c4779d/register\", \"texts\": [\"墨以文化\", \"听见黎黄陂路\", \"街巷声音采集工作坊\", \"2026.12.26 14:00–16:00\", \"黎黄陂路街区模拟集合点\", \"免费 · 限24人 · 13:40 签到\", \"扫码报名\", \"扫码进入报名页 · 每人限报 1 位\", \"http://127.0.0.1:6124/events/copy-c4779d/register\", \"报名信息仅用于本次活动签到与通知，活动结束后按期删除\", \"主办：墨以文化 · 武汉市江岸区\"]}, \"error\": null, \"attempts\": 1, \"created_at\": \"2026-12-"
-    },
-    {
-     "at": "2026-12-19T07:33:17.372874+00:00",
-     "method": "POST",
-     "path": "/public/events/copy-c4779d/registrations",
-     "status": 201,
-     "ms": 10,
-     "response": "{\"receipt_code\": \"VV4T4X\", \"status\": \"active\", \"alias\": \"副本访客1\", \"contact_masked\": \"co***@example.invalid\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"remaining\": 23, \"cancel_token\": \"Ve_08wD50n1cDF56TF4pPt_MDh99ijNH\", \"confirmation\": {\"status\": \"queued\", \"channel\": \"email\", \"sandbox\": true, \"note\": \"确认通知已进入发送队列；本环境投递到本地收件器/短信沙箱，不会发往真实邮箱或手机\"}, \"event\": {\"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"checkin_time\": \"13:40\"}}"
-    },
-    {
-     "at": "2026-12-19T07:33:17.383944+00:00",
-     "method": "POST",
-     "path": "/public/events/copy-c4779d/registrations",
+     "path": "/events/evt_cf13479f9c014e33/duplicate",
      "status": 201,
      "ms": 4,
-     "response": "{\"receipt_code\": \"U37J6H\", \"status\": \"active\", \"alias\": \"副本访客2\", \"contact_masked\": \"co***@example.invalid\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"remaining\": 22, \"cancel_token\": \"sq2GOwJNra-q-L45VrtsGqyoMFK4usiI\", \"confirmation\": {\"status\": \"queued\", \"channel\": \"email\", \"sandbox\": true, \"note\": \"确认通知已进入发送队列；本环境投递到本地收件器/短信沙箱，不会发往真实邮箱或手机\"}, \"event\": {\"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"checkin_time\": \"13:40\"}}"
+     "response": "{\"id\": \"evt_7f5017f4adac44aa\", \"slug\": \"copy-af3d46\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"draft\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": null, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 0, \"remaining\": 24, \"register_url\": \"http://127.0.0.1:6124/events/copy-af3d46/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-20T10:00:00+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}"
     },
     {
-     "at": "2026-12-19T07:33:17.388120+00:00",
-     "method": "GET",
-     "path": "/events/evt_e459be51008b4c10/notifications",
+     "at": "2026-12-19T07:49:57.649435+00:00",
+     "method": "POST",
+     "path": "/events/evt_7f5017f4adac44aa/publish",
      "status": 200,
+     "ms": 4,
+     "response": "{\"event\": {\"id\": \"evt_7f5017f4adac44aa\", \"slug\": \"copy-af3d46\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": 1, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 0, \"remaining\": 24, \"register_url\": \"http://127.0.0.1:6124/events/copy-af3d46/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-19T15:49:57.652202+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}, \"superseded\": 0, \"scheduled\": 0, \"materials_job\": {\"id\": \"job_9094b5d783fa445b\", \"kind\": \"materials.generate\", \"status\": \"queued\", \"progress\": 0, \"result\": null, \"error\": null, \"attempts\": 0, \"created_at\": \"2026-12-19T15:49:57.652891"
+    },
+    {
+     "at": "2026-12-19T07:49:59.285608+00:00",
+     "method": "GET",
+     "path": "/jobs/job_9094b5d783fa445b",
+     "status": 200,
+     "ms": 1631,
+     "response": "{\"id\": \"job_9094b5d783fa445b\", \"kind\": \"materials.generate\", \"status\": \"succeeded\", \"progress\": 100, \"result\": {\"materials\": {\"poster_png\": \"mat_f96393601a04416e\", \"poster_pdf\": \"mat_a2fbae81285f4181\", \"qr_png\": \"mat_88165f1ddacb428e\"}, \"register_url\": \"http://127.0.0.1:6124/events/copy-af3d46/register\", \"texts\": [\"墨以文化\", \"听见黎黄陂路\", \"街巷声音采集工作坊\", \"2026.12.26 14:00–16:00\", \"黎黄陂路街区模拟集合点\", \"免费 · 限24人 · 13:40 签到\", \"扫码报名\", \"扫码进入报名页 · 每人限报 1 位\", \"http://127.0.0.1:6124/events/copy-af3d46/register\", \"报名信息仅用于本次活动签到与通知，活动结束后按期删除\", \"主办：墨以文化 · 武汉市江岸区\"]}, \"error\": null, \"attempts\": 1, \"created_at\": \"2026-12-"
+    },
+    {
+     "at": "2026-12-19T07:49:59.285753+00:00",
+     "method": "POST",
+     "path": "/public/events/copy-af3d46/registrations",
+     "status": 201,
      "ms": 8,
-     "response": "{\"items\": [{\"id\": \"msg_89782e200263433f\", \"kind\": \"reminder\", \"schedule_version\": 1, \"registration_id\": \"reg_72f0d89358b0478e\", \"registration_alias\": \"副本访客1\", \"recipient_masked\": \"co***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"queued\", \"due_at\": \"2026-12-25T14:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"body_preview\": \"副本访客1，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎黄陂路街区模拟集合点签到。\"}, {\"id\": \"msg_acefdbcc9bc943ca\", \"kind\": \"reminder\", \"schedule_version\": 1, \"registration_id\": \"reg_26dee0bb6cd546fe\", \"registration_alias\": \"副本访客2\", \"recipient_masked\": \"co***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"queued\", \"due_at\": \"2026-12-25T14:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"body_preview\": \"副本访客2，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎"
+     "response": "{\"receipt_code\": \"QWRBUN\", \"status\": \"active\", \"alias\": \"副本访客1\", \"contact_masked\": \"co***@example.invalid\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"remaining\": 23, \"cancel_token\": \"m5BDcrfAMCJ3uBnl4w2Vwjc7FlCaVgq8\", \"confirmation\": {\"status\": \"queued\", \"channel\": \"email\", \"sandbox\": true, \"note\": \"确认通知已进入发送队列；本环境投递到本地收件器/短信沙箱，不会发往真实邮箱或手机\"}, \"event\": {\"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"checkin_time\": \"13:40\"}}"
     },
     {
-     "at": "2026-12-19T07:33:17.396612+00:00",
-     "method": "PATCH",
-     "path": "/events/evt_e459be51008b4c10",
-     "status": 422,
-     "ms": 4,
-     "response": "{\"error\": {\"code\": \"VALIDATION\", \"message\": \"时间设置无效\", \"requestId\": \"f1385aa49896433f\", \"details\": {\"end_at\": \"结束时间必须晚于开始时间\"}}}"
+     "at": "2026-12-19T07:49:59.294575+00:00",
+     "method": "POST",
+     "path": "/public/events/copy-af3d46/registrations",
+     "status": 201,
+     "ms": 6,
+     "response": "{\"receipt_code\": \"JXGPP2\", \"status\": \"active\", \"alias\": \"副本访客2\", \"contact_masked\": \"co***@example.invalid\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"remaining\": 22, \"cancel_token\": \"rnAR2DSFUwSQDma99cLUmPCnnqtP5Jt7\", \"confirmation\": {\"status\": \"queued\", \"channel\": \"email\", \"sandbox\": true, \"note\": \"确认通知已进入发送队列；本环境投递到本地收件器/短信沙箱，不会发往真实邮箱或手机\"}, \"event\": {\"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"checkin_time\": \"13:40\"}}"
     },
     {
-     "at": "2026-12-19T07:33:17.401327+00:00",
-     "method": "PATCH",
-     "path": "/events/evt_e459be51008b4c10",
-     "status": 200,
-     "ms": 2,
-     "response": "{\"id\": \"evt_e459be51008b4c10\", \"slug\": \"copy-c4779d\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T15:00:00+08:00\", \"end_at\": \"2026-12-26T17:00:00+08:00\", \"checkin_time\": \"14:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T15:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": 1, \"needs_republish\": true, \"pending_changes\": [\"start_at\", \"end_at\", \"checkin_time\"], \"seats_taken\": 2, \"remaining\": 22, \"register_url\": \"http://127.0.0.1:6124/events/copy-c4779d/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-20T10:00:00+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}"
-    },
-    {
-     "at": "2026-12-19T07:33:17.404206+00:00",
+     "at": "2026-12-19T07:49:59.301621+00:00",
      "method": "GET",
-     "path": "/public/events/copy-c4779d",
+     "path": "/events/evt_7f5017f4adac44aa/notifications",
+     "status": 200,
+     "ms": 10,
+     "response": "{\"items\": [{\"id\": \"msg_4c46ac25398245f8\", \"kind\": \"reminder\", \"schedule_version\": 1, \"registration_id\": \"reg_31b53abbde04437f\", \"registration_alias\": \"副本访客2\", \"recipient_masked\": \"co***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"queued\", \"due_at\": \"2026-12-25T14:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"body_preview\": \"副本访客2，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎黄陂路街区模拟集合点签到。\"}, {\"id\": \"msg_5e85450fba3f489e\", \"kind\": \"reminder\", \"schedule_version\": 1, \"registration_id\": \"reg_3ead3a1d95414035\", \"registration_alias\": \"副本访客1\", \"recipient_masked\": \"co***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"queued\", \"due_at\": \"2026-12-25T14:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"body_preview\": \"副本访客1，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎"
+    },
+    {
+     "at": "2026-12-19T07:49:59.312286+00:00",
+     "method": "PATCH",
+     "path": "/events/evt_7f5017f4adac44aa",
+     "status": 422,
+     "ms": 5,
+     "response": "{\"error\": {\"code\": \"VALIDATION\", \"message\": \"时间设置无效\", \"requestId\": \"de50a82a58684ee8\", \"details\": {\"end_at\": \"结束时间必须晚于开始时间\"}}}"
+    },
+    {
+     "at": "2026-12-19T07:49:59.318185+00:00",
+     "method": "PATCH",
+     "path": "/events/evt_7f5017f4adac44aa",
      "status": 200,
      "ms": 3,
-     "response": "{\"slug\": \"copy-c4779d\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"timezone\": \"Asia/Shanghai\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"remaining\": 22, \"status\": \"published\", \"registration_open\": true, \"closed_reason\": null, \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"consent_text\": \"我已知悉：报名信息（称呼、联系方式）仅用于「听见黎黄陂路」本次活动的签到与通知，活动结束 30 天后删除，不用于其他活动或营销。\", \"consent_version\": \"2026-12-v1\", \"reminder_text\": \"活动前一天 14:00 发送集合提醒（12月25日 14:00）\", \"schedule_version\": 1, \"poster_url\": \"/api/v1/public/events/copy-c4779d/poster.png\"}"
+     "response": "{\"id\": \"evt_7f5017f4adac44aa\", \"slug\": \"copy-af3d46\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T15:00:00+08:00\", \"end_at\": \"2026-12-26T17:00:00+08:00\", \"checkin_time\": \"14:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T15:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": 1, \"needs_republish\": true, \"pending_changes\": [\"start_at\", \"end_at\", \"checkin_time\"], \"seats_taken\": 2, \"remaining\": 22, \"register_url\": \"http://127.0.0.1:6124/events/copy-af3d46/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-20T10:00:00+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}"
     },
     {
-     "at": "2026-12-19T07:33:17.407320+00:00",
+     "at": "2026-12-19T07:49:59.322235+00:00",
+     "method": "GET",
+     "path": "/public/events/copy-af3d46",
+     "status": 200,
+     "ms": 4,
+     "response": "{\"slug\": \"copy-af3d46\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"timezone\": \"Asia/Shanghai\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"remaining\": 22, \"status\": \"published\", \"registration_open\": true, \"closed_reason\": null, \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"consent_text\": \"我已知悉：报名信息（称呼、联系方式）仅用于「听见黎黄陂路」本次活动的签到与通知，活动结束 30 天后删除，不用于其他活动或营销。\", \"consent_version\": \"2026-12-v1\", \"reminder_text\": \"活动前一天 14:00 发送集合提醒（12月25日 14:00）\", \"schedule_version\": 1, \"poster_url\": \"/api/v1/public/events/copy-af3d46/poster.png\"}"
+    },
+    {
+     "at": "2026-12-19T07:49:59.326810+00:00",
      "method": "POST",
-     "path": "/events/evt_e459be51008b4c10/publish",
+     "path": "/events/evt_7f5017f4adac44aa/publish",
+     "status": 200,
+     "ms": 7,
+     "response": "{\"event\": {\"id\": \"evt_7f5017f4adac44aa\", \"slug\": \"copy-af3d46\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T15:00:00+08:00\", \"end_at\": \"2026-12-26T17:00:00+08:00\", \"checkin_time\": \"14:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T15:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 2, \"published_version\": 2, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 2, \"remaining\": 22, \"register_url\": \"http://127.0.0.1:6124/events/copy-af3d46/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-19T15:49:59.329800+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}, \"superseded\": 2, \"scheduled\": 2, \"materials_job\": {\"id\": \"job_c1d8286bc2654d02\", \"kind\": \"materials.generate\", \"status\": \"queued\", \"progress\": 0, \"result\": null, \"error\": null, \"attempts\": 0, \"created_at\": \"2026-12-19T15:49:59.332818"
+    },
+    {
+     "at": "2026-12-19T07:50:00.556371+00:00",
+     "method": "GET",
+     "path": "/jobs/job_c1d8286bc2654d02",
+     "status": 200,
+     "ms": 1222,
+     "response": "{\"id\": \"job_c1d8286bc2654d02\", \"kind\": \"materials.generate\", \"status\": \"succeeded\", \"progress\": 100, \"result\": {\"materials\": {\"poster_png\": \"mat_8cab62ebf9db4421\", \"poster_pdf\": \"mat_53cdc4e85b6c4259\", \"qr_png\": \"mat_a0155d3aa59f4850\"}, \"register_url\": \"http://127.0.0.1:6124/events/copy-af3d46/register\", \"texts\": [\"墨以文化\", \"听见黎黄陂路\", \"街巷声音采集工作坊\", \"2026.12.26 15:00–17:00\", \"黎黄陂路街区模拟集合点\", \"免费 · 限24人 · 14:40 签到\", \"扫码报名\", \"扫码进入报名页 · 每人限报 1 位\", \"http://127.0.0.1:6124/events/copy-af3d46/register\", \"报名信息仅用于本次活动签到与通知，活动结束后按期删除\", \"主办：墨以文化 · 武汉市江岸区\"]}, \"error\": null, \"attempts\": 1, \"created_at\": \"2026-12-"
+    },
+    {
+     "at": "2026-12-19T07:50:00.556459+00:00",
+     "method": "GET",
+     "path": "/public/events/copy-af3d46",
+     "status": 200,
+     "ms": 3,
+     "response": "{\"slug\": \"copy-af3d46\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T15:00:00+08:00\", \"end_at\": \"2026-12-26T17:00:00+08:00\", \"timezone\": \"Asia/Shanghai\", \"checkin_time\": \"14:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"remaining\": 22, \"status\": \"published\", \"registration_open\": true, \"closed_reason\": null, \"registration_deadline\": \"2026-12-26T15:00:00+08:00\", \"consent_text\": \"我已知悉：报名信息（称呼、联系方式）仅用于「听见黎黄陂路」本次活动的签到与通知，活动结束 30 天后删除，不用于其他活动或营销。\", \"consent_version\": \"2026-12-v1\", \"reminder_text\": \"活动前一天 14:00 发送集合提醒（12月25日 14:00）\", \"schedule_version\": 2, \"poster_url\": \"/api/v1/public/events/copy-af3d46/poster.png\"}"
+    },
+    {
+     "at": "2026-12-19T07:50:00.560488+00:00",
+     "method": "GET",
+     "path": "/events/evt_7f5017f4adac44aa/materials",
      "status": 200,
      "ms": 6,
-     "response": "{\"event\": {\"id\": \"evt_e459be51008b4c10\", \"slug\": \"copy-c4779d\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T15:00:00+08:00\", \"end_at\": \"2026-12-26T17:00:00+08:00\", \"checkin_time\": \"14:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T15:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 2, \"published_version\": 2, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 2, \"remaining\": 22, \"register_url\": \"http://127.0.0.1:6124/events/copy-c4779d/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-19T15:33:17.409585+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}, \"superseded\": 2, \"scheduled\": 2, \"materials_job\": {\"id\": \"job_5979aa5204bc4a44\", \"kind\": \"materials.generate\", \"status\": \"queued\", \"progress\": 0, \"result\": null, \"error\": null, \"attempts\": 0, \"created_at\": \"2026-12-19T15:33:17.412031"
+     "response": "{\"items\": [{\"id\": \"mat_8cab62ebf9db4421\", \"kind\": \"poster_png\", \"filename\": \"copy-af3d46-v2-poster.png\", \"mime\": \"image/png\", \"size\": 1001064, \"sha256\": \"2ba1b12c7a1d8377f62006d63286bedc7dfb3bd2df897530650e108a366d39f8\", \"schedule_version\": 2, \"stale\": false, \"created_at\": \"2026-12-19T15:50:00.290387+08:00\", \"download_url\": \"/events/evt_7f5017f4adac44aa/materials/mat_8cab62ebf9db4421/download\", \"meta\": {\"texts\": [\"墨以文化\", \"听见黎黄陂路\", \"街巷声音采集工作坊\", \"2026.12.26 15:00–17:00\", \"黎黄陂路街区模拟集合点\", \"免费 · 限24人 · 14:40 签到\", \"扫码报名\", \"扫码进入报名页 · 每人限报 1 位\", \"http://127.0.0.1:6124/events/copy-af3d46/register\", \"报名信息仅用于本次活动签到与通知，活动结束后按期删除\", \"主办：墨以文化 · 武汉市江岸区\"], \"register_url\": \"http://127.0.0.1:6124/events/copy-af3d46/register\"}}, {\"id\": \"mat_53cdc4e85b6c4259\", \"kind\": \"poster_pdf\", \"filename\": \"copy-af3d46-v2-poster.pdf\", \"mime\": \"application/pdf\", \"size\": 2353253, \"sha256\": \"09a05adb70421b0878364236cfe3a1dbe416f8da9a6cc3dcae3b5c37a4f9eedc\", \"schedule_version\": 2, \"stale\": false, \"created_at\": \"2026-12-19T15:50:00.291786+08:00\", \"download_url\": \"/events/evt_7f5017f4adac44aa/materials/mat_53cdc4e85b6c4259/download\", \"meta\": {\"texts\": [\"墨以文化\", \"听见黎黄陂路\", \"街巷声音采集工作坊\", \"2026.12.26 15:00–17:00\", \"黎黄陂路街区模拟集合点\""
     },
     {
-     "at": "2026-12-19T07:33:18.632747+00:00",
+     "at": "2026-12-19T07:50:00.567339+00:00",
      "method": "GET",
-     "path": "/jobs/job_5979aa5204bc4a44",
+     "path": "/events/evt_7f5017f4adac44aa/materials/mat_53cdc4e85b6c4259/download",
      "status": 200,
-     "ms": 1218,
-     "response": "{\"id\": \"job_5979aa5204bc4a44\", \"kind\": \"materials.generate\", \"status\": \"succeeded\", \"progress\": 100, \"result\": {\"materials\": {\"poster_png\": \"mat_9a991d8fdbc24fba\", \"poster_pdf\": \"mat_63713f605c1c4e17\", \"qr_png\": \"mat_73fd19a3297740ee\"}, \"register_url\": \"http://127.0.0.1:6124/events/copy-c4779d/register\", \"texts\": [\"墨以文化\", \"听见黎黄陂路\", \"街巷声音采集工作坊\", \"2026.12.26 15:00–17:00\", \"黎黄陂路街区模拟集合点\", \"免费 · 限24人 · 14:40 签到\", \"扫码报名\", \"扫码进入报名页 · 每人限报 1 位\", \"http://127.0.0.1:6124/events/copy-c4779d/register\", \"报名信息仅用于本次活动签到与通知，活动结束后按期删除\", \"主办：墨以文化 · 武汉市江岸区\"]}, \"error\": null, \"attempts\": 1, \"created_at\": \"2026-12-"
+     "ms": 12,
+     "response": "<application/pdf 2353253 bytes sha256=09a05adb70421b08…>"
     },
     {
-     "at": "2026-12-19T07:33:18.632803+00:00",
+     "at": "2026-12-19T07:50:00.579737+00:00",
      "method": "GET",
-     "path": "/public/events/copy-c4779d",
+     "path": "/events/evt_7f5017f4adac44aa/materials/mat_8cab62ebf9db4421/download",
      "status": 200,
-     "ms": 2,
-     "response": "{\"slug\": \"copy-c4779d\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T15:00:00+08:00\", \"end_at\": \"2026-12-26T17:00:00+08:00\", \"timezone\": \"Asia/Shanghai\", \"checkin_time\": \"14:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"remaining\": 22, \"status\": \"published\", \"registration_open\": true, \"closed_reason\": null, \"registration_deadline\": \"2026-12-26T15:00:00+08:00\", \"consent_text\": \"我已知悉：报名信息（称呼、联系方式）仅用于「听见黎黄陂路」本次活动的签到与通知，活动结束 30 天后删除，不用于其他活动或营销。\", \"consent_version\": \"2026-12-v1\", \"reminder_text\": \"活动前一天 14:00 发送集合提醒（12月25日 14:00）\", \"schedule_version\": 2, \"poster_url\": \"/api/v1/public/events/copy-c4779d/poster.png\"}"
+     "ms": 7,
+     "response": "<image/png 1001064 bytes sha256=2ba1b12c7a1d8377…>"
     },
     {
-     "at": "2026-12-19T07:33:18.635452+00:00",
+     "at": "2026-12-19T07:50:00.587514+00:00",
      "method": "GET",
-     "path": "/events/evt_e459be51008b4c10/materials",
-     "status": 200,
-     "ms": 5,
-     "response": "{\"items\": [{\"id\": \"mat_9a991d8fdbc24fba\", \"kind\": \"poster_png\", \"filename\": \"copy-c4779d-v2-poster.png\", \"mime\": \"image/png\", \"size\": 1000657, \"sha256\": \"5e279e9a80c767b21aa39f9c5c2aa744f1f3d64bd52a97c719a2090733942f99\", \"schedule_version\": 2, \"stale\": false, \"created_at\": \"2026-12-19T15:33:18.363580+08:00\", \"download_url\": \"/events/evt_e459be51008b4c10/materials/mat_9a991d8fdbc24fba/download\", \"meta\": {\"texts\": [\"墨以文化\", \"听见黎黄陂路\", \"街巷声音采集工作坊\", \"2026.12.26 15:00–17:00\", \"黎黄陂路街区模拟集合点\", \"免费 · 限24人 · 14:40 签到\", \"扫码报名\", \"扫码进入报名页 · 每人限报 1 位\", \"http://127.0.0.1:6124/events/copy-c4779d/register\", \"报名信息仅用于本次活动签到与通知，活动结束后按期删除\", \"主办：墨以文化 · 武汉市江岸区\"], \"register_url\": \"http://127.0.0.1:6124/events/copy-c4779d/register\"}}, {\"id\": \"mat_63713f605c1c4e17\", \"kind\": \"poster_pdf\", \"filename\": \"copy-c4779d-v2-poster.pdf\", \"mime\": \"application/pdf\", \"size\": 2353806, \"sha256\": \"78fd028aadbddf074162d00e67bc0e56d9342c4373dd77e4d8583a70c23c4358\", \"schedule_version\": 2, \"stale\": false, \"created_at\": \"2026-12-19T15:33:18.365090+08:00\", \"download_url\": \"/events/evt_e459be51008b4c10/materials/mat_63713f605c1c4e17/download\", \"meta\": {\"texts\": [\"墨以文化\", \"听见黎黄陂路\", \"街巷声音采集工作坊\", \"2026.12.26 15:00–17:00\", \"黎黄陂路街区模拟集合点\""
-    },
-    {
-     "at": "2026-12-19T07:33:18.640937+00:00",
-     "method": "GET",
-     "path": "/events/evt_e459be51008b4c10/materials/mat_63713f605c1c4e17/download",
-     "status": 200,
-     "ms": 9,
-     "response": "<application/pdf 2353806 bytes sha256=78fd028aadbddf07…>"
-    },
-    {
-     "at": "2026-12-19T07:33:18.650897+00:00",
-     "method": "GET",
-     "path": "/events/evt_e459be51008b4c10/materials/mat_9a991d8fdbc24fba/download",
+     "path": "/events/evt_7f5017f4adac44aa/notifications",
      "status": 200,
      "ms": 6,
-     "response": "<image/png 1000657 bytes sha256=5e279e9a80c767b2…>"
+     "response": "{\"items\": [{\"id\": \"msg_4c46ac25398245f8\", \"kind\": \"reminder\", \"schedule_version\": 1, \"registration_id\": \"reg_31b53abbde04437f\", \"registration_alias\": \"副本访客2\", \"recipient_masked\": \"co***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"superseded\", \"due_at\": \"2026-12-25T14:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"body_preview\": \"副本访客2，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎黄陂路街区模拟集合点签到。\"}, {\"id\": \"msg_5e85450fba3f489e\", \"kind\": \"reminder\", \"schedule_version\": 1, \"registration_id\": \"reg_3ead3a1d95414035\", \"registration_alias\": \"副本访客1\", \"recipient_masked\": \"co***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"superseded\", \"due_at\": \"2026-12-25T14:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"body_preview\": \"副本访客1，【墨以文化】明天14:00，听见黎黄陂路。请"
     },
     {
-     "at": "2026-12-19T07:33:18.657729+00:00",
+     "at": "2026-12-19T07:50:00.594347+00:00",
      "method": "GET",
-     "path": "/events/evt_e459be51008b4c10/notifications",
+     "path": "/events/evt_cf13479f9c014e33",
      "status": 200,
-     "ms": 5,
-     "response": "{\"items\": [{\"id\": \"msg_10887647b5f84539\", \"kind\": \"reminder\", \"schedule_version\": 2, \"registration_id\": \"reg_26dee0bb6cd546fe\", \"registration_alias\": \"副本访客2\", \"recipient_masked\": \"co***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"queued\", \"due_at\": \"2026-12-25T14:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"body_preview\": \"副本访客2，【墨以文化】明天15:00，听见黎黄陂路。请于14:40到黎黄陂路街区模拟集合点签到。\"}, {\"id\": \"msg_89782e200263433f\", \"kind\": \"reminder\", \"schedule_version\": 1, \"registration_id\": \"reg_72f0d89358b0478e\", \"registration_alias\": \"副本访客1\", \"recipient_masked\": \"co***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"superseded\", \"due_at\": \"2026-12-25T14:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"body_preview\": \"副本访客1，【墨以文化】明天14:00，听见黎黄陂路。请于13:"
-    },
-    {
-     "at": "2026-12-19T07:33:18.663142+00:00",
-     "method": "GET",
-     "path": "/events/evt_00d7655452d94e01",
-     "status": 200,
-     "ms": 2,
-     "response": "{\"id\": \"evt_00d7655452d94e01\", \"slug\": \"lihuangpi-a330f8\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": 1, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 20, \"remaining\": 4, \"register_url\": \"http://127.0.0.1:6124/events/lihuangpi-a330f8/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-19T15:33:16.117363+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}"
+     "ms": 3,
+     "response": "{\"id\": \"evt_cf13479f9c014e33\", \"slug\": \"lihuangpi-dfd32b\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": 1, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 20, \"remaining\": 4, \"register_url\": \"http://127.0.0.1:6124/events/lihuangpi-dfd32b/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-19T15:49:57.638101+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}"
     }
    ],
    "checks": [
@@ -463,8 +463,8 @@
     },
     {
      "name": "二维码解码=报名页",
-     "actual": "http://127.0.0.1:6124/events/copy-c4779d/register",
-     "expected": "http://127.0.0.1:6124/events/copy-c4779d/register",
+     "actual": "http://127.0.0.1:6124/events/copy-af3d46/register",
+     "expected": "http://127.0.0.1:6124/events/copy-af3d46/register",
      "pass": true
     },
     {
@@ -495,25 +495,25 @@
    "artifacts": [
     {
      "name": "改期后海报 PDF",
-     "url": "/events/evt_e459be51008b4c10/materials/mat_63713f605c1c4e17/download",
-     "sha256": "78fd028aadbddf074162d00e67bc0e56d9342c4373dd77e4d8583a70c23c4358",
-     "size": 2353806
+     "url": "/events/evt_7f5017f4adac44aa/materials/mat_53cdc4e85b6c4259/download",
+     "sha256": "09a05adb70421b0878364236cfe3a1dbe416f8da9a6cc3dcae3b5c37a4f9eedc",
+     "size": 2353253
     },
     {
      "name": "改期后海报 PNG",
-     "url": "/events/evt_e459be51008b4c10/materials/mat_9a991d8fdbc24fba/download",
-     "sha256": "5e279e9a80c767b21aa39f9c5c2aa744f1f3d64bd52a97c719a2090733942f99",
-     "size": 1000657
+     "url": "/events/evt_7f5017f4adac44aa/materials/mat_8cab62ebf9db4421/download",
+     "sha256": "2ba1b12c7a1d8377f62006d63286bedc7dfb3bd2df897530650e108a366d39f8",
+     "size": 1001064
     }
    ],
    "error": null,
    "evidence": "real",
-   "sandbox_space": "demo_9c5c4cde70"
+   "sandbox_space": "demo_6b8be931a7"
   },
   {
    "case_id": "24-03",
-   "started_at": "2026-12-19T07:33:18.850299+00:00",
-   "duration_ms": 851,
+   "started_at": "2026-12-19T07:50:00.690094+00:00",
+   "duration_ms": 770,
    "status": "succeeded",
    "input": "导入 20 条基础报名，再提交 challenge.csv 前三行",
    "raw": {
@@ -543,76 +543,76 @@
    },
    "steps": [
     {
-     "at": "2026-12-19T07:33:19.656690+00:00",
+     "at": "2026-12-19T07:50:01.424189+00:00",
      "method": "SETUP",
-     "path": "sandbox demo_53d6f69a96",
+     "path": "sandbox demo_650eea69d0",
      "status": 0,
      "ms": 0,
      "response": "隔离副本：载入 event.json + registrations.csv（经报名服务逐条提交）"
     },
     {
-     "at": "2026-12-19T07:33:19.656711+00:00",
+     "at": "2026-12-19T07:50:01.424213+00:00",
      "method": "GET",
-     "path": "/public/events/lihuangpi-10de3a",
+     "path": "/public/events/lihuangpi-873d96",
      "status": 200,
      "ms": 3,
-     "response": "{\"slug\": \"lihuangpi-10de3a\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"timezone\": \"Asia/Shanghai\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"remaining\": 4, \"status\": \"published\", \"registration_open\": true, \"closed_reason\": null, \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"consent_text\": \"我已知悉：报名信息（称呼、联系方式）仅用于「听见黎黄陂路」本次活动的签到与通知，活动结束 30 天后删除，不用于其他活动或营销。\", \"consent_version\": \"2026-12-v1\", \"reminder_text\": \"活动前一天 14:00 发送集合提醒（12月25日 14:00）\", \"schedule_version\": 1, \"poster_url\": \"/api/v1/public/events/lihuangpi-10de3a/poster.png\"}"
+     "response": "{\"slug\": \"lihuangpi-873d96\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"timezone\": \"Asia/Shanghai\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"remaining\": 4, \"status\": \"published\", \"registration_open\": true, \"closed_reason\": null, \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"consent_text\": \"我已知悉：报名信息（称呼、联系方式）仅用于「听见黎黄陂路」本次活动的签到与通知，活动结束 30 天后删除，不用于其他活动或营销。\", \"consent_version\": \"2026-12-v1\", \"reminder_text\": \"活动前一天 14:00 发送集合提醒（12月25日 14:00）\", \"schedule_version\": 1, \"poster_url\": \"/api/v1/public/events/lihuangpi-873d96/poster.png\"}"
     },
     {
-     "at": "2026-12-19T07:33:19.660621+00:00",
+     "at": "2026-12-19T07:50:01.427601+00:00",
      "method": "GET",
-     "path": "/events/evt_f96ee26789f149fc/notifications",
-     "status": 200,
-     "ms": 6,
-     "response": "{\"items\": [{\"id\": \"msg_0577275096104863\", \"kind\": \"confirmation\", \"schedule_version\": 1, \"registration_id\": \"reg_89964556cc1644c0\", \"registration_alias\": \"访客07\", \"recipient_masked\": \"te***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"sending\", \"due_at\": \"2026-12-20T10:00:00+08:00\", \"attempts\": 1, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"body_preview\": \"【墨以文化】访客07，你已成功报名「听见黎黄陂路｜街巷声音采集工作坊」。时间：2026.12.26 14:00–16:00，13:40 签到；地点：黎黄陂路街区模拟集合点。回执码 MYWKYX，签到时出示。如需取消请使用报名回执页。报名信息仅用于本次活动签到与通知。\"}, {\"id\": \"msg_0ac4680f3dc94fc5\", \"kind\": \"confirmation\", \"schedule_version\": 1, \"registration_id\": \"reg_fc9c895351ac4b11\", \"registration_alias\": \"访客19\", \"recipient_masked\": \"te***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"queued\", \"due_at\": \"2026-12-20T10:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"crea"
-    },
-    {
-     "at": "2026-12-19T07:33:19.668819+00:00",
-     "method": "POST",
-     "path": "/public/events/lihuangpi-10de3a/registrations",
-     "status": 409,
-     "ms": 3,
-     "response": "{\"error\": {\"code\": \"DUPLICATE\", \"message\": \"该联系方式已报名本活动，每人限报 1 位\", \"requestId\": \"1e32a4aedd2a430f\", \"details\": null}}"
-    },
-    {
-     "at": "2026-12-19T07:33:19.671904+00:00",
-     "method": "POST",
-     "path": "/public/events/lihuangpi-10de3a/registrations",
-     "status": 422,
-     "ms": 2,
-     "response": "{\"error\": {\"code\": \"CONSENT_REQUIRED\", \"message\": \"请先阅读并勾选报名信息用途告知\", \"requestId\": \"c780d7e60df44cf4\", \"details\": {\"consent\": \"required\"}}}"
-    },
-    {
-     "at": "2026-12-19T07:33:19.674182+00:00",
-     "method": "POST",
-     "path": "/public/events/lihuangpi-10de3a/registrations",
-     "status": 422,
-     "ms": 1,
-     "response": "{\"error\": {\"code\": \"VALIDATION\", \"message\": \"报名信息不完整或格式不正确\", \"requestId\": \"791304b958914a7a\", \"details\": {\"contact\": \"required\"}}}"
-    },
-    {
-     "at": "2026-12-19T07:33:19.676154+00:00",
-     "method": "GET",
-     "path": "/public/events/lihuangpi-10de3a",
-     "status": 200,
-     "ms": 5,
-     "response": "{\"slug\": \"lihuangpi-10de3a\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"timezone\": \"Asia/Shanghai\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"remaining\": 4, \"status\": \"published\", \"registration_open\": true, \"closed_reason\": null, \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"consent_text\": \"我已知悉：报名信息（称呼、联系方式）仅用于「听见黎黄陂路」本次活动的签到与通知，活动结束 30 天后删除，不用于其他活动或营销。\", \"consent_version\": \"2026-12-v1\", \"reminder_text\": \"活动前一天 14:00 发送集合提醒（12月25日 14:00）\", \"schedule_version\": 1, \"poster_url\": \"/api/v1/public/events/lihuangpi-10de3a/poster.png\"}"
-    },
-    {
-     "at": "2026-12-19T07:33:19.681497+00:00",
-     "method": "GET",
-     "path": "/events/evt_f96ee26789f149fc/registrations",
-     "status": 200,
-     "ms": 13,
-     "response": "{\"items\": [{\"id\": \"reg_095a834d6f8a40d1\", \"alias\": \"访客01\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"YVCQRT\", \"confirmation_status\": \"accepted\", \"reminder_status\": \"queued\"}, {\"id\": \"reg_0a3bfbd2d4d743b9\", \"alias\": \"访客06\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"CVE6MR\", \"confirmation_status\": \"sending\", \"reminder_status\": \"queued\"}, {\"id\": \"reg_1171b134c9664db8\", \"alias\": \"访客05\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"6F6TYJ\", \"confirmation_status\": \"accepted\", \"reminder_status\": \"queued\"}, {\"id\": \"reg_2d460908d42d4b5c\", \"alias\": \"访客20\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \""
-    },
-    {
-     "at": "2026-12-19T07:33:19.695421+00:00",
-     "method": "GET",
-     "path": "/events/evt_f96ee26789f149fc/notifications",
+     "path": "/events/evt_6e0f152020464e59/notifications",
      "status": 200,
      "ms": 4,
-     "response": "{\"items\": [{\"id\": \"msg_0577275096104863\", \"kind\": \"confirmation\", \"schedule_version\": 1, \"registration_id\": \"reg_89964556cc1644c0\", \"registration_alias\": \"访客07\", \"recipient_masked\": \"te***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"sending\", \"due_at\": \"2026-12-20T10:00:00+08:00\", \"attempts\": 1, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"body_preview\": \"【墨以文化】访客07，你已成功报名「听见黎黄陂路｜街巷声音采集工作坊」。时间：2026.12.26 14:00–16:00，13:40 签到；地点：黎黄陂路街区模拟集合点。回执码 MYWKYX，签到时出示。如需取消请使用报名回执页。报名信息仅用于本次活动签到与通知。\"}, {\"id\": \"msg_0ac4680f3dc94fc5\", \"kind\": \"confirmation\", \"schedule_version\": 1, \"registration_id\": \"reg_fc9c895351ac4b11\", \"registration_alias\": \"访客19\", \"recipient_masked\": \"te***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"queued\", \"due_at\": \"2026-12-20T10:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"crea"
+     "response": "{\"items\": [{\"id\": \"msg_03b9b78e92df468f\", \"kind\": \"confirmation\", \"schedule_version\": 1, \"registration_id\": \"reg_aa67b671e031495b\", \"registration_alias\": \"访客12\", \"recipient_masked\": \"te***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"queued\", \"due_at\": \"2026-12-20T10:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"body_preview\": \"【墨以文化】访客12，你已成功报名「听见黎黄陂路｜街巷声音采集工作坊」。时间：2026.12.26 14:00–16:00，13:40 签到；地点：黎黄陂路街区模拟集合点。回执码 JS2QP5，签到时出示。如需取消请使用报名回执页。报名信息仅用于本次活动签到与通知。\"}, {\"id\": \"msg_09b277412893498d\", \"kind\": \"confirmation\", \"schedule_version\": 1, \"registration_id\": \"reg_43db936361454b28\", \"registration_alias\": \"访客02\", \"recipient_masked\": \"te***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"queued\", \"due_at\": \"2026-12-20T10:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"creat"
+    },
+    {
+     "at": "2026-12-19T07:50:01.435427+00:00",
+     "method": "POST",
+     "path": "/public/events/lihuangpi-873d96/registrations",
+     "status": 409,
+     "ms": 2,
+     "response": "{\"error\": {\"code\": \"DUPLICATE\", \"message\": \"该联系方式已报名本活动，每人限报 1 位\", \"requestId\": \"890c6efd3344473a\", \"details\": null}}"
+    },
+    {
+     "at": "2026-12-19T07:50:01.437550+00:00",
+     "method": "POST",
+     "path": "/public/events/lihuangpi-873d96/registrations",
+     "status": 422,
+     "ms": 1,
+     "response": "{\"error\": {\"code\": \"CONSENT_REQUIRED\", \"message\": \"请先阅读并勾选报名信息用途告知\", \"requestId\": \"296da874b912428d\", \"details\": {\"consent\": \"required\"}}}"
+    },
+    {
+     "at": "2026-12-19T07:50:01.439181+00:00",
+     "method": "POST",
+     "path": "/public/events/lihuangpi-873d96/registrations",
+     "status": 422,
+     "ms": 1,
+     "response": "{\"error\": {\"code\": \"VALIDATION\", \"message\": \"报名信息不完整或格式不正确\", \"requestId\": \"8ed6119f79404071\", \"details\": {\"contact\": \"required\"}}}"
+    },
+    {
+     "at": "2026-12-19T07:50:01.440824+00:00",
+     "method": "GET",
+     "path": "/public/events/lihuangpi-873d96",
+     "status": 200,
+     "ms": 1,
+     "response": "{\"slug\": \"lihuangpi-873d96\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"timezone\": \"Asia/Shanghai\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"remaining\": 4, \"status\": \"published\", \"registration_open\": true, \"closed_reason\": null, \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"consent_text\": \"我已知悉：报名信息（称呼、联系方式）仅用于「听见黎黄陂路」本次活动的签到与通知，活动结束 30 天后删除，不用于其他活动或营销。\", \"consent_version\": \"2026-12-v1\", \"reminder_text\": \"活动前一天 14:00 发送集合提醒（12月25日 14:00）\", \"schedule_version\": 1, \"poster_url\": \"/api/v1/public/events/lihuangpi-873d96/poster.png\"}"
+    },
+    {
+     "at": "2026-12-19T07:50:01.442410+00:00",
+     "method": "GET",
+     "path": "/events/evt_6e0f152020464e59/registrations",
+     "status": 200,
+     "ms": 11,
+     "response": "{\"items\": [{\"id\": \"reg_0f3eb8d82b294da6\", \"alias\": \"访客03\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"MAPK33\", \"confirmation_status\": \"queued\", \"reminder_status\": \"queued\"}, {\"id\": \"reg_1521dad08d76483a\", \"alias\": \"访客19\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"647BB9\", \"confirmation_status\": \"queued\", \"reminder_status\": \"queued\"}, {\"id\": \"reg_25233c1c0be9437a\", \"alias\": \"访客04\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"KA5QB8\", \"confirmation_status\": \"queued\", \"reminder_status\": \"queued\"}, {\"id\": \"reg_2c427422d8aa4f8a\", \"alias\": \"访客17\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"QXSZK"
+    },
+    {
+     "at": "2026-12-19T07:50:01.454543+00:00",
+     "method": "GET",
+     "path": "/events/evt_6e0f152020464e59/notifications",
+     "status": 200,
+     "ms": 4,
+     "response": "{\"items\": [{\"id\": \"msg_03b9b78e92df468f\", \"kind\": \"confirmation\", \"schedule_version\": 1, \"registration_id\": \"reg_aa67b671e031495b\", \"registration_alias\": \"访客12\", \"recipient_masked\": \"te***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"queued\", \"due_at\": \"2026-12-20T10:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"body_preview\": \"【墨以文化】访客12，你已成功报名「听见黎黄陂路｜街巷声音采集工作坊」。时间：2026.12.26 14:00–16:00，13:40 签到；地点：黎黄陂路街区模拟集合点。回执码 JS2QP5，签到时出示。如需取消请使用报名回执页。报名信息仅用于本次活动签到与通知。\"}, {\"id\": \"msg_09b277412893498d\", \"kind\": \"confirmation\", \"schedule_version\": 1, \"registration_id\": \"reg_43db936361454b28\", \"registration_alias\": \"访客02\", \"recipient_masked\": \"te***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"queued\", \"due_at\": \"2026-12-20T10:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"creat"
     }
    ],
    "checks": [
@@ -658,12 +658,12 @@
    "artifacts": [],
    "error": null,
    "evidence": "real",
-   "sandbox_space": "demo_53d6f69a96"
+   "sandbox_space": "demo_650eea69d0"
   },
   {
    "case_id": "24-04",
-   "started_at": "2026-12-19T07:33:19.702658+00:00",
-   "duration_ms": 2317,
+   "started_at": "2026-12-19T07:50:01.461533+00:00",
+   "duration_ms": 2376,
    "status": "succeeded",
    "input": "隔离副本中并发提交最后 5 条候选报名",
    "raw": {
@@ -692,152 +692,152 @@
     "race50_full": 49,
     "race50_other": 0,
     "race50_remaining": 0,
-    "race50_ms": 249
+    "race50_ms": 724
    },
    "steps": [
     {
-     "at": "2026-12-19T07:33:20.449285+00:00",
+     "at": "2026-12-19T07:50:02.198019+00:00",
      "method": "SETUP",
-     "path": "sandbox demo_b670114e3b",
+     "path": "sandbox demo_af1c5f3afd",
      "status": 0,
      "ms": 0,
      "response": "隔离副本：载入 event.json + registrations.csv（经报名服务逐条提交）"
     },
     {
-     "at": "2026-12-19T07:33:20.450260+00:00",
+     "at": "2026-12-19T07:50:02.199198+00:00",
      "method": "POST",
-     "path": "/public/events/lihuangpi-6d8085/registrations",
+     "path": "/public/events/lihuangpi-69380f/registrations",
      "status": 201,
      "ms": 7,
-     "response": "{\"receipt_code\": \"HKSJEH\", \"status\": \"active\", \"alias\": \"候选3\", \"contact_masked\": \"ne***@example.invalid\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"remaining\": 3, \"cancel_token\": \"tPUMcr0LYa2QiGimDSI4Lrha-CdyBECO\", \"confirmation\": {\"status\": \"queued\", \"channel\": \"email\", \"sandbox\": true, \"note\": \"确认通知已进入发送队列；本环境投递到本地收件器/短信沙箱，不会发往真实邮箱或手机\"}, \"event\": {\"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"checkin_time\": \"13:40\"}}"
+     "response": "{\"receipt_code\": \"9Q5EU3\", \"status\": \"active\", \"alias\": \"候选3\", \"contact_masked\": \"ne***@example.invalid\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"remaining\": 3, \"cancel_token\": \"2Ei6IMW3YtfhGPoyz_4lbEt64DwQr_8E\", \"confirmation\": {\"status\": \"queued\", \"channel\": \"email\", \"sandbox\": true, \"note\": \"确认通知已进入发送队列；本环境投递到本地收件器/短信沙箱，不会发往真实邮箱或手机\"}, \"event\": {\"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"checkin_time\": \"13:40\"}}"
     },
     {
-     "at": "2026-12-19T07:33:20.450054+00:00",
+     "at": "2026-12-19T07:50:02.198908+00:00",
      "method": "POST",
-     "path": "/public/events/lihuangpi-6d8085/registrations",
+     "path": "/public/events/lihuangpi-69380f/registrations",
      "status": 201,
      "ms": 10,
-     "response": "{\"receipt_code\": \"WCAQGQ\", \"status\": \"active\", \"alias\": \"候选2\", \"contact_masked\": \"ne***@example.invalid\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"remaining\": 2, \"cancel_token\": \"gPKj4jWPGkP1tLKZlQoUxUZDpbDuykpM\", \"confirmation\": {\"status\": \"queued\", \"channel\": \"email\", \"sandbox\": true, \"note\": \"确认通知已进入发送队列；本环境投递到本地收件器/短信沙箱，不会发往真实邮箱或手机\"}, \"event\": {\"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"checkin_time\": \"13:40\"}}"
+     "response": "{\"receipt_code\": \"2AH8DD\", \"status\": \"active\", \"alias\": \"候选1\", \"contact_masked\": \"ne***@example.invalid\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"remaining\": 2, \"cancel_token\": \"1F8FHcDh-s-MduT54MPCzIshobbQ5xPd\", \"confirmation\": {\"status\": \"queued\", \"channel\": \"email\", \"sandbox\": true, \"note\": \"确认通知已进入发送队列；本环境投递到本地收件器/短信沙箱，不会发往真实邮箱或手机\"}, \"event\": {\"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"checkin_time\": \"13:40\"}}"
     },
     {
-     "at": "2026-12-19T07:33:20.450550+00:00",
+     "at": "2026-12-19T07:50:02.198730+00:00",
      "method": "POST",
-     "path": "/public/events/lihuangpi-6d8085/registrations",
+     "path": "/public/events/lihuangpi-69380f/registrations",
      "status": 201,
      "ms": 16,
-     "response": "{\"receipt_code\": \"ECH453\", \"status\": \"active\", \"alias\": \"候选5\", \"contact_masked\": \"ne***@example.invalid\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"remaining\": 1, \"cancel_token\": \"eJNtGfE31zzQbcb93wvzpIwQ-g3H0ZKf\", \"confirmation\": {\"status\": \"queued\", \"channel\": \"email\", \"sandbox\": true, \"note\": \"确认通知已进入发送队列；本环境投递到本地收件器/短信沙箱，不会发往真实邮箱或手机\"}, \"event\": {\"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"checkin_time\": \"13:40\"}}"
+     "response": "{\"receipt_code\": \"Z6RFWP\", \"status\": \"active\", \"alias\": \"候选2\", \"contact_masked\": \"ne***@example.invalid\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"remaining\": 1, \"cancel_token\": \"WmWV1FDV-UcBw8Nx0-a7LeRIxNvfnCMD\", \"confirmation\": {\"status\": \"queued\", \"channel\": \"email\", \"sandbox\": true, \"note\": \"确认通知已进入发送队列；本环境投递到本地收件器/短信沙箱，不会发往真实邮箱或手机\"}, \"event\": {\"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"checkin_time\": \"13:40\"}}"
     },
     {
-     "at": "2026-12-19T07:33:20.450676+00:00",
+     "at": "2026-12-19T07:50:02.199039+00:00",
      "method": "POST",
-     "path": "/public/events/lihuangpi-6d8085/registrations",
+     "path": "/public/events/lihuangpi-69380f/registrations",
      "status": 201,
-     "ms": 33,
-     "response": "{\"receipt_code\": \"QNGYMD\", \"status\": \"active\", \"alias\": \"候选1\", \"contact_masked\": \"ne***@example.invalid\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"remaining\": 0, \"cancel_token\": \"RNqrOVJDlzvIw6JenlhS5eTK-8Sqwe-u\", \"confirmation\": {\"status\": \"queued\", \"channel\": \"email\", \"sandbox\": true, \"note\": \"确认通知已进入发送队列；本环境投递到本地收件器/短信沙箱，不会发往真实邮箱或手机\"}, \"event\": {\"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"checkin_time\": \"13:40\"}}"
+     "ms": 31,
+     "response": "{\"receipt_code\": \"4QRF62\", \"status\": \"active\", \"alias\": \"候选5\", \"contact_masked\": \"ne***@example.invalid\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"remaining\": 0, \"cancel_token\": \"_B9KmaP0oFxLXEOjIDvUm1kb52M8q9a3\", \"confirmation\": {\"status\": \"queued\", \"channel\": \"email\", \"sandbox\": true, \"note\": \"确认通知已进入发送队列；本环境投递到本地收件器/短信沙箱，不会发往真实邮箱或手机\"}, \"event\": {\"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"checkin_time\": \"13:40\"}}"
     },
     {
-     "at": "2026-12-19T07:33:20.450407+00:00",
+     "at": "2026-12-19T07:50:02.199372+00:00",
      "method": "POST",
-     "path": "/public/events/lihuangpi-6d8085/registrations",
+     "path": "/public/events/lihuangpi-69380f/registrations",
      "status": 409,
-     "ms": 46,
-     "response": "{\"error\": {\"code\": \"FULL\", \"message\": \"名额已满\", \"requestId\": \"3050fafa9b4f4e36\", \"details\": null}}"
+     "ms": 47,
+     "response": "{\"error\": {\"code\": \"FULL\", \"message\": \"名额已满\", \"requestId\": \"f06744367432420e\", \"details\": null}}"
     },
     {
-     "at": "2026-12-19T07:33:20.497117+00:00",
+     "at": "2026-12-19T07:50:02.247314+00:00",
      "method": "GET",
-     "path": "/public/events/lihuangpi-6d8085",
-     "status": 200,
-     "ms": 3,
-     "response": "{\"slug\": \"lihuangpi-6d8085\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"timezone\": \"Asia/Shanghai\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"remaining\": 0, \"status\": \"published\", \"registration_open\": false, \"closed_reason\": \"full\", \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"consent_text\": \"我已知悉：报名信息（称呼、联系方式）仅用于「听见黎黄陂路」本次活动的签到与通知，活动结束 30 天后删除，不用于其他活动或营销。\", \"consent_version\": \"2026-12-v1\", \"reminder_text\": \"活动前一天 14:00 发送集合提醒（12月25日 14:00）\", \"schedule_version\": 1, \"poster_url\": \"/api/v1/public/events/lihuangpi-6d8085/poster.png\"}"
-    },
-    {
-     "at": "2026-12-19T07:33:20.500417+00:00",
-     "method": "GET",
-     "path": "/events/evt_646ec673fe89413a/registrations",
-     "status": 200,
-     "ms": 4,
-     "response": "{\"items\": [{\"id\": \"reg_0efd3f588a014590\", \"alias\": \"访客07\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"NW6STR\", \"confirmation_status\": \"sending\", \"reminder_status\": \"queued\"}], \"total\": 24, \"page\": 1, \"page_size\": 1}"
-    },
-    {
-     "at": "2026-12-19T07:33:20.505154+00:00",
-     "method": "POST",
-     "path": "/events/evt_646ec673fe89413a/duplicate",
-     "status": 201,
-     "ms": 4,
-     "response": "{\"id\": \"evt_247f7c7642184d35\", \"slug\": \"copy-0f198f\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"draft\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": null, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 0, \"remaining\": 24, \"register_url\": \"http://127.0.0.1:6124/events/copy-0f198f/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-20T10:00:00+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}"
-    },
-    {
-     "at": "2026-12-19T07:33:20.510200+00:00",
-     "method": "PATCH",
-     "path": "/events/evt_247f7c7642184d35",
-     "status": 200,
-     "ms": 3,
-     "response": "{\"id\": \"evt_247f7c7642184d35\", \"slug\": \"copy-0f198f\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"draft\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 1, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": null, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 0, \"remaining\": 1, \"register_url\": \"http://127.0.0.1:6124/events/copy-0f198f/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-19T15:33:20.512494+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}"
-    },
-    {
-     "at": "2026-12-19T07:33:20.513661+00:00",
-     "method": "POST",
-     "path": "/events/evt_247f7c7642184d35/publish",
-     "status": 200,
-     "ms": 4,
-     "response": "{\"event\": {\"id\": \"evt_247f7c7642184d35\", \"slug\": \"copy-0f198f\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 1, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": 1, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 0, \"remaining\": 1, \"register_url\": \"http://127.0.0.1:6124/events/copy-0f198f/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-19T15:33:20.516260+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}, \"superseded\": 0, \"scheduled\": 0, \"materials_job\": {\"id\": \"job_eff53c73f3534109\", \"kind\": \"materials.generate\", \"status\": \"queued\", \"progress\": 0, \"result\": null, \"error\": null, \"attempts\": 0, \"created_at\": \"2026-12-19T15:33:20.516629+0"
-    },
-    {
-     "at": "2026-12-19T07:33:21.748679+00:00",
-     "method": "GET",
-     "path": "/jobs/job_eff53c73f3534109",
-     "status": 200,
-     "ms": 1230,
-     "response": "{\"id\": \"job_eff53c73f3534109\", \"kind\": \"materials.generate\", \"status\": \"succeeded\", \"progress\": 100, \"result\": {\"materials\": {\"poster_png\": \"mat_1992e55d97b84063\", \"poster_pdf\": \"mat_335541f509e34119\", \"qr_png\": \"mat_62fe700107064756\"}, \"register_url\": \"http://127.0.0.1:6124/events/copy-0f198f/register\", \"texts\": [\"墨以文化\", \"听见黎黄陂路\", \"街巷声音采集工作坊\", \"2026.12.26 14:00–16:00\", \"黎黄陂路街区模拟集合点\", \"免费 · 限1人 · 13:40 签到\", \"扫码报名\", \"扫码进入报名页 · 每人限报 1 位\", \"http://127.0.0.1:6124/events/copy-0f198f/register\", \"报名信息仅用于本次活动签到与通知，活动结束后按期删除\", \"主办：墨以文化 · 武汉市江岸区\"]}, \"error\": null, \"attempts\": 1, \"created_at\": \"2026-12-1"
-    },
-    {
-     "at": "2026-12-19T07:33:21.748746+00:00",
-     "method": "POST",
-     "path": "/public/events/copy-0f198f/registrations",
-     "status": 201,
-     "ms": 4,
-     "response": "{\"receipt_code\": \"XU8QXR\", \"status\": \"active\", \"alias\": \"重试者\", \"contact_masked\": \"re***@example.invalid\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"remaining\": 0, \"cancel_token\": \"skVEq6ncrHafF156SyqvaUhZgznHNsvc\", \"confirmation\": {\"status\": \"queued\", \"channel\": \"email\", \"sandbox\": true, \"note\": \"确认通知已进入发送队列；本环境投递到本地收件器/短信沙箱，不会发往真实邮箱或手机\"}, \"event\": {\"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"checkin_time\": \"13:40\"}}"
-    },
-    {
-     "at": "2026-12-19T07:33:21.753409+00:00",
-     "method": "POST",
-     "path": "/public/events/copy-0f198f/registrations",
-     "status": 200,
-     "ms": 1,
-     "response": "{\"receipt_code\": \"XU8QXR\", \"status\": \"active\", \"alias\": \"重试者\", \"contact_masked\": \"re***@example.invalid\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"remaining\": 0, \"cancel_token\": \"skVEq6ncrHafF156SyqvaUhZgznHNsvc\", \"confirmation\": {\"status\": \"queued\", \"channel\": \"email\", \"sandbox\": true, \"note\": \"确认通知已进入发送队列；本环境投递到本地收件器/短信沙箱，不会发往真实邮箱或手机\"}, \"event\": {\"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"checkin_time\": \"13:40\"}, \"idempotent_replay\": true}"
-    },
-    {
-     "at": "2026-12-19T07:33:21.755367+00:00",
-     "method": "GET",
-     "path": "/events/evt_247f7c7642184d35/registrations",
+     "path": "/public/events/lihuangpi-69380f",
      "status": 200,
      "ms": 2,
-     "response": "{\"items\": [{\"id\": \"reg_660c34a40ab64a9b\", \"alias\": \"重试者\", \"contact_masked\": \"re***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"XU8QXR\", \"confirmation_status\": \"queued\", \"reminder_status\": \"queued\"}], \"total\": 1, \"page\": 1, \"page_size\": 1}"
+     "response": "{\"slug\": \"lihuangpi-69380f\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"timezone\": \"Asia/Shanghai\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"remaining\": 0, \"status\": \"published\", \"registration_open\": false, \"closed_reason\": \"full\", \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"consent_text\": \"我已知悉：报名信息（称呼、联系方式）仅用于「听见黎黄陂路」本次活动的签到与通知，活动结束 30 天后删除，不用于其他活动或营销。\", \"consent_version\": \"2026-12-v1\", \"reminder_text\": \"活动前一天 14:00 发送集合提醒（12月25日 14:00）\", \"schedule_version\": 1, \"poster_url\": \"/api/v1/public/events/lihuangpi-69380f/poster.png\"}"
     },
     {
-     "at": "2026-12-19T07:33:21.758345+00:00",
-     "method": "POST",
-     "path": "/events/evt_247f7c7642184d35/registrations/reg_660c34a40ab64a9b/cancel",
+     "at": "2026-12-19T07:50:02.249526+00:00",
+     "method": "GET",
+     "path": "/events/evt_3c66fc2042a74e2c/registrations",
      "status": 200,
-     "ms": 5,
-     "response": "{\"id\": \"reg_660c34a40ab64a9b\", \"alias\": \"重试者\", \"contact_masked\": \"re***@example.invalid\", \"contact_type\": \"email\", \"status\": \"cancelled\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"XU8QXR\", \"confirmation_status\": \"cancelled\", \"reminder_status\": \"cancelled\"}"
+     "ms": 3,
+     "response": "{\"items\": [{\"id\": \"reg_08bb990d44004714\", \"alias\": \"访客16\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"SFVX69\", \"confirmation_status\": \"queued\", \"reminder_status\": \"queued\"}], \"total\": 24, \"page\": 1, \"page_size\": 1}"
     },
     {
-     "at": "2026-12-19T07:33:22.013436+00:00",
+     "at": "2026-12-19T07:50:02.253123+00:00",
+     "method": "POST",
+     "path": "/events/evt_3c66fc2042a74e2c/duplicate",
+     "status": 201,
+     "ms": 4,
+     "response": "{\"id\": \"evt_af34bff8b281490c\", \"slug\": \"copy-042c50\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"draft\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": null, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 0, \"remaining\": 24, \"register_url\": \"http://127.0.0.1:6124/events/copy-042c50/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-20T10:00:00+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}"
+    },
+    {
+     "at": "2026-12-19T07:50:02.257634+00:00",
+     "method": "PATCH",
+     "path": "/events/evt_af34bff8b281490c",
+     "status": 200,
+     "ms": 3,
+     "response": "{\"id\": \"evt_af34bff8b281490c\", \"slug\": \"copy-042c50\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"draft\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 1, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": null, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 0, \"remaining\": 1, \"register_url\": \"http://127.0.0.1:6124/events/copy-042c50/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-19T15:50:02.259749+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}"
+    },
+    {
+     "at": "2026-12-19T07:50:02.260942+00:00",
+     "method": "POST",
+     "path": "/events/evt_af34bff8b281490c/publish",
+     "status": 200,
+     "ms": 3,
+     "response": "{\"event\": {\"id\": \"evt_af34bff8b281490c\", \"slug\": \"copy-042c50\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 1, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": 1, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 0, \"remaining\": 1, \"register_url\": \"http://127.0.0.1:6124/events/copy-042c50/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-19T15:50:02.262791+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}, \"superseded\": 0, \"scheduled\": 0, \"materials_job\": {\"id\": \"job_8009451d8ee14152\", \"kind\": \"materials.generate\", \"status\": \"queued\", \"progress\": 0, \"result\": null, \"error\": null, \"attempts\": 0, \"created_at\": \"2026-12-19T15:50:02.263162+0"
+    },
+    {
+     "at": "2026-12-19T07:50:03.081917+00:00",
+     "method": "GET",
+     "path": "/jobs/job_8009451d8ee14152",
+     "status": 200,
+     "ms": 817,
+     "response": "{\"id\": \"job_8009451d8ee14152\", \"kind\": \"materials.generate\", \"status\": \"succeeded\", \"progress\": 100, \"result\": {\"materials\": {\"poster_png\": \"mat_ab1591db2f964b5a\", \"poster_pdf\": \"mat_c93c79dd96c448bd\", \"qr_png\": \"mat_1acdcac73a3b4acd\"}, \"register_url\": \"http://127.0.0.1:6124/events/copy-042c50/register\", \"texts\": [\"墨以文化\", \"听见黎黄陂路\", \"街巷声音采集工作坊\", \"2026.12.26 14:00–16:00\", \"黎黄陂路街区模拟集合点\", \"免费 · 限1人 · 13:40 签到\", \"扫码报名\", \"扫码进入报名页 · 每人限报 1 位\", \"http://127.0.0.1:6124/events/copy-042c50/register\", \"报名信息仅用于本次活动签到与通知，活动结束后按期删除\", \"主办：墨以文化 · 武汉市江岸区\"]}, \"error\": null, \"attempts\": 1, \"created_at\": \"2026-12-1"
+    },
+    {
+     "at": "2026-12-19T07:50:03.081983+00:00",
+     "method": "POST",
+     "path": "/public/events/copy-042c50/registrations",
+     "status": 201,
+     "ms": 5,
+     "response": "{\"receipt_code\": \"EJV6M6\", \"status\": \"active\", \"alias\": \"重试者\", \"contact_masked\": \"re***@example.invalid\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"remaining\": 0, \"cancel_token\": \"megkJ9Gmpd8Nc-g54nttyYhLMhMJFNF4\", \"confirmation\": {\"status\": \"queued\", \"channel\": \"email\", \"sandbox\": true, \"note\": \"确认通知已进入发送队列；本环境投递到本地收件器/短信沙箱，不会发往真实邮箱或手机\"}, \"event\": {\"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"checkin_time\": \"13:40\"}}"
+    },
+    {
+     "at": "2026-12-19T07:50:03.087980+00:00",
+     "method": "POST",
+     "path": "/public/events/copy-042c50/registrations",
+     "status": 200,
+     "ms": 2,
+     "response": "{\"receipt_code\": \"EJV6M6\", \"status\": \"active\", \"alias\": \"重试者\", \"contact_masked\": \"re***@example.invalid\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"remaining\": 0, \"cancel_token\": \"megkJ9Gmpd8Nc-g54nttyYhLMhMJFNF4\", \"confirmation\": {\"status\": \"queued\", \"channel\": \"email\", \"sandbox\": true, \"note\": \"确认通知已进入发送队列；本环境投递到本地收件器/短信沙箱，不会发往真实邮箱或手机\"}, \"event\": {\"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"checkin_time\": \"13:40\"}, \"idempotent_replay\": true}"
+    },
+    {
+     "at": "2026-12-19T07:50:03.090867+00:00",
+     "method": "GET",
+     "path": "/events/evt_af34bff8b281490c/registrations",
+     "status": 200,
+     "ms": 4,
+     "response": "{\"items\": [{\"id\": \"reg_ba05baf596a1494f\", \"alias\": \"重试者\", \"contact_masked\": \"re***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"EJV6M6\", \"confirmation_status\": \"queued\", \"reminder_status\": \"queued\"}], \"total\": 1, \"page\": 1, \"page_size\": 1}"
+    },
+    {
+     "at": "2026-12-19T07:50:03.095238+00:00",
+     "method": "POST",
+     "path": "/events/evt_af34bff8b281490c/registrations/reg_ba05baf596a1494f/cancel",
+     "status": 200,
+     "ms": 7,
+     "response": "{\"id\": \"reg_ba05baf596a1494f\", \"alias\": \"重试者\", \"contact_masked\": \"re***@example.invalid\", \"contact_type\": \"email\", \"status\": \"cancelled\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"EJV6M6\", \"confirmation_status\": \"cancelled\", \"reminder_status\": \"cancelled\"}"
+    },
+    {
+     "at": "2026-12-19T07:50:03.827728+00:00",
      "method": "POST×50",
-     "path": "/public/events/copy-0f198f/registrations",
+     "path": "/public/events/copy-042c50/registrations",
      "status": 0,
-     "ms": 249,
+     "ms": 724,
      "response": "{\"201\": 1, \"FULL\": 49}"
     },
     {
-     "at": "2026-12-19T07:33:22.013455+00:00",
+     "at": "2026-12-19T07:50:03.827802+00:00",
      "method": "GET",
-     "path": "/public/events/copy-0f198f",
+     "path": "/public/events/copy-042c50",
      "status": 200,
-     "ms": 6,
-     "response": "{\"slug\": \"copy-0f198f\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"timezone\": \"Asia/Shanghai\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 1, \"remaining\": 0, \"status\": \"published\", \"registration_open\": false, \"closed_reason\": \"full\", \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"consent_text\": \"我已知悉：报名信息（称呼、联系方式）仅用于「听见黎黄陂路」本次活动的签到与通知，活动结束 30 天后删除，不用于其他活动或营销。\", \"consent_version\": \"2026-12-v1\", \"reminder_text\": \"活动前一天 14:00 发送集合提醒（12月25日 14:00）\", \"schedule_version\": 1, \"poster_url\": \"/api/v1/public/events/copy-0f198f/poster.png\"}"
+     "ms": 9,
+     "response": "{\"slug\": \"copy-042c50\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"timezone\": \"Asia/Shanghai\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 1, \"remaining\": 0, \"status\": \"published\", \"registration_open\": false, \"closed_reason\": \"full\", \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"consent_text\": \"我已知悉：报名信息（称呼、联系方式）仅用于「听见黎黄陂路」本次活动的签到与通知，活动结束 30 天后删除，不用于其他活动或营销。\", \"consent_version\": \"2026-12-v1\", \"reminder_text\": \"活动前一天 14:00 发送集合提醒（12月25日 14:00）\", \"schedule_version\": 1, \"poster_url\": \"/api/v1/public/events/copy-042c50/poster.png\"}"
     }
    ],
    "checks": [
@@ -899,12 +899,12 @@
    "artifacts": [],
    "error": null,
    "evidence": "real",
-   "sandbox_space": "demo_b670114e3b"
+   "sandbox_space": "demo_af1c5f3afd"
   },
   {
    "case_id": "24-05",
-   "started_at": "2026-12-19T07:33:22.023795+00:00",
-   "duration_ms": 4844,
+   "started_at": "2026-12-19T07:50:03.840240+00:00",
+   "duration_ms": 4852,
    "status": "succeeded",
    "input": "回到基准 20 人；把测试时钟推进到活动前一天 14:00，再重复触发",
    "raw": {
@@ -952,68 +952,68 @@
    },
    "steps": [
     {
-     "at": "2026-12-19T07:33:22.747296+00:00",
+     "at": "2026-12-19T07:50:04.578618+00:00",
      "method": "SETUP",
-     "path": "sandbox demo_c35389c78f",
+     "path": "sandbox demo_dbd53278a4",
      "status": 0,
      "ms": 0,
      "response": "隔离副本：载入 event.json + registrations.csv（经报名服务逐条提交）"
     },
     {
-     "at": "2026-12-19T07:33:22.747314+00:00",
+     "at": "2026-12-19T07:50:04.578635+00:00",
      "method": "GET",
-     "path": "/events/evt_3a416e53d907449c/registrations",
+     "path": "/events/evt_e772b7487d894d7a/registrations",
      "status": 200,
-     "ms": 3,
-     "response": "{\"items\": [{\"id\": \"reg_09390d32d9874fd6\", \"alias\": \"访客08\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"KXTSE6\", \"confirmation_status\": \"queued\", \"reminder_status\": \"queued\"}], \"total\": 20, \"page\": 1, \"page_size\": 1}"
+     "ms": 5,
+     "response": "{\"items\": [{\"id\": \"reg_0b4a9b49aa174a86\", \"alias\": \"访客14\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"ME3H7P\", \"confirmation_status\": \"queued\", \"reminder_status\": \"queued\"}], \"total\": 20, \"page\": 1, \"page_size\": 1}"
     },
     {
-     "at": "2026-12-19T07:33:23.275755+00:00",
+     "at": "2026-12-19T07:50:05.111020+00:00",
      "method": "POST",
-     "path": "/demo/sessions/demo_c35389c78f/clock",
+     "path": "/demo/sessions/demo_dbd53278a4/clock",
      "status": 200,
-     "ms": 3,
+     "ms": 6,
      "response": "{\"now\": \"2026-12-25T14:00:00+08:00\", \"mode\": \"frozen\", \"timezone\": \"Asia/Shanghai\"}"
     },
     {
-     "at": "2026-12-19T07:33:23.800623+00:00",
+     "at": "2026-12-19T07:50:05.636877+00:00",
      "method": "PATCH",
-     "path": "/events/evt_3a416e53d907449c",
+     "path": "/events/evt_e772b7487d894d7a",
      "status": 200,
-     "ms": 9,
-     "response": "{\"id\": \"evt_3a416e53d907449c\", \"slug\": \"lihuangpi-1b26b6\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": false, \"schedule_version\": 1, \"published_version\": 1, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 20, \"remaining\": 4, \"register_url\": \"http://127.0.0.1:6124/events/lihuangpi-1b26b6/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-25T14:00:00+08:00\", \"now\": \"2026-12-25T14:00:00+08:00\"}"
+     "ms": 5,
+     "response": "{\"id\": \"evt_e772b7487d894d7a\", \"slug\": \"lihuangpi-84ed9d\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": false, \"schedule_version\": 1, \"published_version\": 1, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 20, \"remaining\": 4, \"register_url\": \"http://127.0.0.1:6124/events/lihuangpi-84ed9d/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-25T14:00:00+08:00\", \"now\": \"2026-12-25T14:00:00+08:00\"}"
     },
     {
-     "at": "2026-12-19T07:33:23.809894+00:00",
+     "at": "2026-12-19T07:50:05.642515+00:00",
      "method": "PATCH",
-     "path": "/events/evt_3a416e53d907449c",
+     "path": "/events/evt_e772b7487d894d7a",
      "status": 200,
-     "ms": 9,
-     "response": "{\"id\": \"evt_3a416e53d907449c\", \"slug\": \"lihuangpi-1b26b6\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": 1, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 20, \"remaining\": 4, \"register_url\": \"http://127.0.0.1:6124/events/lihuangpi-1b26b6/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-25T14:00:00+08:00\", \"now\": \"2026-12-25T14:00:00+08:00\"}"
+     "ms": 7,
+     "response": "{\"id\": \"evt_e772b7487d894d7a\", \"slug\": \"lihuangpi-84ed9d\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": 1, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 20, \"remaining\": 4, \"register_url\": \"http://127.0.0.1:6124/events/lihuangpi-84ed9d/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-25T14:00:00+08:00\", \"now\": \"2026-12-25T14:00:00+08:00\"}"
     },
     {
-     "at": "2026-12-19T07:33:23.819856+00:00",
+     "at": "2026-12-19T07:50:05.649883+00:00",
      "method": "POST",
-     "path": "/events/evt_3a416e53d907449c/publish",
+     "path": "/events/evt_e772b7487d894d7a/publish",
      "status": 200,
-     "ms": 4,
-     "response": "{\"event\": {\"id\": \"evt_3a416e53d907449c\", \"slug\": \"lihuangpi-1b26b6\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": 1, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 20, \"remaining\": 4, \"register_url\": \"http://127.0.0.1:6124/events/lihuangpi-1b26b6/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-25T14:00:00+08:00\", \"now\": \"2026-12-25T14:00:00+08:00\"}, \"superseded\": 0, \"scheduled\": 0, \"materials_job\": {\"id\": \"job_35410e34d99544ea\", \"kind\": \"materials.generate\", \"status\": \"queued\", \"progress\": 0, \"result\": null, \"error\": null, \"attempts\": 0, \"created_at\": \"2026-12-19T15:33:23.822"
+     "ms": 3,
+     "response": "{\"event\": {\"id\": \"evt_e772b7487d894d7a\", \"slug\": \"lihuangpi-84ed9d\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"published\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": 1, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 20, \"remaining\": 4, \"register_url\": \"http://127.0.0.1:6124/events/lihuangpi-84ed9d/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-25T14:00:00+08:00\", \"now\": \"2026-12-25T14:00:00+08:00\"}, \"superseded\": 0, \"scheduled\": 0, \"materials_job\": {\"id\": \"job_5b7c018c34ac4b3a\", \"kind\": \"materials.generate\", \"status\": \"queued\", \"progress\": 0, \"result\": null, \"error\": null, \"attempts\": 0, \"created_at\": \"2026-12-19T15:50:05.652"
     },
     {
-     "at": "2026-12-19T07:33:23.824078+00:00",
+     "at": "2026-12-19T07:50:05.653792+00:00",
      "method": "POST",
-     "path": "/demo/sessions/demo_c35389c78f/clock",
+     "path": "/demo/sessions/demo_dbd53278a4/clock",
      "status": 200,
-     "ms": 4,
+     "ms": 3,
      "response": "{\"now\": \"2026-12-25T14:05:00+08:00\", \"mode\": \"frozen\", \"timezone\": \"Asia/Shanghai\"}"
     },
     {
-     "at": "2026-12-19T07:33:26.850950+00:00",
+     "at": "2026-12-19T07:50:08.675207+00:00",
      "method": "GET",
-     "path": "/demo/sessions/demo_c35389c78f/mailbox",
+     "path": "/demo/sessions/demo_dbd53278a4/mailbox",
      "status": 200,
      "ms": 15,
-     "response": "{\"items\": [{\"id\": \"0fdfa762b7d94ed995906ff55d60dd20\", \"message_id\": \"<ms***@saig24.local>\", \"channel\": \"email\", \"to_masked\": \"te***@example.invalid\", \"subject\": \"【墨以文化】明天 14:00，听见黎黄陂路\", \"body\": \"访客20，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎黄陂路街区模拟集合点签到。\\n\", \"received_at\": \"2026-12-19T07:33:23.633049+00:00\", \"provider\": \"local-smtp-sink\", \"duplicates\": 0, \"note\": \"本地收件器，非外部提供商回执\"}, {\"id\": \"60cf948a7f1247788a378b72ba8e8e85\", \"message_id\": \"<ms***@saig24.local>\", \"channel\": \"email\", \"to_masked\": \"te***@example.invalid\", \"subject\": \"【墨以文化】明天 14:00，听见黎黄陂路\", \"body\": \"访客19，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎黄陂路街区模拟集合点签到。\\n\", \"received_at\": \"2026-12-19T07:33:23.621734+00:00\", \"provider\": \"local-smtp-sink\", \"duplicates\": 0, \"note\": \"本地收件器，非外部提供商回执\"}, {\"id\": \"76f69a002c81467094423987b996845a\", \"message_id\": \"<ms***@saig24.local>\", \"channel\": \"email\", \"to_masked\": \"te***@example.invalid\", \"subject\": \"【墨以文化】明天 14:00，听见黎黄陂路\", \"body\": \"访客18，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎黄陂路街区模拟集合点签到。\\n\", \"received_at\": \"2026-12-19T07:33:23.609277+00:00\", \"provider\": \"local-smtp-sink\", \"duplicates\": 0, \"note\": \"本地收件器，非外部提供商回执\"}, {\"id\": \"467f09a5c93a4a3abb840388a4a75b8b\", \"message_id\": \"<ms***@saig24.local>\", \"channel\": \"email\","
+     "response": "{\"items\": [{\"id\": \"0db1e59889f8470bb82d616c81c5d8c6\", \"message_id\": \"<ms***@saig24.local>\", \"channel\": \"email\", \"to_masked\": \"te***@example.invalid\", \"subject\": \"【墨以文化】明天 14:00，听见黎黄陂路\", \"body\": \"访客20，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎黄陂路街区模拟集合点签到。\\n\", \"received_at\": \"2026-12-19T07:50:05.515843+00:00\", \"provider\": \"local-smtp-sink\", \"duplicates\": 0, \"note\": \"本地收件器，非外部提供商回执\"}, {\"id\": \"5670b862a1f34a5694bbd9a95b1f4c17\", \"message_id\": \"<ms***@saig24.local>\", \"channel\": \"email\", \"to_masked\": \"te***@example.invalid\", \"subject\": \"【墨以文化】明天 14:00，听见黎黄陂路\", \"body\": \"访客19，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎黄陂路街区模拟集合点签到。\\n\", \"received_at\": \"2026-12-19T07:50:05.507180+00:00\", \"provider\": \"local-smtp-sink\", \"duplicates\": 0, \"note\": \"本地收件器，非外部提供商回执\"}, {\"id\": \"813a0e7ef17448fb9b5bc3b6c6310aaa\", \"message_id\": \"<ms***@saig24.local>\", \"channel\": \"email\", \"to_masked\": \"te***@example.invalid\", \"subject\": \"【墨以文化】明天 14:00，听见黎黄陂路\", \"body\": \"访客18，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎黄陂路街区模拟集合点签到。\\n\", \"received_at\": \"2026-12-19T07:50:05.499222+00:00\", \"provider\": \"local-smtp-sink\", \"duplicates\": 0, \"note\": \"本地收件器，非外部提供商回执\"}, {\"id\": \"c8f28a25e0be44499b8f31cff297eb3f\", \"message_id\": \"<ms***@saig24.local>\", \"channel\": \"email\","
     }
    ],
    "checks": [
@@ -1073,19 +1073,19 @@
    "artifacts": [],
    "error": null,
    "evidence": "local-sink",
-   "sandbox_space": "demo_c35389c78f"
+   "sandbox_space": "demo_dbd53278a4"
   },
   {
    "case_id": "24-06",
-   "started_at": "2026-12-19T07:33:26.869703+00:00",
-   "duration_ms": 4930,
+   "started_at": "2026-12-19T07:50:08.694825+00:00",
+   "duration_ms": 4999,
    "status": "succeeded",
    "input": "让一个测试通知暂时失败，随后恢复",
    "raw": {
     "fault": {
      "recipient_masked": "te***@example.invalid",
      "failures": 2,
-     "outbox_id": "msg_18a26459fac64b97",
+     "outbox_id": "msg_44077e8738374ada",
      "kind": "reminder",
      "note": "本地收件器将对这一条通知临时拒收 2 次（451），worker 按退避重试后成功"
     },
@@ -1099,7 +1099,7 @@
      "delivered: 本地收件器回执：已入信箱（非真实手机/外部邮箱）"
     ],
     "failed_attempts_logged": 2,
-    "message_id": "<msg_18a26459fac64b97@saig24.local>",
+    "message_id": "<msg_44077e8738374ada@saig24.local>",
     "message_ids_unique": true,
     "mailbox_copies_of_target": 1,
     "mailbox_duplicate_deliveries": 0,
@@ -1120,44 +1120,44 @@
    },
    "steps": [
     {
-     "at": "2026-12-19T07:33:27.583368+00:00",
+     "at": "2026-12-19T07:50:09.448268+00:00",
      "method": "SETUP",
-     "path": "sandbox demo_c01b99b198",
+     "path": "sandbox demo_3e97b34655",
      "status": 0,
      "ms": 0,
      "response": "隔离副本：载入 event.json + registrations.csv（经报名服务逐条提交）"
     },
     {
-     "at": "2026-12-19T07:33:27.583382+00:00",
+     "at": "2026-12-19T07:50:09.448290+00:00",
      "method": "POST",
-     "path": "/demo/sessions/demo_c01b99b198/fault",
+     "path": "/demo/sessions/demo_3e97b34655/fault",
      "status": 200,
-     "ms": 6,
-     "response": "{\"recipient_masked\": \"te***@example.invalid\", \"failures\": 2, \"outbox_id\": \"msg_18a26459fac64b97\", \"kind\": \"reminder\", \"note\": \"本地收件器将对这一条通知临时拒收 2 次（451），worker 按退避重试后成功\"}"
+     "ms": 7,
+     "response": "{\"recipient_masked\": \"te***@example.invalid\", \"failures\": 2, \"outbox_id\": \"msg_44077e8738374ada\", \"kind\": \"reminder\", \"note\": \"本地收件器将对这一条通知临时拒收 2 次（451），worker 按退避重试后成功\"}"
     },
     {
-     "at": "2026-12-19T07:33:27.590252+00:00",
+     "at": "2026-12-19T07:50:09.456247+00:00",
      "method": "POST",
-     "path": "/demo/sessions/demo_c01b99b198/clock",
+     "path": "/demo/sessions/demo_3e97b34655/clock",
      "status": 200,
      "ms": 2,
      "response": "{\"now\": \"2026-12-25T14:00:00+08:00\", \"mode\": \"frozen\", \"timezone\": \"Asia/Shanghai\"}"
     },
     {
-     "at": "2026-12-19T07:33:31.766358+00:00",
+     "at": "2026-12-19T07:50:13.657607+00:00",
      "method": "GET",
-     "path": "/events/evt_7065687786414715/notifications/msg_18a26459fac64b97/receipts",
+     "path": "/events/evt_f4f4f640499647b7/notifications/msg_44077e8738374ada/receipts",
      "status": 200,
      "ms": 5,
-     "response": "{\"items\": [{\"kind\": \"attempt_failed\", \"provider\": \"local-smtp-sink\", \"provider_ref\": null, \"detail\": \"第 1 次失败：DATA 451 4.3.0 Temporary local failure (injected for retry demo)；1s 后重试\", \"at\": \"2026-12-19T15:33:27.955794+08:00\"}, {\"kind\": \"attempt_failed\", \"provider\": \"local-smtp-sink\", \"provider_ref\": null, \"detail\": \"第 2 次失败：DATA 451 4.3.0 Temporary local failure (injected for retry demo)；2s 后重试\", \"at\": \"2026-12-19T15:33:29.034427+08:00\"}, {\"kind\": \"accepted\", \"provider\": \"local-smtp-sink\", \"provider_ref\": \"sink-66c5d3f8d819\", \"detail\": \"local-smtp-sink 已接受（SMTP 250 / 沙箱 200）\", \"at\": \"2026-12-19T15:33:31.231793+08:00\"}, {\"kind\": \"delivered\", \"provider\": \"local-smtp-sink\", \"provider_ref\": \"sink-66c5d3f8d819\", \"detail\": \"本地收件器回执：已入信箱（非真实手机/外部邮箱）\", \"at\": \"2026-12-19T15:33:31.247479+08:00\"}]}"
+     "response": "{\"items\": [{\"kind\": \"attempt_failed\", \"provider\": \"local-smtp-sink\", \"provider_ref\": null, \"detail\": \"第 1 次失败：DATA 451 4.3.0 Temporary local failure (injected for retry demo)；1s 后重试\", \"at\": \"2026-12-19T15:50:09.828491+08:00\"}, {\"kind\": \"attempt_failed\", \"provider\": \"local-smtp-sink\", \"provider_ref\": null, \"detail\": \"第 2 次失败：DATA 451 4.3.0 Temporary local failure (injected for retry demo)；2s 后重试\", \"at\": \"2026-12-19T15:50:10.919991+08:00\"}, {\"kind\": \"accepted\", \"provider\": \"local-smtp-sink\", \"provider_ref\": \"sink-a03c4c736a33\", \"detail\": \"local-smtp-sink 已接受（SMTP 250 / 沙箱 200）\", \"at\": \"2026-12-19T15:50:13.128308+08:00\"}, {\"kind\": \"delivered\", \"provider\": \"local-smtp-sink\", \"provider_ref\": \"sink-a03c4c736a33\", \"detail\": \"本地收件器回执：已入信箱（非真实手机/外部邮箱）\", \"at\": \"2026-12-19T15:50:13.153001+08:00\"}]}"
     },
     {
-     "at": "2026-12-19T07:33:31.778487+00:00",
+     "at": "2026-12-19T07:50:13.670760+00:00",
      "method": "GET",
-     "path": "/demo/sessions/demo_c01b99b198/mailbox",
+     "path": "/demo/sessions/demo_3e97b34655/mailbox",
      "status": 200,
-     "ms": 8,
-     "response": "{\"items\": [{\"id\": \"4eaec2315bef436085ec34a4e960986a\", \"message_id\": \"<ms***@saig24.local>\", \"channel\": \"email\", \"to_masked\": \"te***@example.invalid\", \"subject\": \"【墨以文化】明天 14:00，听见黎黄陂路\", \"body\": \"访客01，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎黄陂路街区模拟集合点签到。\\n\", \"received_at\": \"2026-12-19T07:33:31.238173+00:00\", \"provider\": \"local-smtp-sink\", \"duplicates\": 0, \"note\": \"本地收件器，非外部提供商回执\"}, {\"id\": \"13ba4c381ecb4a56b1f652ec394d3a64\", \"message_id\": \"<ms***@saig24.local>\", \"channel\": \"email\", \"to_masked\": \"te***@example.invalid\", \"subject\": \"【墨以文化】明天 14:00，听见黎黄陂路\", \"body\": \"访客20，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎黄陂路街区模拟集合点签到。\\n\", \"received_at\": \"2026-12-19T07:33:28.094998+00:00\", \"provider\": \"local-smtp-sink\", \"duplicates\": 0, \"note\": \"本地收件器，非外部提供商回执\"}, {\"id\": \"fe29dfdd0c6a43b2bc84356d68af287d\", \"message_id\": \"<ms***@saig24.local>\", \"channel\": \"email\", \"to_masked\": \"te***@example.invalid\", \"subject\": \"【墨以文化】明天 14:00，听见黎黄陂路\", \"body\": \"访客19，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎黄陂路街区模拟集合点签到。\\n\", \"received_at\": \"2026-12-19T07:33:28.088723+00:00\", \"provider\": \"local-smtp-sink\", \"duplicates\": 0, \"note\": \"本地收件器，非外部提供商回执\"}, {\"id\": \"e169126c9e2a4c2b9a83b1c7cdbaacf5\", \"message_id\": \"<ms***@saig24.local>\", \"channel\": \"email\","
+     "ms": 9,
+     "response": "{\"items\": [{\"id\": \"d8ebedec810943c4a643b52e763080ea\", \"message_id\": \"<ms***@saig24.local>\", \"channel\": \"email\", \"to_masked\": \"te***@example.invalid\", \"subject\": \"【墨以文化】明天 14:00，听见黎黄陂路\", \"body\": \"访客01，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎黄陂路街区模拟集合点签到。\\n\", \"received_at\": \"2026-12-19T07:50:13.139825+00:00\", \"provider\": \"local-smtp-sink\", \"duplicates\": 0, \"note\": \"本地收件器，非外部提供商回执\"}, {\"id\": \"3b3c3f6193e14cd9b678849d95bc572c\", \"message_id\": \"<ms***@saig24.local>\", \"channel\": \"email\", \"to_masked\": \"te***@example.invalid\", \"subject\": \"【墨以文化】明天 14:00，听见黎黄陂路\", \"body\": \"访客20，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎黄陂路街区模拟集合点签到。\\n\", \"received_at\": \"2026-12-19T07:50:09.971700+00:00\", \"provider\": \"local-smtp-sink\", \"duplicates\": 0, \"note\": \"本地收件器，非外部提供商回执\"}, {\"id\": \"c7e0f38320614178b994854227a2a360\", \"message_id\": \"<ms***@saig24.local>\", \"channel\": \"email\", \"to_masked\": \"te***@example.invalid\", \"subject\": \"【墨以文化】明天 14:00，听见黎黄陂路\", \"body\": \"访客19，【墨以文化】明天14:00，听见黎黄陂路。请于13:40到黎黄陂路街区模拟集合点签到。\\n\", \"received_at\": \"2026-12-19T07:50:09.964876+00:00\", \"provider\": \"local-smtp-sink\", \"duplicates\": 0, \"note\": \"本地收件器，非外部提供商回执\"}, {\"id\": \"3779b96db8974e3487faecadcca98122\", \"message_id\": \"<ms***@saig24.local>\", \"channel\": \"email\","
     }
    ],
    "checks": [
@@ -1203,12 +1203,12 @@
    "artifacts": [],
    "error": null,
    "evidence": "local-sink",
-   "sandbox_space": "demo_c01b99b198"
+   "sandbox_space": "demo_3e97b34655"
   },
   {
    "case_id": "24-07",
-   "started_at": "2026-12-19T07:33:31.801419+00:00",
-   "duration_ms": 1616,
+   "started_at": "2026-12-19T07:50:13.695069+00:00",
+   "duration_ms": 2060,
    "status": "succeeded",
    "input": "20 人报名，18 人签到；脚步 16、门铃 12、风声 8 段。",
    "raw": {
@@ -1231,7 +1231,7 @@
     "suggestions": [
      "未到 2 人：行前提醒中加入“无法参加请取消”入口，释放名额给后来者",
      "余位 4 个：活动前两天在社群二次推送报名链接",
-     "报名确认有 15 人未确认送达：核对联系方式格式并检查失败队列",
+     "报名确认有 20 人未确认送达：核对联系方式格式并检查失败队列",
      "行前提醒有 20 人未确认送达：核对联系方式格式并检查失败队列",
      "给录音笔加装防风罩，减少风噪对其他声音的干扰",
      "为集体回听多留 10 分钟，每组挑 1 段代表声音分享"
@@ -1245,108 +1245,108 @@
    },
    "steps": [
     {
-     "at": "2026-12-19T07:33:32.514763+00:00",
+     "at": "2026-12-19T07:50:14.412959+00:00",
      "method": "SETUP",
-     "path": "sandbox demo_f8f08b88da",
+     "path": "sandbox demo_bcbc2e8ed7",
      "status": 0,
      "ms": 0,
      "response": "隔离副本：载入 event.json + registrations.csv（经报名服务逐条提交）"
     },
     {
-     "at": "2026-12-19T07:33:32.514776+00:00",
+     "at": "2026-12-19T07:50:14.412980+00:00",
      "method": "POST",
-     "path": "/demo/sessions/demo_f8f08b88da/fixture-checkins",
+     "path": "/demo/sessions/demo_bcbc2e8ed7/fixture-checkins",
      "status": 200,
      "ms": 42,
      "response": "{\"checked_in\": 18, \"archives\": 36}"
     },
     {
-     "at": "2026-12-19T07:33:32.556808+00:00",
+     "at": "2026-12-19T07:50:14.455426+00:00",
      "method": "GET",
-     "path": "/events/evt_2fe4e27b3f7f4829/registrations",
-     "status": 200,
-     "ms": 8,
-     "response": "{\"items\": [{\"id\": \"reg_0ba0213748cb4820\", \"alias\": \"访客04\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": \"2026-12-20T10:00:00+08:00\", \"receipt_code\": \"2YR9E2\", \"confirmation_status\": \"delivered\", \"reminder_status\": \"queued\"}], \"total\": 18, \"page\": 1, \"page_size\": 1}"
-    },
-    {
-     "at": "2026-12-19T07:33:32.564920+00:00",
-     "method": "POST",
-     "path": "/events/evt_2fe4e27b3f7f4829/checkins",
-     "status": 200,
-     "ms": 2,
-     "response": "{\"registration_id\": \"reg_0ba0213748cb4820\", \"alias\": \"访客04\", \"checked_in_at\": \"2026-12-20T10:00:00+08:00\", \"method\": \"fixture\", \"created\": false}"
-    },
-    {
-     "at": "2026-12-19T07:33:32.567808+00:00",
-     "method": "GET",
-     "path": "/events/evt_2fe4e27b3f7f4829/report",
+     "path": "/events/evt_88d8c044f3f34ed9/registrations",
      "status": 200,
      "ms": 4,
-     "response": "{\"event\": {\"id\": \"evt_2fe4e27b3f7f4829\", \"slug\": \"lihuangpi-0203e4\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"capacity\": 24, \"status\": \"published\"}, \"stats\": {\"capacity\": 24, \"registered\": 20, \"remaining\": 4, \"arrived\": 18, \"absent\": 2, \"cancelled\": 0, \"attendance_rate\": 0.9, \"reminders\": {\"confirmation\": {\"targets\": 20, \"delivered\": 5, \"accepted\": 5, \"failed\": 0}, \"reminder\": {\"targets\": 20, \"delivered\": 0, \"accepted\": 0, \"failed\": 0}}, \"sounds\": {\"total\": 36, \"by_category\": [{\"category\": \"脚步声\", \"count\": 16}, {\"category\": \"门铃声\", \"count\": 12}, {\"category\": \"风声\", \"count\": 8}]}}, \"review_text\": \"18 人到场，分成 6 组，共采集 36 段声音。回到起点后，大家在地图上标出声源，拼成一张声音地图。\", \"review_edited\": false, \"next_actions\": [], \"suggestions\": [{\"text\": \"未到 2 人：行前提醒中加入“无法参加请取消”入口，释放名额给后来者\", \"basis\": \"到场率 90%（18/20）\"}, {\"text\": \"余位 4 个：活动前两天在社群二次推送报名链接\", \"basis\": \"报名 20/24\"}, {\"text\": \"报名确认有 15 人未确认送达：核对联系方式格式并检查失败队列\", \"basis\": \"报名确认送达 5/20（本地收件器回执）\"}, {\"text\": \"行前提醒有 20 人未确认送达：核对联系方式格式并检查失败队列\", \"basis\": \"行前提醒送达 0/20（本地收件器回执）\"}, {\"text\": \"给录音笔加装防风罩，减少风噪对其他声音的干扰\", \"basis\": \"风声 8 段，占 22%\"}, {\"text\": \"为集体回听多留 10 分钟"
+     "response": "{\"items\": [{\"id\": \"reg_1f6f25028e3d4883\", \"alias\": \"访客03\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": \"2026-12-20T10:00:00+08:00\", \"receipt_code\": \"FBRUJK\", \"confirmation_status\": \"accepted\", \"reminder_status\": \"queued\"}], \"total\": 18, \"page\": 1, \"page_size\": 1}"
     },
     {
-     "at": "2026-12-19T07:33:32.571998+00:00",
+     "at": "2026-12-19T07:50:14.459629+00:00",
      "method": "POST",
-     "path": "/events/evt_2fe4e27b3f7f4829/report/pdf",
+     "path": "/events/evt_88d8c044f3f34ed9/checkins",
+     "status": 200,
+     "ms": 3,
+     "response": "{\"registration_id\": \"reg_1f6f25028e3d4883\", \"alias\": \"访客03\", \"checked_in_at\": \"2026-12-20T10:00:00+08:00\", \"method\": \"fixture\", \"created\": false}"
+    },
+    {
+     "at": "2026-12-19T07:50:14.463245+00:00",
+     "method": "GET",
+     "path": "/events/evt_88d8c044f3f34ed9/report",
+     "status": 200,
+     "ms": 4,
+     "response": "{\"event\": {\"id\": \"evt_88d8c044f3f34ed9\", \"slug\": \"lihuangpi-6bbc9a\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"capacity\": 24, \"status\": \"published\"}, \"stats\": {\"capacity\": 24, \"registered\": 20, \"remaining\": 4, \"arrived\": 18, \"absent\": 2, \"cancelled\": 0, \"attendance_rate\": 0.9, \"reminders\": {\"confirmation\": {\"targets\": 20, \"delivered\": 0, \"accepted\": 4, \"failed\": 0}, \"reminder\": {\"targets\": 20, \"delivered\": 0, \"accepted\": 0, \"failed\": 0}}, \"sounds\": {\"total\": 36, \"by_category\": [{\"category\": \"脚步声\", \"count\": 16}, {\"category\": \"门铃声\", \"count\": 12}, {\"category\": \"风声\", \"count\": 8}]}}, \"review_text\": \"18 人到场，分成 6 组，共采集 36 段声音。回到起点后，大家在地图上标出声源，拼成一张声音地图。\", \"review_edited\": false, \"next_actions\": [], \"suggestions\": [{\"text\": \"未到 2 人：行前提醒中加入“无法参加请取消”入口，释放名额给后来者\", \"basis\": \"到场率 90%（18/20）\"}, {\"text\": \"余位 4 个：活动前两天在社群二次推送报名链接\", \"basis\": \"报名 20/24\"}, {\"text\": \"报名确认有 20 人未确认送达：核对联系方式格式并检查失败队列\", \"basis\": \"报名确认送达 0/20（本地收件器回执）\"}, {\"text\": \"行前提醒有 20 人未确认送达：核对联系方式格式并检查失败队列\", \"basis\": \"行前提醒送达 0/20（本地收件器回执）\"}, {\"text\": \"给录音笔加装防风罩，减少风噪对其他声音的干扰\", \"basis\": \"风声 8 段，占 22%\"}, {\"text\": \"为集体回听多留 10 分钟"
+    },
+    {
+     "at": "2026-12-19T07:50:14.467888+00:00",
+     "method": "POST",
+     "path": "/events/evt_88d8c044f3f34ed9/report/pdf",
      "status": 202,
      "ms": 2,
-     "response": "{\"id\": \"job_75b21f4a4f0842ba\", \"kind\": \"report.pdf\", \"status\": \"queued\", \"progress\": 0, \"result\": null, \"error\": null, \"attempts\": 0, \"created_at\": \"2026-12-19T15:33:32.573662+08:00\", \"finished_at\": null}"
+     "response": "{\"id\": \"job_900f99939f6e4fc1\", \"kind\": \"report.pdf\", \"status\": \"queued\", \"progress\": 0, \"result\": null, \"error\": null, \"attempts\": 0, \"created_at\": \"2026-12-19T15:50:14.469801+08:00\", \"finished_at\": null}"
     },
     {
-     "at": "2026-12-19T07:33:32.983144+00:00",
+     "at": "2026-12-19T07:50:15.296496+00:00",
      "method": "GET",
-     "path": "/jobs/job_75b21f4a4f0842ba",
+     "path": "/jobs/job_900f99939f6e4fc1",
      "status": 200,
-     "ms": 408,
-     "response": "{\"id\": \"job_75b21f4a4f0842ba\", \"kind\": \"report.pdf\", \"status\": \"succeeded\", \"progress\": 100, \"result\": {\"material\": {\"id\": \"mat_03580ed8ba7142d8\", \"kind\": \"report_pdf\", \"filename\": \"lihuangpi-0203e4-summary.pdf\", \"mime\": \"application/pdf\", \"size\": 81291, \"sha256\": \"23d5a1c4b2ce1e1589dde08771966d6d5a5ec8b76db757ad560ef6a2595036fd\", \"schedule_version\": 1, \"stale\": false, \"created_at\": \"2026-12-19T15:33:32.922230+08:00\", \"download_url\": \"/events/evt_2fe4e27b3f7f4829/materials/mat_03580ed8ba7142d8/download\", \"meta\": {\"stats\": {\"capacity\": 24, \"registered\": 20, \"remaining\": 4, \"arrived\": 18, \"absen"
+     "ms": 825,
+     "response": "{\"id\": \"job_900f99939f6e4fc1\", \"kind\": \"report.pdf\", \"status\": \"succeeded\", \"progress\": 100, \"result\": {\"material\": {\"id\": \"mat_de7d57665f5c4379\", \"kind\": \"report_pdf\", \"filename\": \"lihuangpi-6bbc9a-summary.pdf\", \"mime\": \"application/pdf\", \"size\": 81291, \"sha256\": \"2c91df8465906e7480aa95640f97acc5f3dcca9da303f045099826962ca80f62\", \"schedule_version\": 1, \"stale\": false, \"created_at\": \"2026-12-19T15:50:14.891069+08:00\", \"download_url\": \"/events/evt_88d8c044f3f34ed9/materials/mat_de7d57665f5c4379/download\", \"meta\": {\"stats\": {\"capacity\": 24, \"registered\": 20, \"remaining\": 4, \"arrived\": 18, \"absen"
     },
     {
-     "at": "2026-12-19T07:33:32.983279+00:00",
+     "at": "2026-12-19T07:50:15.296839+00:00",
      "method": "GET",
-     "path": "/events/evt_2fe4e27b3f7f4829/materials/mat_03580ed8ba7142d8/download",
+     "path": "/events/evt_88d8c044f3f34ed9/materials/mat_de7d57665f5c4379/download",
      "status": 200,
-     "ms": 3,
-     "response": "<application/pdf 81291 bytes sha256=23d5a1c4b2ce1e15…>"
+     "ms": 10,
+     "response": "<application/pdf 81291 bytes sha256=2c91df8465906e74…>"
     },
     {
-     "at": "2026-12-19T07:33:32.996117+00:00",
+     "at": "2026-12-19T07:50:15.322209+00:00",
      "method": "GET",
-     "path": "/events/evt_2fe4e27b3f7f4829/materials/mat_03580ed8ba7142d8/download",
+     "path": "/events/evt_88d8c044f3f34ed9/materials/mat_de7d57665f5c4379/download",
      "status": 200,
-     "ms": 3,
-     "response": "<application/pdf 81291 bytes sha256=23d5a1c4b2ce1e15…>"
+     "ms": 5,
+     "response": "<application/pdf 81291 bytes sha256=2c91df8465906e74…>"
     },
     {
-     "at": "2026-12-19T07:33:32.999720+00:00",
+     "at": "2026-12-19T07:50:15.327695+00:00",
      "method": "POST",
-     "path": "/events/evt_2fe4e27b3f7f4829/duplicate",
+     "path": "/events/evt_88d8c044f3f34ed9/duplicate",
      "status": 201,
-     "ms": 4,
-     "response": "{\"id\": \"evt_f0470240295341cb\", \"slug\": \"copy-006f78\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"draft\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": null, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 0, \"remaining\": 24, \"register_url\": \"http://127.0.0.1:6124/events/copy-006f78/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-20T10:00:00+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}"
+     "ms": 5,
+     "response": "{\"id\": \"evt_3a00fcc3f50a4cb7\", \"slug\": \"copy-3a4417\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"theme\": \"沿黎黄陂路采集脚步、门铃、风声等街巷声音，回到起点拼成一张可以听的声音地图\", \"status\": \"draft\", \"timezone\": \"Asia/Shanghai\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"budget_cents\": 60000, \"equipment\": {\"录音笔\": 6, \"地图\": 24}, \"owners\": [\"林青\", \"陈禾\"], \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"retention_days\": 30, \"reminders_enabled\": true, \"schedule_version\": 1, \"published_version\": null, \"needs_republish\": false, \"pending_changes\": [], \"seats_taken\": 0, \"remaining\": 24, \"register_url\": \"http://127.0.0.1:6124/events/copy-3a4417/register\", \"reminder_due_at\": \"2026-12-25T14:00:00+08:00\", \"created_at\": \"2026-12-20T10:00:00+08:00\", \"updated_at\": \"2026-12-20T10:00:00+08:00\", \"now\": \"2026-12-20T10:00:00+08:00\"}"
     },
     {
-     "at": "2026-12-19T07:33:33.004457+00:00",
+     "at": "2026-12-19T07:50:15.333630+00:00",
      "method": "GET",
-     "path": "/events/evt_f0470240295341cb/report",
+     "path": "/events/evt_3a00fcc3f50a4cb7/report",
      "status": 200,
-     "ms": 3,
-     "response": "{\"event\": {\"id\": \"evt_f0470240295341cb\", \"slug\": \"copy-006f78\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"capacity\": 24, \"status\": \"draft\"}, \"stats\": {\"capacity\": 24, \"registered\": 0, \"remaining\": 24, \"arrived\": 0, \"absent\": 0, \"cancelled\": 0, \"attendance_rate\": null, \"reminders\": {\"confirmation\": {\"targets\": 0, \"delivered\": 0, \"accepted\": 0, \"failed\": 0}, \"reminder\": {\"targets\": 0, \"delivered\": 0, \"accepted\": 0, \"failed\": 0}}, \"sounds\": {\"total\": 0, \"by_category\": []}}, \"review_text\": \"\", \"review_edited\": false, \"next_actions\": [], \"suggestions\": [{\"text\": \"本次无有效报名：提前 7 天发布并在公众号、社群同步报名链接\", \"basis\": \"报名 0 人，到场率无法计算\"}], \"generated_at\": \"2026-12-20T10:00:00+08:00\", \"when\": \"2026.12.26 14:00–16:00\", \"status_label\": \"筹备中\", \"generated_label\": \"2026.12.20 10:00\", \"pdf\": null}"
+     "ms": 4,
+     "response": "{\"event\": {\"id\": \"evt_3a00fcc3f50a4cb7\", \"slug\": \"copy-3a4417\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"capacity\": 24, \"status\": \"draft\"}, \"stats\": {\"capacity\": 24, \"registered\": 0, \"remaining\": 24, \"arrived\": 0, \"absent\": 0, \"cancelled\": 0, \"attendance_rate\": null, \"reminders\": {\"confirmation\": {\"targets\": 0, \"delivered\": 0, \"accepted\": 0, \"failed\": 0}, \"reminder\": {\"targets\": 0, \"delivered\": 0, \"accepted\": 0, \"failed\": 0}}, \"sounds\": {\"total\": 0, \"by_category\": []}}, \"review_text\": \"\", \"review_edited\": false, \"next_actions\": [], \"suggestions\": [{\"text\": \"本次无有效报名：提前 7 天发布并在公众号、社群同步报名链接\", \"basis\": \"报名 0 人，到场率无法计算\"}], \"generated_at\": \"2026-12-20T10:00:00+08:00\", \"when\": \"2026.12.26 14:00–16:00\", \"status_label\": \"筹备中\", \"generated_label\": \"2026.12.20 10:00\", \"pdf\": null}"
     },
     {
-     "at": "2026-12-19T07:33:33.008467+00:00",
+     "at": "2026-12-19T07:50:15.337809+00:00",
      "method": "POST",
-     "path": "/events/evt_f0470240295341cb/report/pdf",
+     "path": "/events/evt_3a00fcc3f50a4cb7/report/pdf",
      "status": 202,
      "ms": 2,
-     "response": "{\"id\": \"job_a853b561fb8e4ef2\", \"kind\": \"report.pdf\", \"status\": \"queued\", \"progress\": 0, \"result\": null, \"error\": null, \"attempts\": 0, \"created_at\": \"2026-12-19T15:33:33.010021+08:00\", \"finished_at\": null}"
+     "response": "{\"id\": \"job_3bce880315be4103\", \"kind\": \"report.pdf\", \"status\": \"queued\", \"progress\": 0, \"result\": null, \"error\": null, \"attempts\": 0, \"created_at\": \"2026-12-19T15:50:15.339844+08:00\", \"finished_at\": null}"
     },
     {
-     "at": "2026-12-19T07:33:33.417564+00:00",
+     "at": "2026-12-19T07:50:15.754540+00:00",
      "method": "GET",
-     "path": "/jobs/job_a853b561fb8e4ef2",
+     "path": "/jobs/job_3bce880315be4103",
      "status": 200,
-     "ms": 406,
-     "response": "{\"id\": \"job_a853b561fb8e4ef2\", \"kind\": \"report.pdf\", \"status\": \"succeeded\", \"progress\": 100, \"result\": {\"material\": {\"id\": \"mat_1b145b10b37b4fc9\", \"kind\": \"report_pdf\", \"filename\": \"copy-006f78-summary.pdf\", \"mime\": \"application/pdf\", \"size\": 71543, \"sha256\": \"82e7c2c4fbf813e8c6d3b2f3b09bfe116eb77947c87b643338de3c8a4b0871af\", \"schedule_version\": 1, \"stale\": false, \"created_at\": \"2026-12-19T15:33:33.396049+08:00\", \"download_url\": \"/events/evt_f0470240295341cb/materials/mat_1b145b10b37b4fc9/download\", \"meta\": {\"stats\": {\"capacity\": 24, \"registered\": 0, \"remaining\": 24, \"arrived\": 0, \"absent\": 0,"
+     "ms": 413,
+     "response": "{\"id\": \"job_3bce880315be4103\", \"kind\": \"report.pdf\", \"status\": \"succeeded\", \"progress\": 100, \"result\": {\"material\": {\"id\": \"mat_e410cfffd01248e1\", \"kind\": \"report_pdf\", \"filename\": \"copy-3a4417-summary.pdf\", \"mime\": \"application/pdf\", \"size\": 71543, \"sha256\": \"0d1335397496d45e4b7ab5746a1975942da286c1117022736d9c6037e207e798\", \"schedule_version\": 1, \"stale\": false, \"created_at\": \"2026-12-19T15:50:15.605479+08:00\", \"download_url\": \"/events/evt_3a00fcc3f50a4cb7/materials/mat_e410cfffd01248e1/download\", \"meta\": {\"stats\": {\"capacity\": 24, \"registered\": 0, \"remaining\": 24, \"arrived\": 0, \"absent\": 0,"
     }
    ],
    "checks": [
@@ -1418,25 +1418,25 @@
    "artifacts": [
     {
      "name": "活动小结 PDF",
-     "url": "/events/evt_2fe4e27b3f7f4829/materials/mat_03580ed8ba7142d8/download",
-     "sha256": "23d5a1c4b2ce1e1589dde08771966d6d5a5ec8b76db757ad560ef6a2595036fd",
+     "url": "/events/evt_88d8c044f3f34ed9/materials/mat_de7d57665f5c4379/download",
+     "sha256": "2c91df8465906e7480aa95640f97acc5f3dcca9da303f045099826962ca80f62",
      "size": 81291
     },
     {
      "name": "活动小结 PDF（页数核对）",
-     "url": "/events/evt_2fe4e27b3f7f4829/materials/mat_03580ed8ba7142d8/download",
-     "sha256": "23d5a1c4b2ce1e1589dde08771966d6d5a5ec8b76db757ad560ef6a2595036fd",
+     "url": "/events/evt_88d8c044f3f34ed9/materials/mat_de7d57665f5c4379/download",
+     "sha256": "2c91df8465906e7480aa95640f97acc5f3dcca9da303f045099826962ca80f62",
      "size": 81291
     }
    ],
    "error": null,
    "evidence": "real",
-   "sandbox_space": "demo_f8f08b88da"
+   "sandbox_space": "demo_bcbc2e8ed7"
   },
   {
    "case_id": "24-08",
-   "started_at": "2026-12-19T07:33:33.419614+00:00",
-   "duration_ms": 833,
+   "started_at": "2026-12-19T07:50:15.758571+00:00",
+   "duration_ms": 846,
    "status": "succeeded",
    "input": "在公开页查看、下载活动小结",
    "raw": {
@@ -1466,140 +1466,140 @@
    },
    "steps": [
     {
-     "at": "2026-12-19T07:33:34.146496+00:00",
+     "at": "2026-12-19T07:50:16.489635+00:00",
      "method": "SETUP",
-     "path": "sandbox demo_295ec194fd",
+     "path": "sandbox demo_181965c115",
      "status": 0,
      "ms": 0,
      "response": "隔离副本：载入 event.json + registrations.csv（经报名服务逐条提交）"
     },
     {
-     "at": "2026-12-19T07:33:34.146950+00:00",
+     "at": "2026-12-19T07:50:16.490077+00:00",
      "method": "GET",
-     "path": "/public/events/lihuangpi-0fa45c",
+     "path": "/public/events/lihuangpi-6aa8d7",
      "status": 200,
      "ms": 2,
-     "response": "{\"slug\": \"lihuangpi-0fa45c\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"timezone\": \"Asia/Shanghai\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"remaining\": 4, \"status\": \"published\", \"registration_open\": true, \"closed_reason\": null, \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"consent_text\": \"我已知悉：报名信息（称呼、联系方式）仅用于「听见黎黄陂路」本次活动的签到与通知，活动结束 30 天后删除，不用于其他活动或营销。\", \"consent_version\": \"2026-12-v1\", \"reminder_text\": \"活动前一天 14:00 发送集合提醒（12月25日 14:00）\", \"schedule_version\": 1, \"poster_url\": \"/api/v1/public/events/lihuangpi-0fa45c/poster.png\"}"
+     "response": "{\"slug\": \"lihuangpi-6aa8d7\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"timezone\": \"Asia/Shanghai\", \"checkin_time\": \"13:40\", \"location\": \"黎黄陂路街区模拟集合点\", \"meet_point\": \"黎黄陂路街区模拟集合点\", \"fee_cents\": 0, \"capacity\": 24, \"remaining\": 4, \"status\": \"published\", \"registration_open\": true, \"closed_reason\": null, \"registration_deadline\": \"2026-12-26T14:00:00+08:00\", \"consent_text\": \"我已知悉：报名信息（称呼、联系方式）仅用于「听见黎黄陂路」本次活动的签到与通知，活动结束 30 天后删除，不用于其他活动或营销。\", \"consent_version\": \"2026-12-v1\", \"reminder_text\": \"活动前一天 14:00 发送集合提醒（12月25日 14:00）\", \"schedule_version\": 1, \"poster_url\": \"/api/v1/public/events/lihuangpi-6aa8d7/poster.png\"}"
     },
     {
-     "at": "2026-12-19T07:33:34.149336+00:00",
+     "at": "2026-12-19T07:50:16.492333+00:00",
      "method": "GET",
-     "path": "/public/events/lihuangpi-0fa45c/summary",
+     "path": "/public/events/lihuangpi-6aa8d7/summary",
      "status": 200,
      "ms": 2,
-     "response": "{\"event\": {\"id\": \"evt_7d030ee80bfc4c1f\", \"slug\": \"lihuangpi-0fa45c\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"capacity\": 24, \"status\": \"published\"}, \"stats\": {\"capacity\": 24, \"registered\": 20, \"remaining\": 4, \"arrived\": 0, \"absent\": 20, \"cancelled\": 0, \"attendance_rate\": 0.0, \"reminders\": {\"confirmation\": {\"targets\": 20, \"delivered\": 0, \"accepted\": 0, \"failed\": 0}, \"reminder\": {\"targets\": 20, \"delivered\": 0, \"accepted\": 0, \"failed\": 0}}, \"sounds\": {\"total\": 0, \"by_category\": []}}, \"review_text\": \"0 人到场。回到起点后，大家在地图上标出声源，拼成一张声音地图。\", \"review_edited\": false, \"next_actions\": [], \"suggestions\": [{\"text\": \"未到 20 人：行前提醒中加入“无法参加请取消”入口，释放名额给后来者\", \"basis\": \"到场率 0%（0/20）\"}, {\"text\": \"余位 4 个：活动前两天在社群二次推送报名链接\", \"basis\": \"报名 20/24\"}, {\"text\": \"报名确认有 20 人未确认送达：核对联系方式格式并检查失败队列\", \"basis\": \"报名确认送达 0/20（本地收件器回执）\"}, {\"text\": \"行前提醒有 20 人未确认送达：核对联系方式格式并检查失败队列\", \"basis\": \"行前提醒送达 0/20（本地收件器回执）\"}, {\"text\": \"现场未归档作品：在签到台安排专人收集录音/照片\", \"basis\": \"归档 0 段\"}], \"generated_at\": \"2026-12-20T10:00:00+08:00\", \"when\": \"2026.12.26 14:00–16:00\", \"status_label\": \"报名中\", \"generated_label\": \"2026.12.20 10:00\", \"pdf\""
+     "response": "{\"event\": {\"id\": \"evt_517771337c7b425a\", \"slug\": \"lihuangpi-6aa8d7\", \"title\": \"听见黎黄陂路｜街巷声音采集工作坊\", \"subtitle\": \"\", \"start_at\": \"2026-12-26T14:00:00+08:00\", \"end_at\": \"2026-12-26T16:00:00+08:00\", \"location\": \"黎黄陂路街区模拟集合点\", \"capacity\": 24, \"status\": \"published\"}, \"stats\": {\"capacity\": 24, \"registered\": 20, \"remaining\": 4, \"arrived\": 0, \"absent\": 20, \"cancelled\": 0, \"attendance_rate\": 0.0, \"reminders\": {\"confirmation\": {\"targets\": 20, \"delivered\": 0, \"accepted\": 0, \"failed\": 0}, \"reminder\": {\"targets\": 20, \"delivered\": 0, \"accepted\": 0, \"failed\": 0}}, \"sounds\": {\"total\": 0, \"by_category\": []}}, \"review_text\": \"0 人到场。回到起点后，大家在地图上标出声源，拼成一张声音地图。\", \"review_edited\": false, \"next_actions\": [], \"suggestions\": [{\"text\": \"未到 20 人：行前提醒中加入“无法参加请取消”入口，释放名额给后来者\", \"basis\": \"到场率 0%（0/20）\"}, {\"text\": \"余位 4 个：活动前两天在社群二次推送报名链接\", \"basis\": \"报名 20/24\"}, {\"text\": \"报名确认有 20 人未确认送达：核对联系方式格式并检查失败队列\", \"basis\": \"报名确认送达 0/20（本地收件器回执）\"}, {\"text\": \"行前提醒有 20 人未确认送达：核对联系方式格式并检查失败队列\", \"basis\": \"行前提醒送达 0/20（本地收件器回执）\"}, {\"text\": \"现场未归档作品：在签到台安排专人收集录音/照片\", \"basis\": \"归档 0 段\"}], \"generated_at\": \"2026-12-20T10:00:00+08:00\", \"when\": \"2026.12.26 14:00–16:00\", \"status_label\": \"报名中\", \"generated_label\": \"2026.12.20 10:00\", \"pdf\""
     },
     {
-     "at": "2026-12-19T07:33:34.152266+00:00",
+     "at": "2026-12-19T07:50:16.495341+00:00",
      "method": "GET",
-     "path": "/public/events/lihuangpi-0fa45c/summary.pdf",
+     "path": "/public/events/lihuangpi-6aa8d7/summary.pdf",
      "status": 200,
-     "ms": 17,
-     "response": "<application/pdf 78360 bytes sha256=41233d1436502da3…>"
+     "ms": 18,
+     "response": "<application/pdf 78360 bytes sha256=b2f22f248fa5b543…>"
     },
     {
-     "at": "2026-12-19T07:33:34.176797+00:00",
+     "at": "2026-12-19T07:50:16.520670+00:00",
      "method": "GET",
-     "path": "/events/evt_7d030ee80bfc4c1f/registrations",
+     "path": "/events/evt_517771337c7b425a/registrations",
      "status": 401,
      "ms": 1,
-     "response": "{\"error\": {\"code\": \"UNAUTHORIZED\", \"message\": \"需要组织者登录（Authorization: Bearer <token>）\", \"requestId\": \"0975bc32b7ae4789\", \"details\": null}}"
+     "response": "{\"error\": {\"code\": \"UNAUTHORIZED\", \"message\": \"需要组织者登录（Authorization: Bearer <token>）\", \"requestId\": \"d5266d005341475a\", \"details\": null}}"
     },
     {
-     "at": "2026-12-19T07:33:34.183074+00:00",
+     "at": "2026-12-19T07:50:16.526841+00:00",
      "method": "GET",
-     "path": "/events/evt_7d030ee80bfc4c1f/registrations",
+     "path": "/events/evt_517771337c7b425a/registrations",
      "status": 404,
      "ms": 2,
-     "response": "{\"error\": {\"code\": \"NOT_FOUND\", \"message\": \"活动不存在或不属于当前账号\", \"requestId\": \"7423d26045894ba5\", \"details\": null}}"
+     "response": "{\"error\": {\"code\": \"NOT_FOUND\", \"message\": \"活动不存在或不属于当前账号\", \"requestId\": \"104019817e934810\", \"details\": null}}"
     },
     {
-     "at": "2026-12-19T07:33:34.185309+00:00",
+     "at": "2026-12-19T07:50:16.529479+00:00",
      "method": "GET",
-     "path": "/events/evt_7d030ee80bfc4c1f/export",
+     "path": "/events/evt_517771337c7b425a/export",
      "status": 404,
-     "ms": 2,
-     "response": "{\"error\": {\"code\": \"NOT_FOUND\", \"message\": \"活动不存在或不属于当前账号\", \"requestId\": \"ca38723204984b06\", \"details\": null}}"
+     "ms": 7,
+     "response": "{\"error\": {\"code\": \"NOT_FOUND\", \"message\": \"活动不存在或不属于当前账号\", \"requestId\": \"edc8ad7beddc4bcb\", \"details\": null}}"
     },
     {
-     "at": "2026-12-19T07:33:34.188077+00:00",
+     "at": "2026-12-19T07:50:16.536817+00:00",
      "method": "GET",
-     "path": "/events/evt_7d030ee80bfc4c1f/registrations",
+     "path": "/events/evt_517771337c7b425a/registrations",
      "status": 200,
-     "ms": 9,
-     "response": "{\"items\": [{\"id\": \"reg_0887df51a7e345cf\", \"alias\": \"访客11\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"ATNTCN\", \"confirmation_status\": \"queued\", \"reminder_status\": \"queued\"}, {\"id\": \"reg_3a778e9d55eb4b4e\", \"alias\": \"访客14\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"JGD394\", \"confirmation_status\": \"queued\", \"reminder_status\": \"queued\"}, {\"id\": \"reg_4936a4f7914b4f88\", \"alias\": \"访客09\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"FQV8VV\", \"confirmation_status\": \"queued\", \"reminder_status\": \"queued\"}, {\"id\": \"reg_5d2468d983eb44e7\", \"alias\": \"访客08\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"RH5B7"
+     "ms": 10,
+     "response": "{\"items\": [{\"id\": \"reg_1e8680653d7a4b4c\", \"alias\": \"访客18\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"77WVSK\", \"confirmation_status\": \"sending\", \"reminder_status\": \"queued\"}, {\"id\": \"reg_2bbabb2a0c6f4de2\", \"alias\": \"访客15\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"H5E6ZH\", \"confirmation_status\": \"sending\", \"reminder_status\": \"queued\"}, {\"id\": \"reg_419a7c719e654226\", \"alias\": \"访客03\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"T88Y2Y\", \"confirmation_status\": \"sending\", \"reminder_status\": \"queued\"}, {\"id\": \"reg_49382de5e53e49fc\", \"alias\": \"访客17\", \"contact_masked\": \"te***@example.invalid\", \"contact_type\": \"email\", \"status\": \"active\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"D5"
     },
     {
-     "at": "2026-12-19T07:33:34.197894+00:00",
+     "at": "2026-12-19T07:50:16.547482+00:00",
      "method": "GET",
-     "path": "/events/evt_7d030ee80bfc4c1f/notifications",
+     "path": "/events/evt_517771337c7b425a/notifications",
      "status": 200,
-     "ms": 4,
-     "response": "{\"items\": [{\"id\": \"msg_02159bc83dc043bc\", \"kind\": \"confirmation\", \"schedule_version\": 1, \"registration_id\": \"reg_e4c707d6d2cc4525\", \"registration_alias\": \"访客07\", \"recipient_masked\": \"te***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"queued\", \"due_at\": \"2026-12-20T10:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"body_preview\": \"【墨以文化】访客07，你已成功报名「听见黎黄陂路｜街巷声音采集工作坊」。时间：2026.12.26 14:00–16:00，13:40 签到；地点：黎黄陂路街区模拟集合点。回执码 4XPHQP，签到时出示。如需取消请使用报名回执页。报名信息仅用于本次活动签到与通知。\"}, {\"id\": \"msg_089b66960710407d\", \"kind\": \"confirmation\", \"schedule_version\": 1, \"registration_id\": \"reg_98dc00c4d51d4687\", \"registration_alias\": \"访客18\", \"recipient_masked\": \"te***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"queued\", \"due_at\": \"2026-12-20T10:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"creat"
+     "ms": 5,
+     "response": "{\"items\": [{\"id\": \"msg_034577568fa843b8\", \"kind\": \"confirmation\", \"schedule_version\": 1, \"registration_id\": \"reg_84da80448e1b41df\", \"registration_alias\": \"访客10\", \"recipient_masked\": \"te***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"sending\", \"due_at\": \"2026-12-20T10:00:00+08:00\", \"attempts\": 1, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"body_preview\": \"【墨以文化】访客10，你已成功报名「听见黎黄陂路｜街巷声音采集工作坊」。时间：2026.12.26 14:00–16:00，13:40 签到；地点：黎黄陂路街区模拟集合点。回执码 6T6R7S，签到时出示。如需取消请使用报名回执页。报名信息仅用于本次活动签到与通知。\"}, {\"id\": \"msg_0bd8f6621df14327\", \"kind\": \"reminder\", \"schedule_version\": 1, \"registration_id\": \"reg_419a7c719e654226\", \"registration_alias\": \"访客03\", \"recipient_masked\": \"te***@example.invalid\", \"channel\": \"email\", \"provider\": \"local-smtp-sink\", \"sandbox\": true, \"status\": \"queued\", \"due_at\": \"2026-12-25T14:00:00+08:00\", \"attempts\": 0, \"next_attempt_at\": null, \"last_error\": null, \"message_id\": \"<ms***@saig24.local>\", \"provider_message_id\": null, \"accepted_at\": null, \"delivered_at\": null, \"created_"
     },
     {
-     "at": "2026-12-19T07:33:34.204288+00:00",
+     "at": "2026-12-19T07:50:16.554620+00:00",
      "method": "DELETE",
-     "path": "/events/evt_7d030ee80bfc4c1f/registrations/reg_0887df51a7e345cf",
+     "path": "/events/evt_517771337c7b425a/registrations/reg_1e8680653d7a4b4c",
      "status": 200,
-     "ms": 4,
+     "ms": 5,
      "response": "{\"deleted\": true}"
     },
     {
-     "at": "2026-12-19T07:33:34.209093+00:00",
+     "at": "2026-12-19T07:50:16.560240+00:00",
      "method": "POST",
-     "path": "/demo/sessions/demo_295ec194fd/clock",
+     "path": "/demo/sessions/demo_181965c115/clock",
      "status": 200,
-     "ms": 2,
+     "ms": 3,
      "response": "{\"now\": \"2026-12-26T16:01:00+08:00\", \"mode\": \"frozen\", \"timezone\": \"Asia/Shanghai\"}"
     },
     {
-     "at": "2026-12-19T07:33:34.211337+00:00",
+     "at": "2026-12-19T07:50:16.563595+00:00",
      "method": "POST",
-     "path": "/events/evt_7d030ee80bfc4c1f/purge",
+     "path": "/events/evt_517771337c7b425a/purge",
      "status": 409,
-     "ms": 6,
-     "response": "{\"error\": {\"code\": \"CONFLICT\", \"message\": \"未到清理时间：活动结束后 30 天（2027-01-25T16:00:00+08:00）自动清理\", \"requestId\": \"ceb77397186e4179\", \"details\": {\"retention_until\": \"2027-01-25T16:00:00+08:00\"}}}"
+     "ms": 5,
+     "response": "{\"error\": {\"code\": \"CONFLICT\", \"message\": \"未到清理时间：活动结束后 30 天（2027-01-25T16:00:00+08:00）自动清理\", \"requestId\": \"dd14c5cd55c943b1\", \"details\": {\"retention_until\": \"2027-01-25T16:00:00+08:00\"}}}"
     },
     {
-     "at": "2026-12-19T07:33:34.217521+00:00",
+     "at": "2026-12-19T07:50:16.568645+00:00",
      "method": "POST",
-     "path": "/demo/sessions/demo_295ec194fd/clock",
+     "path": "/demo/sessions/demo_181965c115/clock",
      "status": 200,
      "ms": 2,
      "response": "{\"now\": \"2027-01-25T16:01:00+08:00\", \"mode\": \"frozen\", \"timezone\": \"Asia/Shanghai\"}"
     },
     {
-     "at": "2026-12-19T07:33:34.219937+00:00",
+     "at": "2026-12-19T07:50:16.571322+00:00",
      "method": "POST",
-     "path": "/events/evt_7d030ee80bfc4c1f/purge",
+     "path": "/events/evt_517771337c7b425a/purge",
      "status": 200,
      "ms": 16,
      "response": "{\"purged\": 19, \"retention_until\": \"2027-01-25T16:00:00+08:00\"}"
     },
     {
-     "at": "2026-12-19T07:33:34.236519+00:00",
+     "at": "2026-12-19T07:50:16.587436+00:00",
      "method": "GET",
-     "path": "/events/evt_7d030ee80bfc4c1f/registrations",
+     "path": "/events/evt_517771337c7b425a/registrations",
      "status": 200,
      "ms": 10,
-     "response": "{\"items\": [{\"id\": \"reg_0887df51a7e345cf\", \"alias\": \"已删除\", \"contact_masked\": \"已删除\", \"contact_type\": \"email\", \"status\": \"deleted\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"ATNTCN\", \"confirmation_status\": \"cancelled\", \"reminder_status\": \"cancelled\"}, {\"id\": \"reg_3a778e9d55eb4b4e\", \"alias\": \"已删除\", \"contact_masked\": \"已删除\", \"contact_type\": \"email\", \"status\": \"purged\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"JGD394\", \"confirmation_status\": \"cancelled\", \"reminder_status\": \"cancelled\"}, {\"id\": \"reg_4936a4f7914b4f88\", \"alias\": \"已删除\", \"contact_masked\": \"已删除\", \"contact_type\": \"email\", \"status\": \"purged\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"FQV8VV\", \"confirmation_status\": \"cancelled\", \"reminder_status\": \"cancelled\"}, {\"id\": \"reg_5d2468d983eb44e7\", \"alias\": \"已删除\", \"contact_masked\": \"已删除\", \"contact_type\": \"email\", \"status\": \"purged\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"RH5B75\", \"confirmation_status\": \"cancelled\", \"reminder_status\""
+     "response": "{\"items\": [{\"id\": \"reg_1e8680653d7a4b4c\", \"alias\": \"已删除\", \"contact_masked\": \"已删除\", \"contact_type\": \"email\", \"status\": \"deleted\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"77WVSK\", \"confirmation_status\": \"sending\", \"reminder_status\": \"cancelled\"}, {\"id\": \"reg_2bbabb2a0c6f4de2\", \"alias\": \"已删除\", \"contact_masked\": \"已删除\", \"contact_type\": \"email\", \"status\": \"purged\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"H5E6ZH\", \"confirmation_status\": \"sending\", \"reminder_status\": \"cancelled\"}, {\"id\": \"reg_419a7c719e654226\", \"alias\": \"已删除\", \"contact_masked\": \"已删除\", \"contact_type\": \"email\", \"status\": \"purged\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"T88Y2Y\", \"confirmation_status\": \"accepted\", \"reminder_status\": \"cancelled\"}, {\"id\": \"reg_49382de5e53e49fc\", \"alias\": \"已删除\", \"contact_masked\": \"已删除\", \"contact_type\": \"email\", \"status\": \"purged\", \"remind_opt_in\": true, \"created_at\": \"2026-12-20T10:00:00+08:00\", \"checked_in_at\": null, \"receipt_code\": \"D56E57\", \"confirmation_status\": \"sending\", \"reminder_status\": \"canc"
     },
     {
-     "at": "2026-12-19T07:33:34.247300+00:00",
+     "at": "2026-12-19T07:50:16.598607+00:00",
      "method": "GET",
-     "path": "/events/evt_7d030ee80bfc4c1f/export",
+     "path": "/events/evt_517771337c7b425a/export",
      "status": 200,
-     "ms": 2,
-     "response": "<text/csv; charset=utf-8 296 bytes sha256=e511472112b5a510…>"
+     "ms": 3,
+     "response": "<text/csv; charset=utf-8 296 bytes sha256=520b6b8b495ce3fb…>"
     },
     {
-     "at": "2026-12-19T07:33:34.250305+00:00",
+     "at": "2026-12-19T07:50:16.601652+00:00",
      "method": "GET",
-     "path": "/events/evt_7d030ee80bfc4c1f/audit",
+     "path": "/events/evt_517771337c7b425a/audit",
      "status": 200,
-     "ms": 2,
-     "response": "{\"items\": [{\"at\": \"2027-01-25T16:01:00+08:00\", \"actor\": \"judge-demo_295ec194fd(demo)\", \"action\": \"registration.purge\", \"detail\": \"purged=19\", \"request_id\": \"5357c1df679f42d9\"}, {\"at\": \"2027-01-25T16:01:00+08:00\", \"actor\": \"judge-demo_295ec194fd(demo)\", \"action\": \"registration.export\", \"detail\": \"rows=0 reason=到期后核对\", \"request_id\": \"8aa188eef7a54971\"}, {\"at\": \"2026-12-20T10:00:00+08:00\", \"actor\": \"judge-demo_295ec194fd(demo)\", \"action\": \"registration.delete\", \"detail\": \"ATNTCN\", \"request_id\": \"c73ea236409147fd\"}]}"
+     "ms": 3,
+     "response": "{\"items\": [{\"at\": \"2027-01-25T16:01:00+08:00\", \"actor\": \"judge-demo_181965c115(demo)\", \"action\": \"registration.purge\", \"detail\": \"purged=19\", \"request_id\": \"5fd24581c9c54ce5\"}, {\"at\": \"2027-01-25T16:01:00+08:00\", \"actor\": \"judge-demo_181965c115(demo)\", \"action\": \"registration.export\", \"detail\": \"rows=0 reason=到期后核对\", \"request_id\": \"c7f021bd403e4864\"}, {\"at\": \"2026-12-20T10:00:00+08:00\", \"actor\": \"judge-demo_181965c115(demo)\", \"action\": \"registration.delete\", \"detail\": \"77WVSK\", \"request_id\": \"cc5caff84ed647ff\"}]}"
     }
    ],
    "checks": [
@@ -1678,14 +1678,14 @@
    "artifacts": [
     {
      "name": "公开小结 PDF",
-     "url": "/public/events/lihuangpi-0fa45c/summary.pdf",
-     "sha256": "41233d1436502da32f0c5784533789f138df5fa8a177c75f9ada50520a3e005e",
+     "url": "/public/events/lihuangpi-6aa8d7/summary.pdf",
+     "sha256": "b2f22f248fa5b543738658c905cb1d29d07477cab142e381b284fbf38a578371",
      "size": 78360
     }
    ],
    "error": null,
    "evidence": "real",
-   "sandbox_space": "demo_295ec194fd"
+   "sandbox_space": "demo_181965c115"
   }
  ]
 }

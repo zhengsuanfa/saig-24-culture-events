@@ -30,3 +30,6 @@ scripts/video/*
 !scripts/video/q24.mjs
 !scripts/video/package.json
 !scripts/video/package-lock.json
+
+# Netlify CLI state (static demo deploy) — never committed
+.netlify/
