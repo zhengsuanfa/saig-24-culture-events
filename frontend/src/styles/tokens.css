@@ -1,0 +1,45 @@
+/* 墨以文化 · 听见黎黄陂路 design tokens (rebuilt from docs/design/01–05.png). */
+:root {
+  --teal: #127a68;
+  --teal-600: #0f6e5e;
+  --teal-700: #0b5a4c;
+  --teal-400: #1f9a82;
+  --teal-100: #e3f1ec;
+  --teal-50: #eff7f4;
+  --ink: #143c36;
+  --text: #2b3934;
+  --text-2: #4c5a55;
+  --muted: #858c87;
+  --line: #ebe4da;
+  --line-2: #e2dace;
+  --paper: #f8f4ee;
+  --paper-2: #f6efe4;
+  --paper-3: #fbf8f3;
+  --card: #ffffff;
+  --apricot: #f3e2cc;
+  --apricot-50: #fbf1e5;
+  --apricot-100: #f8e7d3;
+  --orange: #e8692c;
+  --orange-600: #cf5a20;
+  --orange-50: #fdeee4;
+  --red: #c8432f;
+  --red-50: #fbe9e5;
+  --amber: #b7791f;
+  --amber-50: #fbf1dc;
+  --blue: #2f6b9a;
+  --blue-50: #e8f0f7;
+  --gray-50: #f2f0ec;
+
+  --serif: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+  --sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --radius-lg: 18px;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 1px 2px rgba(60, 45, 20, 0.04), 0 6px 22px rgba(80, 60, 30, 0.06);
+  --shadow-lg: 0 10px 40px rgba(40, 30, 10, 0.18);
+  --focus: 0 0 0 3px rgba(18, 122, 104, 0.35);
+  --sidebar-w: 258px;
+  --topbar-h: 68px;
+}
