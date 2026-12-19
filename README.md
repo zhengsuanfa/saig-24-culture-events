@@ -1,8 +1,32 @@
+<div align="center">
+
 # 听见黎黄陂路 · 文化活动策划和报名助手
 
-给小型文化机构用的活动助手。输入一个江岸本地文化活动的主题、日期、地点、费用、名额和预算，它生成策划案、宣传文案和海报；再生成手机报名页，自动发报名确认和行前提醒；活动结束后出一页小结。各环节用同一份活动数据，不用每次从头策划、做海报、收报名。
+**一个活动主题，从策划、报名到小结**
 
-样例活动是「听见黎黄陂路｜街巷声音采集工作坊」，活动、时间和人员都是虚构的。SAIG 黑客松 · 赛题 #24（发单方：江岸区墨以文化；验收导师席：T04 文化创意与内容）。
+SAIG 黑客松 · 赛题 #24 · 发单方：江岸区墨以文化 · 验收导师席：T04 文化创意与内容
+
+[![真实接入 SAIG](https://img.shields.io/badge/SAIG-%E7%9C%9F%E5%AE%9E%E6%8E%A5%E5%85%A5-2ea44f)](#真实接入-api-声明)
+![模型](https://img.shields.io/badge/SAIG%20%E6%A8%A1%E5%9E%8B-qwen4--max-blue)
+![测试](https://img.shields.io/badge/%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95-121%20%E9%80%9A%E8%BF%87-brightgreen)
+![仓库不含密钥](https://img.shields.io/badge/%E4%BB%93%E5%BA%93-%E4%B8%8D%E5%90%AB%E5%AF%86%E9%92%A5-lightgrey)
+
+[在线演示](https://saig-24-culture-events.netlify.app) · [演示视频](#赛题对应) · [评委页面](https://saig-24-culture-events.netlify.app/judge) · [快速开始](#快速开始)
+
+</div>
+
+<p align="center"><img src="evidence/saig-real/04-materials-ai-copy-poster.png" width="860" alt="宣传素材页：SAIG 模型为新主题写的公众号文案，旁边是服务端排版的海报"></p>
+<p align="center"><sub>宣传素材页，2026-12-19 真实联调截图。画面里是真实联调时另输入的新主题「江岸老照片里的“汉口之夏”」，不是预置样例：左边公众号文案由 SAIG qwen4-max 实时生成，底部标「AI 生成 · qwen4-max」和 requestId；右边海报由服务端按活动数据排版，二维码指向报名页。</sub></p>
+
+## 一眼看懂
+
+- **解决什么**：小型文化活动每次都要从头策划、做海报、收报名。这里输入一次活动信息，策划案、宣传文案和海报、手机报名页、报名确认和行前提醒、活动后一页小结，都用同一份活动数据生成。
+- **给谁用**：小型文化机构的活动组织者（运营端），以及扫码报名的公众（手机报名页）。
+- **AI 做了什么**：SAIG 大模型（实测 qwen4-max）在服务端实时写策划案、公众号和朋友圈文案、海报横幅标语，以及活动后的现场回顾和改进建议。
+- **最值得看的一处**：本地启动后打开评委页 `/judge`，点「载入虚构活动」。模型现场写出策划案和文案，海报自动重绘；然后模拟扫码报名、推进演示时钟看提醒进本地信箱、签到、导出小结 PDF。线上只读版可以先浏览各页面。
+- **怎么保证可靠**：模型输出要逐项核对日期、人数、费用、预算和报名链接，不对就发回修复；模型失败时退回规则并标注来源；报名人的姓名和联系方式不发给模型；名额在事务里预留，不超卖。
+
+输入一个江岸本地文化活动的主题、日期、地点、费用、名额和预算即可开始。预置样例是「听见黎黄陂路｜街巷声音采集工作坊」，活动、时间和人员都是虚构的。
 
 | 评审入口 | 地址 |
 |---|---|
@@ -10,6 +34,25 @@
 | 代码仓库 | https://github.com/zhengsuanfa/saig-24-culture-events/tree/feat/saig-24 |
 | 演示视频 | 见下方「赛题对应」 |
 | 评委页面 | 线上只读版 https://saig-24-culture-events.netlify.app/judge ；完整版需本地启动后打开 http://127.0.0.1:5124/judge ；评委手册 [JUDGE.md](JUDGE.md) |
+
+## 真实接入 API 声明
+
+> 本项目接入了真实的 SAIG 大模型 API（OpenAI 兼容接口，`/chat/completions`）。界面上标「AI 生成」或「模型生成 · 模型名」的内容，都是服务端用 `.env` 里的密钥实时调用模型得到的，不是 mock，也不是预录。模型不可用时界面标「规则引擎」「规则模板」或「模型失败后降级」，不会冒充 AI。仓库里不含任何密钥，只在 `.env.example` 里列变量名。
+
+| AI 能力 | 模型 | 调用入口 | 代码位置 | 模型不可用时 |
+|---|---|---|---|---|
+| 策划案：结构化 JSON（负责人、任务节点、设备、预算、雨天和安全预案） | SAIG（`SAIG_MODEL`，实测 qwen4-max） | `POST /api/v1/events/{id}/plan`，`{"engine":"llm"}` → 后台任务 `plan.generate`；评委页「载入虚构活动」、用例 24-01 也走这里 | [`llm.py`](backend/app/services/llm.py) `plan_messages`、`chat_json`；[`planner.py`](backend/app/services/planner.py) `llm_validator`、`validate_plan`；[`jobs.py`](backend/app/services/jobs.py) `_run_plan` | 修复到上限仍不通过就报 `LLM_INVALID_OUTPUT`；勾选降级时（默认勾选）保存规则引擎方案，版本上标「模型失败后降级」；未配置时标「规则引擎（离线，非大模型）」 |
+| 公众号、朋友圈文案，以及海报横幅标语和插画选择 | 同上 | `POST /api/v1/events/{id}/copy`；发布、改期后重新发布、重新生成物料时自动排 `copy.generate` | [`llm.py`](backend/app/services/llm.py) `copy_messages`；[`materials.py`](backend/app/services/materials.py) `llm_copy_validator`、`poster_copy`；[`jobs.py`](backend/app/services/jobs.py) `_run_copy`、`queue_ai_copy` | 保留现有文案（改期后为「规则模板」），物料页写明失败原因；海报标语标「规则模板」 |
+| 活动小结：现场回顾和改进建议 | 同上 | `POST /api/v1/events/{id}/report/generate`；导出小结 PDF 时先生成 | [`llm.py`](backend/app/services/llm.py) `summary_messages`；[`report.py`](backend/app/services/report.py) `summary_facts`、`summary_validator`；[`jobs.py`](backend/app/services/jobs.py) `generate_ai_summary` | 显示只复述统计数字的「规则模板」，并写明模型失败原因 |
+| 连通测试「只回复 SAIG OK」 | 同上 | `POST /api/v1/llm/ping` | [`llm.py`](backend/app/services/llm.py) `ping` | 未配置时返回 `UNCONFIGURED` |
+
+以下由代码确定性完成，不调用模型：海报的标题、日期、地点、费用和二维码排版（Pillow + qrcode，PDF 用 ReportLab）；方案、文案、小结与活动数据的一致性校验；报名名额、去重、幂等、取消和签到；到场率等统计；规则引擎方案和规则模板；报名确认和行前提醒——内容是本地模板（[`notify.py`](backend/app/services/notify.py) `confirmation_text`、`reminder_text`，只含活动信息），按演示时钟调度，投到本地收件器。
+
+发给模型的只有活动信息和汇总数字，不发报名人的姓名、手机号、邮箱；发送前还会扫描手机号、邮箱和身份证号，命中就拦截（`PII_BLOCKED`）。
+
+真实调用证据：[evidence/saig-real/dehardcode-run.md](evidence/saig-real/dehardcode-run.md)（去硬编码后：载入虚构活动走模型、AI 小结 2 轮）、[api-run.json](evidence/saig-real/api-run.json) 和 [browser-run.json](evidence/saig-real/browser-run.json)（新主题策划案、文案、浏览器全链路），以及截图 [02 模型生成的策划案](evidence/saig-real/02-plan-model-generated.png)、[04 模型文案与海报](evidence/saig-real/04-materials-ai-copy-poster.png)。
+
+线上站当前状态：https://saig-24-culture-events.netlify.app 是只读静态快照（2026-12-19 部署，构建来自提交 7cd5fa7，早于去硬编码改动，见 [evidence/deploy/README.md](evidence/deploy/README.md)）。它没有后端，不调用模型，页面上的策划案如实标「规则引擎（离线，非大模型）」。要体验实时模型生成，在本地 `.env` 填好 `SAIG_BASE_URL`、`SAIG_API_KEY`、`SAIG_MODEL`，运行 `scripts/start.sh`，打开 http://127.0.0.1:5124/judge 。
 
 ## 赛题对应
 
@@ -21,16 +64,23 @@
 
 ## 功能亮点
 
-### #24 文化活动策划和报名助手
+### 🎙️ #24 文化活动策划和报名助手
 
-- 配置了 SAIG 模型时，策划案、公众号和朋友圈文案、海报标语、活动小结都默认由 SAIG 生成：策划案是结构化 JSON（负责人、任务节点、设备、预算、雨天和安全预案），服务端用 schema 校验，并核对日期、人数、费用和预算上限，不一致就发回模型修复，仍不过才报错。模型失败或未配置时退回规则引擎或规则模板，每处都标明「AI 生成」「规则模板」或「模型失败后降级」。
-- 宣传文案与活动信息逐项核对，发布或改期重新发布后自动请模型重写。海报的标题、日期、地点、费用和二维码按活动数据确定性排版，扫码直达手机报名页；只有横幅标语和插画由模型给出，并经服务端校验。
-- 活动小结只把汇总数字发给模型（不发姓名、联系方式）；回顾和建议里出现的每个数字都必须来自统计，否则发回修复。
-- 并发报名不超卖：30 个并发请求抢 4 个名额，正好 4 个成功、26 个返回已满；同一联系人 10 个并发请求只成功 1 个。
-- 演示时钟驱动行前提醒：推进时钟约 1 秒内，20 封提醒全部投递到本地信箱；13 项实时时钟回归通过。
-- 报名信息只用于本次活动：公开页不显示他人信息，后台联系方式脱敏，个人信息不发给模型。自动化 121 项通过；24-01 方案可执行性待人工复核；外部 SMTP 和短信未接入，这 2 项阻塞。
+1. 配置了 SAIG 模型时，策划案、公众号和朋友圈文案、海报标语、活动小结都默认由 SAIG 实时生成。策划案是结构化 JSON（负责人、任务节点、设备、预算、雨天和安全预案），服务端用 schema 校验，并核对日期、人数、费用和预算上限，不一致就发回模型修复。模型失败或未配置时退回规则引擎或规则模板，界面逐项标明「AI 生成」「规则模板」或「模型失败后降级」。
+2. 宣传文案与活动信息逐项核对，发布或改期后自动请模型重写。海报的标题、日期、地点、费用和二维码按活动数据确定性排版，扫码直达手机报名页；只有横幅标语和插画由模型给出，并经服务端校验。
+3. 并发报名不超卖：30 个并发请求抢 4 个名额，正好 4 个成功、26 个返回已满；同一联系人 10 个并发请求只成功 1 个。
+4. 演示时钟驱动行前提醒：推进时钟约 1 秒内，20 封提醒全部投递到本地信箱；13 项实时时钟回归通过。
+5. 报名信息只用于本次活动：公开页不显示他人信息，后台联系方式脱敏；姓名和联系方式不发给模型，活动小结只发汇总数字。自动化 121 项通过；24-01 方案可执行性待人工复核；外部 SMTP 和短信未接入，这 2 项阻塞。演示载入走模型、AI 海报标语和 AI 小结已在真实 SAIG 网关上实测通过。
 
-5 张关键截图（真实应用，2026-12-19 下午拍摄，早于去硬编码改动，见下方「已知限制」）：[01 策划案](evidence/01-plan.png) · [02 文案与海报](evidence/02-materials.png) · [03 手机报名页](evidence/03-register.png) · [04 报名管理与提醒](evidence/04-registrations.png) · [05 活动小结](evidence/05-report.png)；另有评委页 [06-judge](evidence/screens/06-judge.png)。截图说明见 [evidence/README.md](evidence/README.md)。
+补充：活动小结只把汇总数字发给模型；回顾和建议里出现的每个数字都必须来自统计，否则发回修复。
+
+截图（真实应用，2026-12-19 下午拍摄，早于去硬编码改动，见「已知限制」；说明见 [evidence/README.md](evidence/README.md)）：
+
+| | |
+|---|---|
+| <img src="evidence/01-plan.png" width="420" alt="01 策划案"><br>01 策划案 | <img src="evidence/02-materials.png" width="420" alt="02 文案与海报"><br>02 文案与海报 |
+| <img src="evidence/03-register.png" width="420" alt="03 手机报名页"><br>03 手机报名页 | <img src="evidence/04-registrations.png" width="420" alt="04 报名管理与提醒"><br>04 报名管理与提醒 |
+| <img src="evidence/05-report.png" width="420" alt="05 活动小结"><br>05 活动小结 | <img src="evidence/screens/06-judge.png" width="420" alt="06 评委页"><br>06 评委页 |
 
 ## 快速开始
 
@@ -179,6 +229,8 @@ scripts/test-real.sh
 接口和错误码见 [docs/API.md](docs/API.md)，前端说明见 [frontend/README.md](frontend/README.md)。
 
 ## SAIG 大模型与外部服务
+
+哪些内容由模型生成、代码在哪、模型不可用时怎么办，见上方[真实接入 API 声明](#真实接入-api-声明)。本节是配置、限流和降级的细节。
 
 | 能力 | 当前实现 | 界面上的状态 | 环境变量 | 真实联调 |
 | --- | --- | --- | --- | --- |
