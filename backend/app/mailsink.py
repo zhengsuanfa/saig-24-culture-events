@@ -31,7 +31,7 @@ from .config import get_settings
 from .security import mask_text
 
 _lock = threading.Lock()
-FAULTS: dict = {}  # recipient -> remaining temporary failures
+FAULTS: dict = {}  # "mid:<Message-ID>" or "rcpt:<address>" -> remaining temporary failures
 
 
 def db_path() -> str:
@@ -70,18 +70,19 @@ def store(channel: str, message_id: str, rcpt: str, subject: str, body: str, spa
             c.close()
 
 
-def take_fault(rcpt: str) -> bool:
+def take_fault(key: str) -> bool:
+    key = key.strip().lower()
     with _lock:
-        n = FAULTS.get(rcpt.lower(), 0)
+        n = FAULTS.get(key, 0)
         if n > 0:
-            FAULTS[rcpt.lower()] = n - 1
+            FAULTS[key] = n - 1
             return True
     return False
 
 
 class Handler:
     async def handle_RCPT(self, server, session, envelope, address, rcpt_options):
-        if take_fault(address):
+        if take_fault("rcpt:" + address):
             return "451 4.3.0 Temporary local failure (injected for retry demo)"
         envelope.rcpt_tos.append(address)
         return "250 OK"
@@ -92,6 +93,10 @@ class Handler:
         body = msg.get_body(preferencelist=("plain",))
         text = body.get_content() if body else ""
         mid = msg.get("Message-ID", f"<{uuid.uuid4().hex}@sink>")
+        # A fault bound to one Message-ID only hits that message: fixture addresses are shared
+        # between isolated demo spaces, so keying by recipient alone could be consumed by another space.
+        if take_fault("mid:" + str(mid)):
+            return "451 4.3.0 Temporary local failure (injected for retry demo)"
         refs = [store("email", mid, r, subject, text, msg.get("X-Saig-Space", ""), msg.get("X-Saig-Outbox", ""), envelope.mail_from)
                 for r in envelope.rcpt_tos]
         return f"250 2.0.0 Queued as {refs[0]}"
@@ -152,7 +157,7 @@ async def sms(req: Request):
     to = str(b.get("to", ""))
     if not to:
         return JSONResponse({"error": "to required"}, status_code=400)
-    if take_fault(to):
+    if take_fault("mid:" + str(b.get("message_id", ""))) or take_fault("rcpt:" + to):
         return JSONResponse({"error": "temporary sandbox failure (injected)"}, status_code=503)
     h = b.get("headers") or {}
     ref = store("sms", b.get("message_id", ""), to, "短信", b.get("body", ""), h.get("X-Saig-Space", ""), h.get("X-Saig-Outbox", ""))
@@ -162,9 +167,10 @@ async def sms(req: Request):
 @api.post("/api/faults")
 async def faults(req: Request):
     b = await req.json()
+    key = ("mid:" + str(b["message_id"])) if b.get("message_id") else ("rcpt:" + str(b["recipient"]))
     with _lock:
-        FAULTS[str(b["recipient"]).lower()] = int(b.get("failures", 1))
-    return {"ok": True, "faults": len(FAULTS)}
+        FAULTS[key.strip().lower()] = int(b.get("failures", 1))
+    return {"ok": True, "faults": len(FAULTS), "scope": key.split(":", 1)[0]}
 
 
 @api.get("/", response_class=HTMLResponse)

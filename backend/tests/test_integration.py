@@ -151,6 +151,32 @@ def test_temporary_failure_backoff_then_success(client):
         assert kinds.count("attempt_failed") == 2 and "accepted" in kinds and "delivered" in kinds
 
 
+def test_injected_fault_is_bound_to_one_message_not_shared_address(client):
+    """Fixture addresses are shared by every isolated demo space. A fault injected in space A
+    must not be consumed by space B delivering to the same address (regression of a flaky 24-06)."""
+    a, ha, ea, _ = demo_event(client)
+    b, hb, eb, _ = demo_event(client)
+    worker_drain()
+    f = client.post(f"/api/v1/demo/sessions/{a['demo_id']}/fault", json={"failures": 2}, headers=ha).json()
+    with session_scope() as db:
+        target = db.get(MessageOutbox, f["outbox_id"])
+        addr = db.get(Registration, target.registration_id).contact_norm
+    # B reaches its reminder time first and delivers to the same address
+    client.post(f"/api/v1/demo/sessions/{b['demo_id']}/clock", json={"preset": "reminder"}, headers=hb)
+    worker_drain()
+    with session_scope() as db:
+        b_rows = db.scalars(select(MessageOutbox).join(Registration, Registration.id == MessageOutbox.registration_id)
+                            .where(MessageOutbox.event_id == eb, MessageOutbox.kind == "reminder", Registration.contact_norm == addr)).all()
+        assert len(b_rows) == 1 and b_rows[0].status == "delivered" and b_rows[0].attempts == 1
+    client.post(f"/api/v1/demo/sessions/{a['demo_id']}/clock", json={"preset": "reminder"}, headers=ha)
+    for _ in range(8):
+        run_once("pytest")
+    with session_scope() as db:
+        row = db.get(MessageOutbox, f["outbox_id"])
+        kinds = [r.kind for r in db.scalars(select(Receipt).where(Receipt.outbox_id == row.id)).all()]
+        assert row.status == "delivered" and row.attempts == 3 and kinds.count("attempt_failed") == 2
+
+
 def test_permanent_failure_goes_to_dead_letter_and_manual_retry(client, monkeypatch):
     d, h, eid, slug = demo_event(client, capacity=3)
     from app import providers

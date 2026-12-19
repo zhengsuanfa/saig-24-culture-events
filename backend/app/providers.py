@@ -117,9 +117,12 @@ def sink_messages(space_id: str) -> List[dict]:
     return r.json()["items"]
 
 
-def sink_fault(recipient: str, failures: int) -> None:
+def sink_fault(recipient: str, failures: int, message_id: str = "") -> None:
+    """Ask the local sink to reject the next `failures` deliveries temporarily (451 / HTTP 503).
+    With message_id the fault applies to that one message only."""
     s = get_settings()
-    httpx.post(f"{s.mailbox_api}/api/faults", json={"recipient": recipient, "failures": failures}, timeout=5).raise_for_status()
+    httpx.post(f"{s.mailbox_api}/api/faults", json={"recipient": recipient, "message_id": message_id, "failures": failures},
+               timeout=5).raise_for_status()
 
 
 def sink_clear(space_id: str) -> None:

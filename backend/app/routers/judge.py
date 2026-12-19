@@ -54,7 +54,10 @@ def create_run(body: RunIn, p: Principal = Depends(principal), db: Session = Dep
     bad = [c for c in body.case_ids if c not in known]
     if bad:
         raise ValidationFailed("未知用例", details={"case_ids": bad})
-    check(f"judge:run:{p.space.id}", 6, 600)
+    # A judge may run each of the 8 cases singly and then batch-rerun: allow that comfortably
+    # per demo space, with a global ceiling against abuse.
+    check(f"judge:run:{p.space.id}", 30, 600)
+    check("judge:run", 120, 600)
     run = JudgeRun(demo_id=body.demo_id, status="running", case_ids=body.case_ids, results=[])
     db.add(run)
     db.commit()

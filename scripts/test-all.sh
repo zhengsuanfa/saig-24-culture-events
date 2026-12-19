@@ -20,7 +20,7 @@ echo "== 4/5 评委用例 8 题（经真实 HTTP API，独立沙箱）"
 $PY scripts/run_cases.py --base http://127.0.0.1:9124 --out evidence | tee evidence/test-results/judge-cases.txt
 JUDGE_RC=${PIPESTATUS[0]}
 echo "== 5/5 浏览器端到端 (Playwright, Google Chrome)"
-(cd frontend && E2E_BASE=http://127.0.0.1:6124 E2E_API=http://127.0.0.1:9124 npx playwright test --reporter=list,junit 2>&1 | tee "$ROOT/evidence/test-results/e2e.txt"; exit ${PIPESTATUS[0]})
+(cd frontend && E2E_BASE=http://127.0.0.1:6124 E2E_API=http://127.0.0.1:9124 npx playwright test 2>&1 | tee "$ROOT/evidence/test-results/e2e.txt"; exit ${PIPESTATUS[0]})
 E2E_RC=$?
 [ -f frontend/test-results/junit.xml ] && cp frontend/test-results/junit.xml evidence/test-results/e2e.xml
 scripts/stop.sh test >/dev/null

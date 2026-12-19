@@ -138,9 +138,9 @@ def fault(demo_id: str, body: FaultIn, p: Principal = Depends(principal), db: Se
     if row is None:
         raise AppError("没有待发送的通知可用于演示失败重试（先重置演示或新报名一人）", code="CONFLICT", status=409)
     reg = db.get(Registration, row.registration_id)
-    providers.sink_fault(reg.contact_norm, body.failures)
+    providers.sink_fault(reg.contact_norm, body.failures, message_id=row.message_id)
     return {"recipient_masked": reg.contact_masked, "failures": body.failures, "outbox_id": row.id, "kind": row.kind,
-            "note": f"本地收件器将对该收件人临时拒收 {body.failures} 次（451），worker 按退避重试后成功"}
+            "note": f"本地收件器将对这一条通知临时拒收 {body.failures} 次（451），worker 按退避重试后成功"}
 
 
 @router.post("/sessions/{demo_id}/fixture-checkins", summary="Check in rows marked signed_in=true and archive the fixture's sound segments")
