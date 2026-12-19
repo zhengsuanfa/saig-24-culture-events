@@ -63,6 +63,13 @@ scripts/reset-demo.sh test --wipe
 
 清除隔离测试数据目录 `.data/test`（只允许 test 配置）。
 
+### 技术选型
+
+- 前端 React 19 + TypeScript + Vite；后端 Python FastAPI（OpenAPI 自动生成）+ SQLAlchemy 2 + Alembic 迁移。
+- 数据库选 SQLite（WAL，每个事务 `BEGIN IMMEDIATE` 串行写）：本题是单机本地交付，免安装、可整目录隔离 dev/test/pytest；名额用条件更新 `seats_taken < capacity` 在事务内预留，有效报名唯一性由部分唯一索引保证，50 并发抢 1 席已实测。迁到 PostgreSQL 需改 `DATABASE_URL`、为部分唯一索引补 `postgresql_where` 并去掉 SQLite 专用连接设置；本次未实测 PostgreSQL。
+- 通知：事务内写 outbox，独立 worker 进程按可注入时钟到期投递，租约 + 指数退避 + 死信 + 按 Message-ID 对账，重启后继续。
+- 海报：同一份版面描述分别由 Pillow 出 PNG、ReportLab 出矢量 PDF；发布前检查字形覆盖与安全边距，二维码由服务端解码核对。
+
 ### 外部服务
 
 | 能力 | 当前实现 | 状态标识 | 环境变量 | 真实联调方式 |
