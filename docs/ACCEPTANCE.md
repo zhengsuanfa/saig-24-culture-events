@@ -40,6 +40,9 @@
 | 过载时写锁排队超时 → 503 BUSY（可重试），不是 500 | main.py `OperationalError` 处理器：`database is locked` → 503 BUSY + `Retry-After: 2`；不超卖由 BEGIN IMMEDIATE 保证 | A test_db_write_lock_timeout_is_busy_and_retryable_not_internal；J 24-04（机器负载约 100 时曾出现 42 个 500，见 evidence/README） |
 | 视频配音密钥不进产品进程 | `config._load_dotenv` 跳过 `VOLC_TTS_*` / `DOUBAO_TTS_*`；只有 `scripts/video/q24.mjs` 读取，用于评审视频旁白 | U test_dotenv_never_loads_voice_over_credentials；`grep -rn VOLC backend/app frontend/src` 为空 |
 | 限流；演示空间模型调用不设额度 | ratelimit.py；jobs.count_llm_call 只计数不拦截 | A test_rate_limit_and_demo_llm_calls_are_not_capped（429 RATE_LIMITED；演示空间连续多次模型调用都受理） |
+| 模型状态探测：一次失败不长时间挂「上游故障」 | llm._probe_models：失败结果只复用 SAIG_PROBE_TTL_FAIL 秒，成功复用 SAIG_PROBE_TTL_OK 秒，超时 SAIG_PROBE_TIMEOUT | M test_failed_probe_is_retried_soon_and_good_probe_is_reused |
+| 模型调用超时分清「连不上网关」和「等回复超时」；重试退避可配 | llm.chat：ConnectTimeout/PoolTimeout 报 SAIG_CONNECT_TIMEOUT，其余超时报 SAIG_TIMEOUT；退避 SAIG_BACKOFF_BASE×2^(n−1)，上限 SAIG_BACKOFF_MAX（Retry-After 也受此上限） | M test_errors_are_classified_and_retries_bounded（两种超时文案）、test_backoff_comes_from_settings |
+| 海报二维码服务端解码不因插画误检而失败 | qrscan.decode_qr：依次试 QRCodeDetector、QRCodeDetectorAruco、0.75/1.5 倍缩放；返回原值，仍须与报名 URL 完全相等（演示「模拟扫码」与评委 runner 共用） | U test_qr_decode_falls_back_when_classic_detector_misses |
 | 开发与测试隔离 | dev 8124/5124/7240-7241、`.data/dev`；test 9124/6124/7242-7243、`.data/test`；pytest 临时目录 + 7244-7245；评审视频 video 6144/9144/7248-7249、`.data/video` | scripts/env.sh |
 | 文件真实字节、名称、类型、哈希，重启后可查 | `X-Content-SHA256` + materials 表 | A materials_download；I restart_persistence |
 | 评审答案不注入业务算法 | 只有 `backend/app/judge/verdict.py` 读取 expected.json；业务服务不读取 | `grep -rn expected.json backend/app --include=*.py` |

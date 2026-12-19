@@ -125,11 +125,8 @@ def pdf_text(data: bytes) -> str:
 
 
 def qr_decode(png: bytes) -> Optional[str]:
-    import cv2
-    import numpy as np
-    img = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_COLOR)
-    val, _, _ = cv2.QRCodeDetector().detectAndDecode(img)
-    return val or None
+    from ..qrscan import decode_qr
+    return decode_qr(png)[0]
 
 
 # ---- cases --------------------------------------------------------------------

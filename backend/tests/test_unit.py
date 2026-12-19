@@ -208,3 +208,28 @@ def test_dotenv_never_loads_voice_over_credentials(tmp_path, monkeypatch):
     assert os.environ.get("SAIG24_DOTENV_PROBE") == "ok"
     assert "VOLC_TTS_API_KEY" not in os.environ and "DOUBAO_TTS_TOKEN" not in os.environ
     monkeypatch.delenv("SAIG24_DOTENV_PROBE", raising=False)
+
+
+def test_qr_decode_falls_back_when_classic_detector_misses(monkeypatch):
+    """Real finding: on the 江滩 poster OpenCV's classic detector returned '' at 1:1 although the QR was valid.
+    decode_qr tries other decoders; it returns the exact encoded value, never a guess, and None for no code."""
+    import io
+
+    import cv2
+    import qrcode
+
+    from app.qrscan import decode_qr
+    url = "http://127.0.0.1:5124/events/jiangtan-abc123/register"
+    buf = io.BytesIO(); qrcode.make(url).save(buf, format="PNG"); png = buf.getvalue()
+    assert decode_qr(png) == (url, "QRCodeDetector")
+
+    class Blind:  # simulate the classic detector locking onto the wrong quadrilateral
+        def detectAndDecode(self, img):
+            return "", None, None
+    monkeypatch.setattr(cv2, "QRCodeDetector", Blind)
+    val, how = decode_qr(png)
+    assert val == url and how == "QRCodeDetectorAruco"
+    blank = io.BytesIO(); __import__("PIL.Image", fromlist=["Image"]).new("RGB", (400, 400), "white").save(blank, format="PNG")
+    monkeypatch.undo()
+    assert decode_qr(blank.getvalue()) == (None, "none")
+    assert decode_qr(b"not a png") == (None, "unreadable")

@@ -114,19 +114,17 @@ def mailbox(demo_id: str, p: Principal = Depends(principal)):
 
 @router.post("/sessions/{demo_id}/scan", summary="Decode the QR code inside the current poster PNG and compare with the registration URL")
 def scan(demo_id: str, p: Principal = Depends(principal), db: Session = Depends(get_db)):
-    import cv2
-    import numpy as np
+    from ..qrscan import decode_qr
     sp = own_demo(p, demo_id)
     ev = demosvc.demo_event(db, sp)
     m = materials.latest(db, ev.id, "poster_png") if ev else None
     if m is None:
         raise NotFound("海报尚未生成")
     data = open(m.path, "rb").read()
-    img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
-    decoded, _, _ = cv2.QRCodeDetector().detectAndDecode(img)
+    decoded, decoder = decode_qr(data)
     expected = register_url(ev.slug)
     return {"decoded": decoded or None, "matches_register_url": decoded == expected, "expected_url": expected, "poster_sha256": m.sha256,
-            "poster_material_id": m.id, "decoder": "OpenCV QRCodeDetector（服务端解码海报 PNG 实际像素）"}
+            "poster_material_id": m.id, "decoder": f"OpenCV {decoder}（服务端解码海报 PNG 实际像素）"}
 
 
 @router.post("/sessions/{demo_id}/fault", summary="Make the local sink temporarily reject one pending reminder recipient")

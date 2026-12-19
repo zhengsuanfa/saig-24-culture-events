@@ -1,0 +1,10 @@
+﻿alias,contact,consent,expected
+重复,DZM01@Example.Invalid ,true,duplicate
+未同意,dzm-optout@example.invalid,false,reject
+无效,,true,invalid
+格式错误,dzm-at-example.invalid,true,invalid
+新报名1,dzm-new1@example.invalid,true,accepted
+新报名2,dzm-new2@example.invalid,true,accepted
+新报名3,dzm-new3@example.invalid,true,accepted
+新报名4,dzm-new4@example.invalid,true,accepted
+新报名5,dzm-new5@example.invalid,true,full

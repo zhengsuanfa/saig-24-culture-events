@@ -158,12 +158,13 @@ def _rate_check() -> None:
 
 
 def _backoff(attempt: int, retry_after: Optional[str]) -> float:
+    s = get_settings()
     if retry_after:
         try:
-            return min(float(retry_after), 20.0)
+            return min(float(retry_after), s.llm_backoff_max)
         except ValueError:
             pass
-    return min(2 ** (attempt - 1) + random.random() * 0.5, 20.0)
+    return min(s.llm_backoff_base * 2 ** (attempt - 1) + random.random() * 0.5, s.llm_backoff_max)
 
 
 def _usage(j: dict) -> Tuple[int, int]:
@@ -200,15 +201,17 @@ def chat(messages: List[dict], *, purpose: str, system: Optional[str] = None, sp
         if not sem.acquire(timeout=tmo):
             raise RateLimited("大模型并发已满（SAIG_MAX_CONCURRENCY），请稍后重试", code="LLM_BUSY")
         t0 = time.time()
-        status_code, up_rid, outcome, retry_after = None, "", "ok", None
+        status_code, up_rid, outcome, retry_after, timeout_kind = None, "", "ok", None, ""
         try:
             with _client(tmo) as c:
                 r = c.post(url, json=body, headers=headers)
             status_code = r.status_code
             up_rid = (r.headers.get("x-request-id") or "")[:160]
             retry_after = r.headers.get("retry-after")
+        except (httpx.ConnectTimeout, httpx.PoolTimeout):
+            outcome, timeout_kind = "timeout", "connect"
         except httpx.TimeoutException:
-            outcome = "timeout"
+            outcome, timeout_kind = "timeout", "read"
         except httpx.HTTPError:
             outcome = "network"
         finally:
@@ -251,7 +254,9 @@ def chat(messages: List[dict], *, purpose: str, system: Optional[str] = None, sp
         if outcome == "rate_limited":
             last_err = AppError(f"大模型网关限流（HTTP 429），已重试 {attempt - 1} 次", code="UPSTREAM_RATE_LIMITED", status=429, details=details)
         elif outcome == "timeout":
-            last_err = AppError(f"大模型网关超时（>{int(tmo)} s），已重试 {attempt - 1} 次", code="UPSTREAM_TIMEOUT", status=504, details=details)
+            what = (f"连接大模型网关超时（>{s.llm_connect_timeout:g} s，SAIG_CONNECT_TIMEOUT）" if timeout_kind == "connect"
+                    else f"等待大模型回复超时（>{tmo:g} s，SAIG_TIMEOUT）")
+            last_err = AppError(f"{what}，已重试 {attempt - 1} 次", code="UPSTREAM_TIMEOUT", status=504, details={**details, "timeout": timeout_kind})
         elif outcome == "bad_response":
             last_err = Upstream("大模型网关返回了无法解析的响应", code="UPSTREAM_FAILED", details=details)
         else:

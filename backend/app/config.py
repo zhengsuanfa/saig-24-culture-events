@@ -62,6 +62,8 @@ class Settings:
     llm_rate_per_min: int
     llm_max_tokens: int
     llm_probe_timeout: float
+    llm_backoff_base: float
+    llm_backoff_max: float
     llm_probe_ttl_ok: float
     llm_probe_ttl_fail: float
     worker_poll: float
@@ -117,6 +119,9 @@ def get_settings() -> Settings:
         llm_max_tokens=int(_env("SAIG_MAX_TOKENS", "8000")),
         # status probe (GET /models, no token cost): timeout, and how long a good / bad result is reused
         llm_probe_timeout=float(_env("SAIG_PROBE_TIMEOUT", "10")),
+        # retry backoff: base * 2^(attempt-1) (+ jitter), capped; a gateway Retry-After is honoured up to the cap
+        llm_backoff_base=float(_env("SAIG_BACKOFF_BASE", "1")),
+        llm_backoff_max=float(_env("SAIG_BACKOFF_MAX", "20")),
         llm_probe_ttl_ok=float(_env("SAIG_PROBE_TTL_OK", "300")),
         llm_probe_ttl_fail=float(_env("SAIG_PROBE_TTL_FAIL", "20")),
         worker_poll=float(_env("WORKER_POLL_SECONDS", "0.5")),

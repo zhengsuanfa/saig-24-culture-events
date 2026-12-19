@@ -1,0 +1,12 @@
+﻿alias,contact,consent,expected
+重复, JT05@EXAMPLE.INVALID,true,duplicate
+未同意,jt-optout@example.invalid,false,reject
+无效,,true,invalid
+格式错误,13800,true,invalid
+新报名1,jt-new1@example.invalid,true,accepted
+新报名2,jt-new2@example.invalid,true,accepted
+新报名3,jt-new3@example.invalid,true,accepted
+新报名4,jt-new4@example.invalid,true,accepted
+新报名5,jt-new5@example.invalid,true,accepted
+新报名6,jt-new6@example.invalid,true,full
+新报名7,jt-new7@example.invalid,true,full

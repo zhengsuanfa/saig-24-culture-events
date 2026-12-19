@@ -1,0 +1,28 @@
+{
+  "base": {
+    "registered": 12,
+    "remaining": 4,
+    "arrived": 10,
+    "noShow": 2,
+    "attendancePercent": 83,
+    "sounds": 16,
+    "confirmationTargets": 12,
+    "advanceTargets": 12,
+    "advanceReminderAt": "2027-01-08T14:00:00+08:00"
+  },
+  "challenge": {
+    "重复": "DUPLICATE",
+    "未同意": "CONSENT_REQUIRED",
+    "无效": "VALIDATION",
+    "格式错误": "VALIDATION",
+    "noNotificationsForRejected": true
+  },
+  "capacityChallenge": {
+    "concurrent": 5,
+    "success": 4,
+    "full": 1,
+    "registered": 16,
+    "remaining": 0
+  },
+  "simulation": "仅用隔离测试时钟和本地收件器，禁止外发；名单全部虚构，邮箱为 .invalid"
+}

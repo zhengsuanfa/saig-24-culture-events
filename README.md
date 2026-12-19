@@ -82,6 +82,7 @@ scripts/start.sh    # 启动开发环境（dev 档）
 | `SAIG_MAX_CONCURRENCY`、`SAIG_RATE_PER_MIN` | 进程内并发上限；跨进程每分钟调用上限 |
 | `SAIG_MAX_RETRIES`、`SAIG_MAX_REPAIRS`、`SAIG_MAX_TOKENS` | 重试上限；输出不合格时的修复轮数上限；单次输出 token 上限 |
 | `SAIG_PROBE_TIMEOUT`、`SAIG_PROBE_TTL_OK`、`SAIG_PROBE_TTL_FAIL` | 模型状态探测的超时，以及成功、失败结果各复用多少秒 |
+| `SAIG_BACKOFF_BASE`、`SAIG_BACKOFF_MAX` | 调用失败后重试的退避：第 n 次等 BASE×2^(n−1) 秒，最多 MAX 秒；网关给的 Retry-After 也不超过 MAX |
 | `WORKER_POLL_SECONDS`、`MAINTENANCE_SECONDS`、`BACKOFF_BASE_SECONDS` | worker 轮询间隔；维护任务间隔；通知重试的退避基数 |
 
 代码还读取这些可选变量（都有默认值，见 `backend/app/config.py`）：`DATA_DIR`、`DATABASE_URL`（数据目录和数据库地址，默认 `.data/<档位>/`）；`DEMO_RATE_PER_HOUR`、`DEMO_RATE_PER_IP_HOUR`（新建演示空间的限流）；`REGISTER_RATE_PER_MIN`（公开报名限流）；`MAX_UPLOAD_BYTES`（上传上限，默认 8 MB）。
@@ -108,15 +109,15 @@ scripts/test-all.sh
 
 一条命令跑全量，顺序是：静态交接检查（`tests/verify.py`）→ 后端 pytest（单元、真实数据库集成、API 契约、模型服务、随机种子盲测；用临时数据目录和 7244/7245 收件器）→ 用 test 档启动隔离栈（9124/6124/7242/7243，数据在 `.data/test`）→ 8 道评委用例经真实 HTTP 实跑 → 实时栈时钟回归 → Playwright 浏览器端到端 → 停止测试栈 → 汇总到 `evidence/test-summary.json`。test 档不读 `.env`，并清空 `SAIG_BASE_URL`、`SAIG_API_KEY`、`SAIG_MODEL`，默认全量测试不调用付费模型接口；模型服务的分类、重试、修复、截断、降级和红线由 `backend/tests/test_llm.py` 用本地假网关（`httpx.MockTransport`）覆盖。
 
-最近一次全量结果（2026-12-19 15:3x，全新 test 数据目录；数字取自 [evidence/README.md](evidence/README.md) 和 [evidence/test-summary.json](evidence/test-summary.json)）：
+最近一次全量结果（2026-12-19 17:1x，全新 test 数据目录；数字取自 [evidence/README.md](evidence/README.md) 和 [evidence/test-summary.json](evidence/test-summary.json)）：
 
 | 层 | 总数 | 通过 | 失败 | 说明 |
 | --- | ---: | ---: | ---: | --- |
 | 静态交接检查 | 1 | 1 | 0 | `python3 tests/verify.py` |
-| 单元 | 23 | 23 | 0 | 联系方式规范化、脱敏、提醒时刻、方案推导与校验、海报字形和边距、长标题两行排版、零分母等 |
+| 单元 | 24 | 24 | 0 | 联系方式规范化、脱敏、提醒时刻、方案推导与校验、海报字形和边距、长标题两行排版、零分母、海报二维码多解码器兜底等 |
 | 真实数据库集成 | 16 | 16 | 0 | 真实 SQLite + worker + 本地收件器：50 抢 1、并发同人、幂等、改期作废、退避、死信、崩溃恢复、到期清理等 |
 | API 契约 | 16 | 16 | 0 | 错误体与 requestId、鉴权与跨空间、文件字节与哈希、导出审计、限流（演示空间的模型调用不设额度）、写锁超时返回 503 BUSY |
-| 模型服务（本地假网关） | 10 | 10 | 0 | 401/403 不重试、429/5xx/超时有上限退避、结构校验与修复上限、截断识别、显式降级、报名人信息不进提示词 |
+| 模型服务（本地假网关） | 12 | 12 | 0 | 401/403 不重试、429/5xx/超时有上限退避（退避参数可配）、连接超时与回复超时分开报错、结构校验与修复上限、截断识别、显式降级、报名人信息不进提示词 |
 | 独立未见样本 | 4 | 4 | 0 | 运行时随机种子生成新主题、名额、联系方式变体，独立判定，不读 expected.json |
 | 浏览器 E2E | 17 | 17 | 0 | Playwright 真实点击、填写、下载；解码海报二维码、读 PDF 文字；390/320 宽度；动效 7 项 |
 | 评委用例（HTTP 实跑） | 8 | 7 | 0 | 24-01 自动核验 9/9 后标「人工复核」，不计为自动通过 |

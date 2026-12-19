@@ -24,14 +24,14 @@
   "skipped": 0
  },
  "模型服务（本地假网关，不调付费接口）": {
-  "total": 10,
-  "passed": 10,
+  "total": 12,
+  "passed": 12,
   "failed": 0,
   "skipped": 0
  },
  "单元": {
-  "total": 23,
-  "passed": 23,
+  "total": 24,
+  "passed": 24,
   "failed": 0,
   "skipped": 0
  },

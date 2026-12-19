@@ -93,6 +93,14 @@ def test_errors_are_classified_and_retries_bounded(client, gateway):
         llm.chat(msgs, purpose="t")
     assert e.value.code == "UPSTREAM_TIMEOUT" and e.value.status == 504 and len(gateway.requests) == 3
     assert [o for o, _, _ in calls_for(e.value.details["request_id"])] == ["timeout"] * 3
+    assert "等待大模型回复超时" in e.value.message and "SAIG_TIMEOUT" in e.value.message and e.value.details["timeout"] == "read"
+    # real finding: a 10 s connect timeout was reported as ">120 s"; connect and read timeouts are now named apart
+    gateway.script, gateway.requests = [(0, httpx.ConnectTimeout("no connection"), {})] * 3, []
+    with pytest.raises(AppError) as e:
+        llm.chat(msgs, purpose="t")
+    s = llm.get_settings()
+    assert e.value.code == "UPSTREAM_TIMEOUT" and e.value.details["timeout"] == "connect" and len(gateway.requests) == 3
+    assert f"连接大模型网关超时（>{s.llm_connect_timeout:g} s" in e.value.message and "SAIG_CONNECT_TIMEOUT" in e.value.message
     # other 4xx (e.g. unknown model): not retried
     gateway.script, gateway.requests = [(404, {"error": "model not found"}, {})], []
     with pytest.raises(AppError) as e:
@@ -343,3 +351,15 @@ def test_failed_probe_is_retried_soon_and_good_probe_is_reused(client, gateway, 
     assert client.get(f"{V}/llm/status").json()["label"] == "真实可用" and len(probes) == 2  # a good result is reused
     clock[0] += 2
     assert client.get(f"{V}/llm/status").json()["label"] == "上游故障" and len(probes) == 3
+
+
+def test_backoff_comes_from_settings(gateway, monkeypatch):
+    """Backoff base and cap are settings (SAIG_BACKOFF_BASE / SAIG_BACKOFF_MAX), not constants; Retry-After is capped too."""
+    import dataclasses
+
+    from app.services import llm
+    s = dataclasses.replace(llm.get_settings(), llm_backoff_base=3.0, llm_backoff_max=7.0)
+    monkeypatch.setattr(llm, "get_settings", lambda: s)
+    monkeypatch.setattr(llm.random, "random", lambda: 0.0)
+    assert [llm._backoff(a, None) for a in (1, 2, 3)] == [3.0, 6.0, 7.0]
+    assert llm._backoff(1, "30") == 7.0 and llm._backoff(1, "2") == 2.0
