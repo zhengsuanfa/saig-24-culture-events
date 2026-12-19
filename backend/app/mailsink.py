@@ -28,6 +28,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from .config import get_settings
+from .security import mask_text
 
 _lock = threading.Lock()
 FAULTS: dict = {}  # recipient -> remaining temporary failures
@@ -171,14 +172,14 @@ def inbox(space: str = ""):
     items = messages(space)["items"]
     rows = "".join(
         f"<tr><td>{html.escape(m['received_at'][:19].replace('T', ' '))}</td><td>{html.escape(m['channel'])}</td>"
-        f"<td>{html.escape(m['rcpt'])}</td><td>{html.escape(m['subject'])}</td><td class=b>{html.escape(m['body'])}</td>"
+        f"<td>{html.escape(mask_text(m['rcpt']))}</td><td>{html.escape(m['subject'])}</td><td class=b>{html.escape(m['body'])}</td>"
         f"<td><code>{html.escape(m['message_id'])}</code><br><small>{html.escape(m['space'])}</small></td></tr>" for m in items)
     return f"""<!doctype html><meta charset=utf-8><title>本地收件器 · SAIG #24</title>
 <style>body{{font:14px system-ui,'PingFang SC';margin:24px;color:#143c36;background:#faf5ee}}table{{border-collapse:collapse;width:100%;background:#fff}}
 td,th{{border:1px solid #e3d6c2;padding:6px 8px;vertical-align:top;text-align:left}}.b{{max-width:520px}}.note{{background:#fff3e6;padding:10px 14px;border-radius:8px}}</style>
 <h1>本地收件器（{html.escape(get_settings().env)}）</h1>
 <p class=note>这是项目内运行的本地 SMTP 收件器与短信沙箱，<b>不是外部邮件/短信提供商</b>，不会向任何真实邮箱或手机转发。共 {len(items)} 条{('（空间 ' + html.escape(space) + '）') if space else ''}。</p>
-<table><tr><th>收到时间(UTC)</th><th>通道</th><th>收件人</th><th>主题</th><th>正文</th><th>Message-ID / 空间</th></tr>{rows}</table>"""
+<table><tr><th>收到时间(UTC)</th><th>通道</th><th>收件人（脱敏）</th><th>主题</th><th>正文</th><th>Message-ID / 空间</th></tr>{rows}</table>"""
 
 
 def main() -> None:

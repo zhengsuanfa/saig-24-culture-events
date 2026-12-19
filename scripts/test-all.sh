@@ -7,9 +7,8 @@ ROOT=$(pwd)
 mkdir -p evidence/test-results
 export PATH="$HOME/.local/node/bin:$PATH"
 PY=backend/.venv/bin/python
-declare -A RES
 echo "== 1/5 静态交接检查 (tests/verify.py)"
-if python3 tests/verify.py; then RES[static]="1 1 0 0"; else RES[static]="1 0 1 0"; fi
+if python3 tests/verify.py; then echo "STATIC pass" > evidence/test-results/static.txt; else echo "STATIC fail" > evidence/test-results/static.txt; fi
 echo "== 2/5 后端 pytest：单元 / 真实数据库集成 / API 契约 / 盲测"
 (cd backend && .venv/bin/python -m pytest tests -q -p no:cacheprovider --junitxml="$ROOT/evidence/test-results/pytest.xml")
 PYTEST_RC=$?

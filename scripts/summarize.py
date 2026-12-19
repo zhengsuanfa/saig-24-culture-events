@@ -33,6 +33,10 @@ def junit(path: Path, by_file: bool):
 
 def main():
     layers = {}
+    st = E / "test-results" / "static.txt"
+    if st.exists():
+        ok = "pass" in st.read_text()
+        layers["静态交接检查"] = {"total": 1, "passed": int(ok), "failed": int(not ok), "skipped": 0}
     layers.update(junit(E / "test-results" / "pytest.xml", True))
     layers.update(junit(E / "test-results" / "e2e.xml", False))
     jc = E / "test-results" / "judge-cases.txt"

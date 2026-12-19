@@ -193,3 +193,39 @@ def test_public_summary_has_no_pii(client, demo):
 def test_judge_cases_catalogue(client):
     d = client.get(f"{V}/judge/cases").json()
     assert [c["id"] for c in d["cases"]] == [f"24-0{i}" for i in range(1, 9)] and sum(s[1] for s in d["scores"]) == 100
+
+
+def test_rate_limit_and_demo_quota(client, demo, monkeypatch):
+    """429 RATE_LIMITED on public registration bursts; 429 QUOTA_EXCEEDED for demo LLM calls."""
+    import dataclasses
+    from app import config, ratelimit
+    from app.db import session_scope
+    from app.models import Space
+    ratelimit.reset()
+    tight = dataclasses.replace(config.get_settings(), register_rate_per_min=3, demo_llm_quota=0)
+    monkeypatch.setattr(config, "get_settings", lambda: tight)
+    import app.routers.public as public_router
+    monkeypatch.setattr(public_router, "get_settings", lambda: tight, raising=False)
+    codes = []
+    for i in range(5):
+        r = client.post(f"/api/v1/public/events/{demo['slug']}/registrations",
+                        json={"alias": f"限流{i}", "contact": f"rl{i}@example.invalid", "consent": True},
+                        headers={"Idempotency-Key": f"rl-{demo['slug']}-{i}"})
+        codes.append(r.status_code)
+    assert codes[:3] == [201, 201, 201]
+    assert codes[3:] == [429, 429]
+    last = client.post(f"/api/v1/public/events/{demo['slug']}/registrations",
+                       json={"alias": "x", "contact": "rlx@example.invalid", "consent": True}, headers={"Idempotency-Key": "rl-x"})
+    assert last.json()["error"]["code"] == "RATE_LIMITED" and last.json()["error"]["requestId"]
+    ratelimit.reset()
+    # demo LLM quota: with a (pretend-)configured gateway and quota 0 the call is refused
+    # before any job or upstream request is created; unconfigured stays a distinct 503.
+    from app.services import llm
+    h = {"Authorization": f"Bearer {demo['token']}"}
+    r = client.post(f"/api/v1/events/{demo['event_id']}/plan", json={"engine": "llm"}, headers=h)
+    assert r.status_code == 503 and r.json()["error"]["code"] == "UNCONFIGURED"
+    monkeypatch.setattr(llm, "status", lambda: {"status": "configured", "detail": "test", "model": "x"})
+    with session_scope() as db:
+        assert db.get(Space, demo["demo_id"]).kind == "demo"
+    r = client.post(f"/api/v1/events/{demo['event_id']}/plan", json={"engine": "llm"}, headers=h)
+    assert r.status_code == 429 and r.json()["error"]["code"] == "QUOTA_EXCEEDED"

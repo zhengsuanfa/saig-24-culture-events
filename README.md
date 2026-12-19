@@ -6,7 +6,86 @@
 
 以「听见黎黄陂路」为例，检查活动策划、宣传海报、手机报名、自动提醒和活动小结能否用同一批数据串起来。
 
-当前发布的是**设计与评审交接版**。评委页可切图、下载样例、展开参考答案、记录与导出手工实测结果；不连接业务后端，不提供虚构测试成绩。图片为 AI 生成的视觉参考，不是程序截图或史料。Figma 访问沿用原文件权限；没有权限也能查看这五张参考图及交互映射。
+本分支 `feat/saig-24` 在设计交接包之上实现了**可在本地运行的完整产品**：React + TypeScript 运营端与公众手机报名页、FastAPI 后端、SQLite 数据库与迁移、通知 worker、本地 SMTP 收件器/短信沙箱、应用内评委页 `/judge`，以及分层测试。交接包里的离线评审页 `docs/index.html` 原样保留，它不是产品。设计图（docs/design/01–05.png）为 AI 生成的视觉参考，不是程序截图；真实运行截图另存 `evidence/`。
+
+## 本地运行（已开发版本）
+
+前置：macOS/Linux，Python 3.9+，Node.js 20+（含 npm），可选 Google Chrome（浏览器端到端测试用；没有则 `cd frontend && npx playwright install chromium`）。不需要 Docker、不需要任何付费服务。
+
+```bash
+scripts/init.sh
+```
+
+一次初始化：建 `backend/.venv` 并按锁文件安装依赖，下载并校验 OFL 中文字体，`npm ci`，生成 `.env`（随机组织者密码，只写入 .env 不打印），迁移数据库并写入种子。
+
+```bash
+scripts/start.sh
+```
+
+启动 dev：本地收件器（SMTP 7240 / 网页 7241）、API 8124、worker、前端 5124；进程号写在 `.run/dev/`。
+
+```bash
+scripts/stop.sh
+```
+
+```bash
+scripts/reset-demo.sh
+```
+
+只删除评委演示/沙箱空间（组织者正式数据不动）。评委页里的「重置本次演示」只清当前演示空间。
+
+| 入口 | 地址 |
+| --- | --- |
+| 运营端（组织者登录，账号 `linqing`，密码见 `.env` 的 `ORGANIZER_PASSWORD`） | http://127.0.0.1:5124/ |
+| 公众手机报名页 | http://127.0.0.1:5124/events/<slug>/register（运营端「报名链接」或评委页「测试报名」给出） |
+| 评委页 | http://127.0.0.1:5124/judge |
+| 健康 / 就绪 | http://127.0.0.1:8124/api/v1/health · http://127.0.0.1:8124/api/v1/ready |
+| OpenAPI | http://127.0.0.1:8124/api/v1/openapi.json · 交互文档 http://127.0.0.1:8124/api/docs |
+| 本地信箱（本地收件器，不是外部提供商） | http://127.0.0.1:7241/ |
+
+### 测试
+
+```bash
+scripts/test-all.sh
+```
+
+单命令全量：静态交接检查 → 后端 pytest（单元 / 真实数据库集成 / API 契约 / 随机种子盲测，使用临时数据目录与 7244/7245 收件器）→ 以 test 配置启动隔离栈（9124/6124/7242/7243，`.data/test`）→ 8 道评委用例经真实 HTTP 实跑 → Playwright 浏览器端到端（真实点击、填写、下载并解析 PNG 二维码与 PDF 文字）→ 停止测试栈 → 汇总到 `evidence/test-summary.json`。
+
+```bash
+scripts/test-real.sh
+```
+
+真实外部服务补测（大模型网关、外部 SMTP 测试收件箱、短信沙箱）。未配置/未授权时逐项输出 BLOCKED 与所需变量，不会伪造结果。
+
+```bash
+scripts/reset-demo.sh test --wipe
+```
+
+清除隔离测试数据目录 `.data/test`（只允许 test 配置）。
+
+### 外部服务
+
+| 能力 | 当前实现 | 状态标识 | 环境变量 | 真实联调方式 |
+| --- | --- | --- | --- | --- |
+| 策划方案生成 | 规则引擎（离线，非大模型）：按名额、设备、时段、预算推导分组、节点、设备、预算、预案；同一结构化校验 | 界面与方案上标「规则引擎」 | — | — |
+| 大模型生成（可选） | 服务端 OpenAI 兼容适配器，输出过同一校验；未配置时 503 UNCONFIGURED，**不回退模板冒充** | /ready 与界面显示「未配置 / 已配置」 | `SAIG_BASE_URL` `SAIG_API_KEY` `SAIG_MODEL` | 写入 `.env` 后运行 `scripts/test-real.sh` |
+| 邮件通知 | 项目内本地 SMTP 收件器（aiosmtpd），提供 250 接受与回执拉取 | 「本地收件器（沙箱）」 | `SMTP_MODE=local-sink` `SMTP_HOST` `SMTP_PORT` `MAILBOX_API` | 外部测试信箱需授权：`SMTP_MODE=external` `SMTP_ALLOW_EXTERNAL=1` + `REAL_TEST_INBOX`；`.invalid`/`example.*` 等保留域名永远只进本地 |
+| 短信通知 | 本地短信沙箱（收件器的 /api/sms） | 「短信沙箱，非真实手机送达」 | — | 无短信供应商授权，未接入 |
+
+### 依赖与许可
+
+- 后端（`backend/requirements.lock.txt`，PyPI）：FastAPI、Uvicorn、SQLAlchemy、Alembic、Pydantic、httpx、aiosmtpd、python-multipart（MIT/BSD/Apache-2.0）；Pillow（MIT-CMU）、qrcode（BSD）、ReportLab 4.x（BSD）、pypdf（BSD）、fontTools（MIT）、opencv-python-headless（Apache-2.0，用于服务端二维码解码核对）、pytest（MIT）。
+- 前端（`frontend/package-lock.json`，npm）：React、React DOM、React Router（MIT）、Vite、TypeScript（MIT/Apache-2.0）、@fontsource/noto-serif-sc 与 noto-sans-sc（字体 SIL OFL 1.1）；测试：@playwright/test（Apache-2.0）、jsQR（Apache-2.0）、pngjs（MIT）、pdfjs-dist（Apache-2.0）。
+- 海报/小结字体：Noto Serif SC、Noto Sans SC（Google Fonts，SIL OFL 1.1，可商用），`scripts/fetch_fonts.py` 按 sha256 校验下载并静态化到 `backend/assets/fonts/`（TTF 不入库，许可证 `OFL.txt` 入库）。
+- 插画：裁切自本仓库设计交接图 `docs/design/*.png`（项目自有视觉参考），用于界面与海报底图。
+
+### 文档
+
+[API 参考与错误码](docs/API.md) · [验收矩阵](docs/ACCEPTANCE.md) · [5 分钟演示稿](docs/DEMO-SCRIPT.md) · [测试证据与截图](evidence/)
+
+## 原交接包
+
+原交接包评委页可切图、下载样例、展开参考答案、记录与导出手工实测结果；它不连接业务后端，不提供虚构测试成绩。Figma 访问沿用原文件权限；没有权限也能查看这五张参考图及交互映射。
 
 ## 评委使用
 
