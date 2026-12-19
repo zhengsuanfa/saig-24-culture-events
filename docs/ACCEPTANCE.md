@@ -2,7 +2,7 @@
 
 题目要求 → 控件 → 方法+URL → 持久化（表/文件） → 异常 → 测试编号 → 实测证据。
 测试编号前缀：`U` = `backend/tests/test_unit.py`，`I` = `test_integration.py`（真实 SQLite + 真实 worker + 真实本地 SMTP 收件器），`A` = `test_api.py`（HTTP 契约），`B` = `test_blind.py`（随机种子盲测），`E` = `frontend/e2e/*.spec.ts`（Playwright + Google Chrome 真实点击/下载），`J` = 评委用例 24-01…24-08 经 HTTP 实跑（`scripts/run_cases.py`）。
-证据文件在 `evidence/`；数字以 `evidence/test-summary.json` 与 `evidence/judge-run-*.json` 的实跑结果为准。
+证据文件在 `evidence/`；数字以 `evidence/test-summary.json` 与 `evidence/judge-run-*.json` 的实跑结果为准，汇总见 `evidence/README.md`。
 
 ## 一、评分项
 
@@ -11,7 +11,7 @@
 | 输入主题与日期、地点、费用、人数、预算生成可执行方案（负责人、节点、设备、预算、雨天/安全预案） | `new-event` → `event-form` → `event-form-submit`；`plan-generate` / `plan-generate-start` | POST /api/v1/events；POST /events/{id}/plan → GET /jobs/{id} | events、revisions、tasks、jobs | 422 VALIDATION（结束早于开始、负费用、超长地点）；503 UNCONFIGURED（大模型未配置，不回退） | U rules_plan_*、validator_*；A test_event_validation、test_new_theme_plan_generation_and_llm_unconfigured；E ops 策划；J 24-01 | evidence/01-plan.png、judge-run-test.json |
 | 方案结构化校验、可编辑、保存版本、切换新题 | `plan-edit` `plan-save` `plan-history` `plan-checks` `duplicate-event` | PUT /events/{id}/plan；POST …/plan/revisions/{no}/restore；POST /events/{id}/duplicate | revisions（no 递增）、tasks 重建 | 校验失败 422 并列出原因 | U validator_catches_unexecutable_plan；A new_theme_plan | evidence/01-plan.png |
 | 公众号与朋友圈文案 | `copy-tab-*` `copy-edit-toggle` `copy-save` | GET/PUT /events/{id}/materials/copy | events.copy_* | 删掉时间/地点/费用/人数 → 422 | A test_materials_download_real_bytes | evidence/02-materials.png |
-| 可下载无错字海报 PNG/PDF，标题/日期/二维码确定性排版，二维码指向有效报名路由 | `download-png` `download-pdf` `download-qr` `poster-img` | POST /events/{id}/materials → GET …/materials/{mid}/download | materials（sha256、fields_hash）+ `.data/<env>/files/` | 缺字形 / 越过安全边距 → 渲染失败（不出残图）；过期海报标记 `poster-stale` | U poster_render_checks_glyphs_and_margins、poster_missing_glyph_detected；A materials_download；E ops（jsQR 解码 PNG、pdf.js 抽 PDF 文字）；J 24-02 | evidence/02-materials.png |
+| 可下载无错字海报 PNG/PDF，标题/日期/二维码确定性排版，二维码指向有效报名路由 | `download-png` `download-pdf` `download-qr` `poster-img` | POST /events/{id}/materials → GET …/materials/{mid}/download | materials（sha256、fields_hash）+ `.data/<env>/files/` | 缺字形 / 越过安全边距 → 渲染失败（不出残图）；过期海报标记 `poster-stale` | U poster_render_checks_glyphs_and_margins、poster_pdf_embeds_each_weight_as_its_own_font、poster_missing_glyph_detected；A materials_download；E ops（jsQR 解码 PNG、pdf.js 抽 PDF 文字）；J 24-02 | evidence/02-materials.png |
 | 改时间后需重新发布，旧提醒作废，二维码与报名页一致 | `republish-banner` `republish-btn` | PATCH /events/{id} → POST /events/{id}/publish | events.schedule_version、published_snapshot；message_outbox.status=superseded | 未发布前公开页仍显示旧版本 | I test_reschedule_supersedes_old_reminders；E ops 改期；J 24-02 | judge-run-test.json |
 | 独立手机报名页、用途告知与明确同意 | `/events/:slug/register`：`register-consent` `register-submit` | GET /public/events/{slug}；POST …/registrations | registrations、consents（同意文本哈希与时间） | 未勾选 422 CONSENT_REQUIRED，不建记录不发通知 | A test_public_registration_rules；E register；J 24-03 | evidence/03-register.png |
 | 必填、格式、容量、截止、重复、取消与重新报名 | `register-error` `cancel-registration` `register-again` | POST …/registrations、POST …/cancel | 部分唯一索引 uq_active_registration(event_id, contact_norm) WHERE status='active' | 409 DUPLICATE / FULL / DEADLINE_PASSED / CLOSED | U normalize_contact*；I cancel_and_reregister_releases_seat；B blind_registration_oracle；E register；J 24-03 | judge-run-test.json |
@@ -20,11 +20,11 @@
 | 签到幂等，禁止越权读取另一个活动 | `checkin-btn-*` `checkin-code` | POST /events/{id}/checkins | checkins（registration_id 唯一） | 重复签到返回 already；跨空间 404、他人演示 403 | A test_checkin_idempotent_and_report、test_cross_space_isolation；E ops 越权 | judge-run-test.json |
 | 只收必需信息、脱敏显示、组织者鉴权、导出审计、到期清理与删除、公开端看不到名单 | `export-csv` `export-reason` `audit-log` `purge-btn` | GET /events/{id}/export?reason=；GET …/audit；POST …/purge；DELETE …/registrations/{rid} | audit_logs；registrations.status=purged/deleted | 缺 reason 422；保留期未到 409；未登录 401 | A export_audit_and_masking、public_summary_has_no_pii；I retention_purge_after_clock；E ops 导出 CSV 无明文；J 24-08 | judge-run-test.json |
 | 事务内创建 outbox；真实 worker 调度“报名确认”与“活动前一天 14:00 (Asia/Shanghai)” | `open-outbox` `outbox-status` `reminders-panel` | GET /events/{id}/notifications | message_outbox（dedupe_key=event:registration:kind:version）、receipts、worker_heartbeats | 取消报名的通知作废；活动结束后不补发 | U reminder_due_is_day_before_1400_shanghai；I outbox_dedupe_and_delivery_and_receipts、cancelled_registration_never_contacted；J 24-05 | evidence/04-registrations.png |
-| 改期、取消、重试、退避、失败队列、重启恢复、提供商回执；已排队/已接受/已送达分开 | `outbox-retry-*` `receipts-*` | POST …/notifications/{nid}/retry；GET …/receipts | message_outbox.attempts/next_attempt_at/last_error；receipts | 451 临时失败 → 指数退避；5 次后 dead；收件器宕机后恢复；崩溃租约回收按 Message-ID 对账不重发 | I temporary_failure_backoff_then_success、permanent_failure_goes_to_dead_letter_and_manual_retry、sink_down_then_recovers、crash_recovery_does_not_resend、restart_persistence；J 24-06 | judge-run-test.json |
+| 改期、取消、重试、退避、失败队列、重启恢复、提供商回执；已排队/已接受/已送达分开 | `outbox-retry-*` `receipts-*` | POST …/notifications/{nid}/retry；GET …/receipts | message_outbox.attempts/next_attempt_at/last_error；receipts | 451 临时失败 → 指数退避；5 次后 dead；收件器宕机后恢复；崩溃租约回收按 Message-ID 对账不重发 | I temporary_failure_backoff_then_success、injected_fault_is_bound_to_one_message_not_shared_address、permanent_failure_goes_to_dead_letter_and_manual_retry、sink_down_then_recovers、crash_recovery_does_not_resend、restart_persistence；J 24-06 | judge-run-test.json |
 | `.invalid` 只进本地收件器，严禁外发；短信写明沙箱 | 评委页 `judge-mailbox` | GET /demo/sessions/{id}/mailbox；本地收件器 http://127.0.0.1:7241/ | `.data/<env>/mailbox.sqlite` | 保留域名一律本地；外部 SMTP 需 SMTP_ALLOW_EXTERNAL=1 | U local_only_domains；J 24-05 | evidence/real-services.json（外部通道 BLOCKED） |
 | 可注入时钟，不改系统时钟 | 评委页 `judge-clock-*` | POST /demo/sessions/{id}/clock | spaces.clock_now | 只能前进；正式空间不可设 | I retention_purge_after_clock；E judge | — |
 | 签到、作品/声音归档与统计，自动得出报名/到场/未到/到场率/提醒成功/改进建议，零分母 | `archive-upload` `report-*` | POST /events/{id}/archives；GET /events/{id}/report | archives + 文件；summaries | 文件头识别：伪装文件 415、过大 413；零报名显示 “—”/分母为 0 | U report_pdf_zero_denominator、suggestions_are_data_driven；A archive_upload_sniffing、checkin_idempotent_and_report；J 24-07 | evidence/05-report.png |
-| 一页预览并导出 PDF；海报与小结中文字体、打印边界 | `report-pdf` | POST /events/{id}/report/pdf → 下载 | materials(kind=report_pdf) | 长文本自动换行，超出则拒绝渲染 | U poster_render_checks_glyphs_and_margins；E ops（pdf.js 读页数=1、文字） | evidence/05-report.png |
+| 一页预览并导出 PDF；海报与小结中文字体、打印边界 | `report-pdf` | POST /events/{id}/report/pdf → 下载 | materials(kind=report_pdf) | 长文本自动换行，超出则拒绝渲染；PDF 字距不外溢、各字重独立嵌入 | U poster_render_checks_glyphs_and_margins、poster_pdf_embeds_each_weight_as_its_own_font、report_pdf_zero_denominator；E ops（pdf.js 读页数=1、文字） | evidence/05-report.png |
 
 ## 二、系统工程
 
@@ -32,7 +32,7 @@
 | --- | --- | --- |
 | GET /health、/ready、任务状态 | system router；/ready 汇总数据库、worker 心跳、收件器、字体、大模型 | A test_health_ready_openapi |
 | 统一错误体 + requestId | errors.py + 中间件 | A test_error_envelope_and_request_id |
-| 限流 / 高成本动作额度 | ratelimit.py；演示空间大模型额度 | A test_public_registration_rules（429） |
+| 限流 / 高成本动作额度 | ratelimit.py；演示空间大模型额度 | A test_rate_limit_and_demo_quota（429 RATE_LIMITED / QUOTA_EXCEEDED） |
 | 开发与测试隔离 | dev 8124/5124/7240-7241、`.data/dev`；test 9124/6124/7242-7243、`.data/test`；pytest 临时目录 + 7244-7245 | scripts/env.sh |
 | 文件真实字节、名称、类型、哈希，重启后可查 | `X-Content-SHA256` + materials 表 | A materials_download；I restart_persistence |
 | 评审答案不注入业务算法 | 只有 `backend/app/judge/verdict.py` 读取 expected.json；业务服务不读取 | `grep -rn expected.json backend/app --include=*.py` |

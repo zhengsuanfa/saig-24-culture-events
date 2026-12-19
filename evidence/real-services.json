@@ -1,0 +1,17 @@
+[
+ {
+  "check": "LLM 策划生成",
+  "status": "BLOCKED",
+  "detail": "未配置 SAIG_BASE_URL / SAIG_API_KEY / SAIG_MODEL（.env）；配置后重跑本脚本。预计 1 次调用 ≈ 2–4k tokens"
+ },
+ {
+  "check": "外部 SMTP 测试收件箱",
+  "status": "BLOCKED",
+  "detail": "未授权：需要外部测试信箱账号（如 Mailtrap/Ethereal）并设置 SMTP_MODE=external、SMTP_ALLOW_EXTERNAL=1、SMTP_HOST/SMTP_PORT、REAL_TEST_INBOX；本地收件器已覆盖协议级验证"
+ },
+ {
+  "check": "短信供应商沙箱",
+  "status": "BLOCKED",
+  "detail": "无短信服务授权/账号；手机号通知只进入本地短信沙箱，界面与报告均标注『沙箱，非真实手机送达』"
+ }
+]

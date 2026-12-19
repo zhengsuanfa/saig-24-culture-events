@@ -1,0 +1,34 @@
+{
+ "demo_id": "demo_61fb0b0e08",
+ "event_id": "evt_d1025f79b1754e65",
+ "web": "http://127.0.0.1:5124",
+ "captured_at": "2026-12-19T01:21:12.885Z",
+ "shots": [
+  {
+   "file": "evidence/01-plan.png",
+   "url": "http://127.0.0.1:5124/manage/evt_d1025f79b1754e65/plan",
+   "note": "活动策划案（规则引擎方案、负责人、节点、设备、预算、预案、校验）"
+  },
+  {
+   "file": "evidence/02-materials.png",
+   "url": "http://127.0.0.1:5124/manage/evt_d1025f79b1754e65/materials",
+   "note": "宣传文案与活动海报（服务端渲染 PNG，二维码指向报名页）"
+  },
+  {
+   "file": "evidence/03-register.png",
+   "url": "http://127.0.0.1:5124/events/lihuangpi-ddce8b/register",
+   "note": "公众手机报名页 456×864（用途告知与明确同意）"
+  },
+  {
+   "file": "evidence/04-registrations.png",
+   "url": "http://127.0.0.1:5124/manage/evt_d1025f79b1754e65/registrations",
+   "note": "报名管理与自动提醒（脱敏名单、余位、确认/行前提醒已送达本地收件器）"
+  },
+  {
+   "file": "evidence/05-report.png",
+   "url": "http://127.0.0.1:5124/manage/evt_d1025f79b1754e65/report",
+   "note": "活动小结（报名 20、到场 18、未到 2、到场率 90%、36 段声音、改进建议）"
+  }
+ ],
+ "console_errors": []
+}

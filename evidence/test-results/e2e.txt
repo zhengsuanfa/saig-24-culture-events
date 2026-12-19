@@ -1,0 +1,18 @@
+
+Running 9 tests using 1 worker
+
+  ✓  1 e2e/judge.spec.ts:6:1 › 评委页：首屏信息 → 8 个演示动作逐个真实执行 (6.4s)
+  ✓  2 e2e/judge.spec.ts:57:1 › 评委页：单题实测与批量重测，输入/原始结果/预期/判定分开；导出 JSON (5.5s)
+  ✓  3 e2e/judge.spec.ts:80:1 › 评委页 390 / 320 宽度无横向溢出 (1.5s)
+  ✓  4 e2e/judge.spec.ts:89:1 › 评委页重置只清本次演示（需确认） (2.0s)
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+  ✓  5 e2e/ops.spec.ts:6:1 › 策划 → 宣传素材（下载海报 PNG/PDF，解码二维码）→ 报名管理 → 小结 PDF (6.7s)
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+  ✓  6 e2e/ops.spec.ts:61:1 › 改期 15:00 → 提示重新发布 → 发布后海报与报名页同步，旧提醒作废 (5.6s)
+  ✓  7 e2e/ops.spec.ts:84:1 › 未登录访问管理页跳转登录；越权活动显示无权限 (2.3s)
+  ✓  8 e2e/register.spec.ts:7:3 › 公众手机报名 /events/:slug/register › 同意校验 → 报名成功回执 → 重复被拒 → 取消 → 重新报名 (3.6s)
+  ✓  9 e2e/register.spec.ts:56:3 › 公众手机报名 /events/:slug/register › 满员与 320px 宽度可用 (2.3s)
+
+  9 passed (36.5s)

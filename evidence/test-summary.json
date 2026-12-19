@@ -1,0 +1,46 @@
+{
+ "静态交接检查": {
+  "total": 1,
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0
+ },
+ "API 契约": {
+  "total": 14,
+  "passed": 14,
+  "failed": 0,
+  "skipped": 0
+ },
+ "独立未见样本（随机种子盲测）": {
+  "total": 4,
+  "passed": 4,
+  "failed": 0,
+  "skipped": 0
+ },
+ "真实数据库集成": {
+  "total": 15,
+  "passed": 15,
+  "failed": 0,
+  "skipped": 0
+ },
+ "单元": {
+  "total": 21,
+  "passed": 21,
+  "failed": 0,
+  "skipped": 0
+ },
+ "浏览器 E2E": {
+  "total": 9,
+  "passed": 9,
+  "failed": 0,
+  "skipped": 0
+ },
+ "评委用例（HTTP 实跑）": {
+  "total": 8,
+  "passed": 7,
+  "failed": 0,
+  "skipped": 0,
+  "blocked": 0,
+  "manual": 1
+ }
+}

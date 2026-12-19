@@ -1,0 +1,36 @@
+<testsuites id="" name="" tests="9" failures="0" skipped="0" errors="0" time="36.530181000000006">
+<testsuite name="judge.spec.ts" timestamp="2026-12-19T01:25:51.122Z" hostname="" tests="4" failures="0" skipped="0" time="15.352" errors="0">
+<testcase name="评委页：首屏信息 → 8 个演示动作逐个真实执行" classname="judge.spec.ts" time="6.367">
+</testcase>
+<testcase name="评委页：单题实测与批量重测，输入/原始结果/预期/判定分开；导出 JSON" classname="judge.spec.ts" time="5.522">
+</testcase>
+<testcase name="评委页 390 / 320 宽度无横向溢出" classname="judge.spec.ts" time="1.479">
+</testcase>
+<testcase name="评委页重置只清本次演示（需确认）" classname="judge.spec.ts" time="1.984">
+</testcase>
+</testsuite>
+<testsuite name="ops.spec.ts" timestamp="2026-12-19T01:25:51.122Z" hostname="" tests="3" failures="0" skipped="0" time="14.609" errors="0">
+<testcase name="策划 → 宣传素材（下载海报 PNG/PDF，解码二维码）→ 报名管理 → 小结 PDF" classname="ops.spec.ts" time="6.652">
+<system-err>
+<![CDATA[Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+]]>
+</system-err>
+</testcase>
+<testcase name="改期 15:00 → 提示重新发布 → 发布后海报与报名页同步，旧提醒作废" classname="ops.spec.ts" time="5.64">
+<system-err>
+<![CDATA[Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+]]>
+</system-err>
+</testcase>
+<testcase name="未登录访问管理页跳转登录；越权活动显示无权限" classname="ops.spec.ts" time="2.317">
+</testcase>
+</testsuite>
+<testsuite name="register.spec.ts" timestamp="2026-12-19T01:25:51.122Z" hostname="" tests="2" failures="0" skipped="0" time="5.886" errors="0">
+<testcase name="公众手机报名 /events/:slug/register › 同意校验 → 报名成功回执 → 重复被拒 → 取消 → 重新报名" classname="register.spec.ts" time="3.633">
+</testcase>
+<testcase name="公众手机报名 /events/:slug/register › 满员与 320px 宽度可用" classname="register.spec.ts" time="2.253">
+</testcase>
+</testsuite>
+</testsuites>
