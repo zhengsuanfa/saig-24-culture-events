@@ -13,7 +13,31 @@ export type Me = {
   space: { id: string; kind: SpaceKind; name: string };
 };
 
-export type ReadyCheck = { status: 'ok' | 'unconfigured' | 'error' | 'sandbox' | 'local' | 'stale'; detail: string };
+export type ReadyCheck = { status: 'ok' | 'unconfigured' | 'error' | 'sandbox' | 'local' | 'stale'; detail: string; label?: string };
+export type LlmUsage = { calls: number; prompt_tokens: number; completion_tokens: number };
+/** Model gateway status (no secrets): 真实可用 / 未配置 / 上游故障. */
+export type LlmStatus = ReadyCheck & {
+  provider?: string;
+  model?: string | null;
+  vision_model?: string | null;
+  usage_24h?: LlmUsage;
+  last_call?: { outcome: string; http_status: number | null; purpose: string; at: string; request_id: string; latency_ms: number } | null;
+};
+/** Trace of one model generation (initial call + repairs); stored on the revision / copy. */
+export type LlmTrace = {
+  provider: string;
+  model: string;
+  calls: number;
+  prompt_tokens: number;
+  completion_tokens: number;
+  request_ids: string[];
+  upstream_request_ids: string[];
+  latency_ms: number;
+  repairs: { round: number; errors: string[] }[];
+  fallback_from?: string;
+  fallback_reason?: { code: string; message: string };
+};
+export type LlmPing = { prompt: string; reply: string; ok: boolean; provider: string; model: string; request_id: string; upstream_request_id: string; latency_ms: number; attempts: number; usage: { prompt_tokens: number; completion_tokens: number } };
 export type Ready = {
   ready: boolean;
   env: string;
@@ -23,7 +47,7 @@ export type Ready = {
     migrations: ReadyCheck;
     worker: ReadyCheck;
     mailbox: ReadyCheck; // local SMTP sink (本地收件器)
-    llm: ReadyCheck & { provider?: string; model?: string };
+    llm: LlmStatus;
     sms: ReadyCheck; // always sandbox unless authorised
     fonts: ReadyCheck;
     storage: ReadyCheck;
@@ -106,13 +130,15 @@ export type Revision = {
   created_at: string;
   plan: Plan;
   validation: { ok: boolean; errors: string[]; warnings: string[] };
+  /** model call trace for 模型生成 / 降级 revisions (requestIds, tokens, repairs) */
+  llm?: LlmTrace | null;
 };
-export type RevisionMeta = Omit<Revision, 'plan' | 'validation'> & { ok: boolean };
+export type RevisionMeta = Omit<Revision, 'plan' | 'validation' | 'llm'> & { ok: boolean };
 
 export type PlanResponse = {
   revision: Revision | null;
   revisions: RevisionMeta[];
-  engines: { rules: ReadyCheck; llm: ReadyCheck & { model?: string } };
+  engines: { rules: ReadyCheck; llm: LlmStatus };
 };
 
 export type JobStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled';
@@ -142,7 +168,9 @@ export type Material = {
 };
 export type MaterialsResponse = {
   items: Material[];
-  copy: { wechat: string; moments: string; source: string; edited: boolean };
+  copy: { wechat: string; moments: string; source: string; engine?: 'rules' | 'llm' | 'manual'; edited: boolean; llm?: LlmTrace | null };
+  /** latest poster/QR (re)generation job — a failure here is shown instead of an endless "regenerating" */
+  last_job?: { id: string; status: string; error: { code: string; message: string } | null; created_at: string } | null;
   stale: boolean;
   register_url: string;
 };

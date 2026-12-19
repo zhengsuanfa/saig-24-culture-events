@@ -156,6 +156,12 @@ class PlanModel(BaseModel):
 class PlanGenerateIn(Strict):
     engine: str = Field(pattern=r"^(rules|llm)$")
     instructions: str = Field(default="", max_length=500)
+    fallback_rules: bool = Field(default=False, description="模型失败时显式降级为规则引擎（版本上标注『模型失败后降级』）")
+
+
+class CopyGenerateIn(Strict):
+    engine: str = Field(default="llm", pattern=r"^llm$")
+    instructions: str = Field(default="", max_length=300)
 
 
 class PlanSaveIn(Strict):

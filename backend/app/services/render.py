@@ -136,19 +136,28 @@ def poster_scene(info: dict) -> List[Op]:
     vx = cx - ow / 2 - 44
     ops += [("circle", vx, 118, 28, TEAL, None, 0), ("circle", vx, 118, 17, None, PAPER, 2), ("circle", vx, 118, 6, PAPER, None, 0)]
     ops.append(("text", cx, 136, org, "serif_semi", osz, TEAL_DARK, "m", 0))
-    # title
+    # title: one line when it fits at a readable size, otherwise two lines (broken at a separator)
     t = info["title_main"]
-    tsz = fit_size(t, "serif_black", 168, W - 2 * SAFE - 120, 60)
-    ops.append(("text", W / 2, 330, t, "serif_black", tsz, INK, "m", 0))
-    tw = text_width(t, "serif_black", tsz)
+    tmax = W - 2 * SAFE - 120
+    tsz = fit_size(t, "serif_black", 168, tmax, 60)
+    if text_width(t, "serif_black", 96) <= tmax or text_width(t, "serif_black", tsz) <= tmax and tsz >= 96:
+        lines, ys = [t], [330]
+    else:
+        lines = split_title_lines(t)
+        tsz = min(fit_size(ln, "serif_black", 88, tmax, 56) for ln in lines)
+        ys = [176 + tsz, 176 + tsz + round(tsz * 1.14)]
+    for ln, ty in zip(lines, ys):
+        ops.append(("text", W / 2, ty, ln, "serif_black", tsz, INK, "m", 0))
+    tw = text_width(lines[-1], "serif_black", tsz)
     x0 = W / 2 - tw / 2
-    pts = [(x0 - 10 + i * (tw * 0.42) / 20, 368 - 14 * math.sin(math.pi * i / 20)) for i in range(21)]
+    sy = 368 if len(lines) == 1 else ys[-1] + 30
+    pts = [(x0 - 10 + i * (tw * 0.42) / 20, sy - 14 * math.sin(math.pi * i / 20)) for i in range(21)]
     ops.append(("poly", pts, ORANGE, 7))
     sub = info.get("title_sub") or ""
     if sub:
-        ssz = fit_size(sub, "serif_semi", 58, W - 2 * SAFE - 260, 28, 0.3)
+        ssz = fit_size(sub, "serif_semi", 58 if len(lines) == 1 else 46, W - 2 * SAFE - 260, 28, 0.3)
         sw = text_width(sub, "serif_semi", ssz, ssz * 0.3)
-        ops.append(("text", W / 2, 452, sub, "serif_semi", ssz, "#1F4A43", "m", ssz * 0.3))
+        ops.append(("text", W / 2, 452 if len(lines) == 1 else 466, sub, "serif_semi", ssz, "#1F4A43", "m", ssz * 0.3))
         ops += [("line", W / 2 - sw / 2 - 90, 434, W / 2 - sw / 2 - 30, 434, "#1F4A43", 2),
                 ("line", W / 2 + sw / 2 + 30, 434, W / 2 + sw / 2 + 90, 434, "#1F4A43", 2)]
     # illustration or generated sound-wave art
@@ -195,6 +204,25 @@ def poster_scene(info: dict) -> List[Op]:
     foot = info.get("footer", "主办：墨以文化 · 武汉市江岸区")
     ops.append(("text", W / 2, 1662, foot, "sans", 26, MUTED, "m", 0))
     return ops
+
+
+TITLE_BREAKS = "·•｜|—-：: "
+
+
+def split_title_lines(t: str) -> List[str]:
+    """Two poster title lines: break at the separator closest to the middle (dropping it), else after a
+    closing quote/bracket, else in the middle. Never splits inside a quoted phrase when avoidable."""
+    mid = len(t) / 2
+    cands = [i for i, ch in enumerate(t) if ch in TITLE_BREAKS and 0 < i < len(t) - 1]
+    if cands:
+        i = min(cands, key=lambda k: abs(k - mid))
+        return [t[:i].strip(), t[i + 1:].strip()]
+    closers = [i + 1 for i, ch in enumerate(t) if ch in "”」』）)》" and 1 < i + 1 < len(t)]
+    if closers:
+        i = min(closers, key=lambda k: abs(k - mid))
+        return [t[:i], t[i:]]
+    i = int(round(mid))
+    return [t[:i], t[i:]]
 
 
 def icon_ops(kind: str, x: float, y: float) -> List[Op]:

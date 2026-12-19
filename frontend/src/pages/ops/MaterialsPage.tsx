@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, ApiError, blobUrl, download, waitJob } from '../../api/client';
 import type { Job, Material } from '../../api/types';
 import { Icon } from '../../components/Icon';
+import { LlmTraceLine } from '../../components/Llm';
 import { Brush } from '../../components/Logo';
 import type { IconName } from '../../components/Icon';
 import { useToast } from '../../components/Toast';
@@ -13,7 +14,6 @@ import { JOB_LABEL, jobPct } from '../../lib/jobs';
 import type { DownloadInfo } from '../../lib/jobs';
 
 type Channel = 'wechat' | 'moments';
-const SOURCE_LABEL: Record<string, string> = { rules: '规则模板生成', llm: '大模型生成', manual: '人工编辑' };
 
 export function MaterialsPage() {
   const { event } = useEventCtx();
@@ -44,10 +44,11 @@ export function MaterialsPage() {
   useEffect(() => setPollUntil(Date.now() + 60000), [event.schedule_version, event.published_version]);
   // Published but the poster still shows the previous schedule: the background regeneration
   // is pending. Don't offer the outdated files for download during that window.
-  const regenerating = stale && !event.needs_republish && event.status !== 'draft' && Date.now() < pollUntil;
+  const bgFailed = data?.last_job?.status === 'failed' ? data.last_job : null;
+  const regenerating = stale && !bgFailed && !event.needs_republish && event.status !== 'draft' && Date.now() < pollUntil;
   useInterval(() => {
     if (Date.now() < pollUntil && !gen.busy) st.reload();
-  }, stale && !event.needs_republish ? 3000 : null);
+  }, stale && !bgFailed && !event.needs_republish ? 3000 : null);
 
   const insert = (text: string) => {
     const ta = taRef.current;
@@ -73,6 +74,24 @@ export function MaterialsPage() {
       toast.err(e, '保存文案');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const llmSt = useLoad(() => api.llmStatus(), []);
+  const [ai, setAi] = useState<{ busy: boolean; job: Job | null; error: ApiError | null }>({ busy: false, job: null, error: null });
+  const aiCopy = async () => {
+    if (dirty && !window.confirm('当前文案有未保存的修改，模型生成会覆盖页面上的草稿。继续？')) return;
+    setAi({ busy: true, job: null, error: null });
+    try {
+      const j0 = await api.generateCopy(event.id);
+      setAi((a) => ({ ...a, job: j0 }));
+      await waitJob(j0.id, (jj) => setAi((a) => ({ ...a, job: jj })), undefined, 150000);
+      st.reload();
+      setEditing(false);
+      toast.ok('模型文案已生成并通过一致性核对');
+      setAi({ busy: false, job: null, error: null });
+    } catch (e) {
+      setAi({ busy: false, job: null, error: toApiError(e) });
     }
   };
 
@@ -189,15 +208,33 @@ export function MaterialsPage() {
           </div>
         </div>
         {data ? (
-          <p className="field__hint mt-8">
-            来源：{SOURCE_LABEL[data.copy.source] || data.copy.source}
-            {data.copy.edited ? '（已人工修改）' : ''} · 预览按文案文本排版；时间、地点等以活动数据为准，与海报、报名页一致。
-          </p>
+          <div className="mt-8">
+            <p className="field__hint" data-testid="copy-source" data-engine={data.copy.engine || 'rules'}>
+              来源：{data.copy.engine === 'llm' ? <span className="ai-badge">AI 生成</span> : null} {data.copy.source}
+              {data.copy.edited ? '（已人工修改）' : ''} · 预览按文案文本排版；时间、地点等以活动数据为准，与海报、报名页一致。
+            </p>
+            {data.copy.engine === 'llm' ? <LlmTraceLine trace={data.copy.llm} /> : null}
+          </div>
         ) : null}
-        <div aria-live="polite">{gen.error ? <ErrorBanner error={gen.error} onRetry={regenerate} title="重新生成失败" /> : null}</div>
+        <div aria-live="polite">
+          {gen.error ? <ErrorBanner error={gen.error} onRetry={regenerate} title="重新生成失败" /> : null}
+          {ai.error ? <ErrorBanner error={ai.error} onRetry={aiCopy} title="模型生成文案失败（未改动现有文案）" /> : null}
+        </div>
         <div className="row mt-16" style={{ gap: 16 }}>
           <Button size="lg" icon="refresh" className="grow" onClick={regenerate} busy={gen.busy} data-testid="materials-regenerate">
             {gen.busy ? (gen.job ? `${JOB_LABEL[gen.job.status] || '生成中'} ${Math.round(jobPct(gen.job))}%` : '提交中…') : '重新生成'}
+          </Button>
+          <Button
+            size="lg"
+            icon="sparkle"
+            className="grow"
+            onClick={aiCopy}
+            busy={ai.busy}
+            disabled={!llmSt.data || llmSt.data.status === 'unconfigured' || gen.busy}
+            title={llmSt.data?.status === 'unconfigured' ? '大模型未配置，只能用规则模板' : '用模型写公众号与朋友圈文案（服务端逐项核对时间、地点、费用、名额与报名链接）'}
+            data-testid="copy-ai-generate"
+          >
+            {ai.busy ? (ai.job ? `模型生成中 ${Math.round(jobPct(ai.job))}%` : '提交中…') : '用模型写文案'}
           </Button>
           <Button size="lg" variant="primary" icon="link" className="grow" onClick={() => copy(registerUrl, '报名链接')} data-testid="copy-register-link">
             复制报名链接
@@ -264,6 +301,15 @@ export function MaterialsPage() {
           </Menu>
         </div>
 
+        {bgFailed ? (
+          <div className="banner banner--error" role="alert" style={{ marginBottom: 12 }} data-testid="poster-job-failed">
+            <Icon name="alert" size={20} />
+            <div className="banner__body">
+              <div className="banner__title">海报生成未通过排版检查（{bgFailed.error?.code || '失败'}）</div>
+              {bgFailed.error?.message || '后台任务失败'}。没有生成不合格的海报；请调整标题或文字后点「重新生成」。
+            </div>
+          </div>
+        ) : null}
         {stale ? (
           <div className="banner banner--orange" role="alert" style={{ marginBottom: 12 }} data-testid="poster-stale">
             <Icon name="alert" size={20} />

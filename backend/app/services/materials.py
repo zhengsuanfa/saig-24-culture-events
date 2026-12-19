@@ -67,6 +67,53 @@ def copy_missing(ev: Event, view: dict, text: str, channel: str) -> list:
     return [k for k, v in facts.items() if v not in text]
 
 
+def llm_copy_validator(ev: Event, view: dict):
+    """Model copy must state every fact verbatim, carry the register link and the purpose notice, and
+    must not contradict fee/date or include contact data. Errors are sent back for repair."""
+    from . import llm, planner
+    url = register_url(ev.slug)
+    st = local(view["start_at"], ev.timezone)
+
+    def validate(raw):
+        if not isinstance(raw, dict) or not all(isinstance(raw.get(k), str) and raw.get(k).strip() for k in ("wechat", "moments")):
+            return None, ["必须输出 {\"wechat\": string, \"moments\": string}"]
+        out = {"wechat": raw["wechat"].strip(), "moments": raw["moments"].strip()}
+        errs = []
+        names = {"date": "日期", "time": "开始时间", "location": "地点", "capacity": "名额", "fee": "费用"}
+        facts = copy_facts(ev, view)
+        for ch, label in (("wechat", "公众号"), ("moments", "朋友圈")):
+            text = out[ch]
+            miss = copy_missing(ev, view, text, ch)
+            errs += [f"{label}文案缺少{names[k]}「{facts[k]}」（须原样出现）" for k in miss]
+            if url not in text:
+                errs.append(f"{label}文案缺少报名链接 {url}")
+            if llm.EMAIL_RE.search(text) or llm.MOBILE_RE.search(text):
+                errs.append(f"{label}文案出现了手机号或邮箱")
+            if view["fee_cents"] == 0 and ("收费" in text or planner.FEE_RE.search(text)):
+                errs.append(f"{label}文案写了收费，活动免费")
+            if view["fee_cents"] > 0 and "免费" in text:
+                errs.append(f"{label}文案写了免费，活动收费 {fee_text(view['fee_cents'])}")
+            for m, d in planner.DATE_MD_RE.findall(text):
+                if (int(m), int(d)) != (st.month, st.day):
+                    errs.append(f"{label}文案出现了不一致的日期 {m}月{d}日")
+        if not 150 <= len(out["wechat"]) <= 1500:
+            errs.append(f"公众号文案长度 {len(out['wechat'])} 字，应在 150–1500 字")
+        if not 30 <= len(out["moments"]) <= 240:
+            errs.append(f"朋友圈文案长度 {len(out['moments'])} 字，应在 30–240 字")
+        if "仅用于本次活动" not in out["wechat"]:
+            errs.append("公众号文案缺少用途告知「报名信息仅用于本次活动签到与通知」")
+        return out, errs
+    return validate
+
+
+def copy_label(ev: Event) -> str:
+    if ev.copy_edited:
+        return "人工编辑"
+    if ev.copy_source == "llm":
+        return f"模型生成 · {(ev.copy_meta or {}).get('model') or '大模型'}"
+    return "规则模板（离线，非大模型）"
+
+
 def poster_info(ev: Event, view: dict) -> dict:
     main, sub = split_title(view["title"], view["subtitle"])
     fee = fee_text(view["fee_cents"])
@@ -123,11 +170,12 @@ def save_rendered(db: Session, ev: Event, out: dict, now: datetime) -> dict:
     pdf = store_file(db, ev, "poster_pdf", out["pdf"], f"{base}-poster.pdf", out["fields_hash"], meta, now)
     qr = store_file(db, ev, "qr_png", out["qr"], f"{base}-qr.png", out["fields_hash"], {"register_url": out["info"]["register_url"]}, now)
     view = draft_view(ev)
-    keep = ev.copy_edited and ev.copy_wechat and not copy_missing(ev, view, ev.copy_wechat, "wechat") \
+    keep = (ev.copy_edited or ev.copy_source == "llm") and ev.copy_wechat and not copy_missing(ev, view, ev.copy_wechat, "wechat") \
         and not copy_missing(ev, view, ev.copy_moments, "moments")
-    if not keep:  # edited copy that no longer matches time/place/fee/capacity is regenerated
+    if not keep:  # edited/model copy that no longer matches time/place/fee/capacity is regenerated (labelled rules)
         ev.copy_wechat = out["copy"]["wechat"]
         ev.copy_moments = out["copy"]["moments"]
         ev.copy_source = "rules"
         ev.copy_edited = False
+        ev.copy_meta = None
     return {"poster_png": png.id, "poster_pdf": pdf.id, "qr_png": qr.id}

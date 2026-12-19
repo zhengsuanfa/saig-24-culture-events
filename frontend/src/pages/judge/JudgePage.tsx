@@ -5,6 +5,7 @@ import { api } from '../../api/client';
 import type { DemoSession, ReadyCheck } from '../../api/types';
 import heroArt from '../../assets/illustrations/hero-street.png';
 import { Icon } from '../../components/Icon';
+import { LlmPingButton, LlmStatusTag } from '../../components/Llm';
 import { Brush, Logo } from '../../components/Logo';
 import { useToast } from '../../components/Toast';
 import { Button, ErrorBanner, Skeleton } from '../../components/ui';
@@ -189,17 +190,26 @@ export function JudgePage() {
                     <li key={k}>
                       <span className={`jdot ${dotClass(v.status)}`} aria-hidden="true" />
                       <b>{CHECK_LABEL[k] || k}</b>
-                      <span className="tag">{STATUS_TEXT[v.status] || v.status}</span>
+                      {k === 'llm' ? <LlmStatusTag st={ready.data!.checks.llm} /> : <span className="tag">{STATUS_TEXT[v.status] || v.status}</span>}
                       <span className="jstatus__detail" title={v.detail}>
+                        {k === 'llm' && ready.data!.checks.llm.model ? `${ready.data!.checks.llm.model} · ` : ''}
                         {v.detail}
-                        {k === 'llm' && (v as ReadyCheck & { model?: string }).model ? ` · ${(v as ReadyCheck & { model?: string }).model}` : ''}
+                        {k === 'llm' && ready.data!.checks.llm.usage_24h
+                          ? ` · 24 小时 ${ready.data!.checks.llm.usage_24h.calls} 次调用 / ${ready.data!.checks.llm.usage_24h.prompt_tokens + ready.data!.checks.llm.usage_24h.completion_tokens} tokens`
+                          : ''}
                       </span>
                     </li>
                   ))}
                 </ul>
                 <p className="field__hint mt-8">
                   环境 {ready.data.env} · 版本 {ready.data.version} · {ready.data.ready ? '就绪' : '未就绪'}。绿=真实可用，琥珀=本地收件器/沙箱（非真实送达），灰=未配置。
+                  方案与文案的来源（模型生成 / 规则引擎）在产品内逐版标注。
                 </p>
+                {demo && ready.data.checks.llm.status !== 'unconfigured' ? (
+                  <div className="mt-8" data-testid="judge-llm-ping">
+                    <LlmPingButton />
+                  </div>
+                ) : null}
               </>
             ) : null}
           </section>

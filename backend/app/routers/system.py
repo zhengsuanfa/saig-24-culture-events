@@ -50,7 +50,7 @@ def ready(db: Session = Depends(get_db)):
         checks["worker"] = {"status": "error" if not hb else "stale", "detail": "worker 未运行或心跳超时" + (f"（最后 {iso(hb.beat_at)}）" if hb else "")}
     ok, detail = providers.sink_health()
     checks["mailbox"] = {"status": "local" if ok else "error", "detail": detail}
-    checks["llm"] = llm.status()
+    checks["llm"] = llm.status(db=db)
     checks["sms"] = {"status": "sandbox", "detail": "无短信授权：手机号通知走本地短信沙箱，不会发到真实手机"}
     fok, fdetail = fonts_ready()
     checks["fonts"] = {"status": "ok" if fok else "error", "detail": fdetail}
@@ -95,3 +95,20 @@ def clock(p: Principal = Depends(principal)):
 @router.get("/jobs/{job_id}", tags=["jobs"], summary="Job status")
 def job(job_id: str, p: Principal = Depends(principal), db: Session = Depends(get_db)):
     return jobsvc.serialize_job(jobsvc.get_job(db, p.space.id, job_id))
+
+
+@router.get("/llm/status", tags=["system"], summary="Model gateway status: 真实可用 / 未配置 / 上游故障 (+ 24 h usage, no secrets)")
+def llm_status(db: Session = Depends(get_db)):
+    return llm.status(db=db)
+
+
+@router.post("/llm/ping", tags=["system"], summary="Real round trip browser → backend → model: '只回复 SAIG OK' (organizer/demo token)")
+def llm_ping(p: Principal = Depends(principal), db: Session = Depends(get_db)):
+    st = llm.status(probe=False, db=db)
+    if st["status"] == "unconfigured":
+        from ..errors import Unconfigured
+        raise Unconfigured(st["detail"], code="UNCONFIGURED")
+    check(f"llm-ping:{p.space.id}", 5 if p.space.kind == "demo" else 30, 3600)
+    space_id = p.space.id
+    db.commit()  # release the request transaction: the call log is written in its own short transaction
+    return llm.ping(space_id=space_id)

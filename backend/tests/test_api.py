@@ -224,8 +224,24 @@ def test_rate_limit_and_demo_quota(client, demo, monkeypatch):
     h = {"Authorization": f"Bearer {demo['token']}"}
     r = client.post(f"/api/v1/events/{demo['event_id']}/plan", json={"engine": "llm"}, headers=h)
     assert r.status_code == 503 and r.json()["error"]["code"] == "UNCONFIGURED"
-    monkeypatch.setattr(llm, "status", lambda: {"status": "configured", "detail": "test", "model": "x"})
+    monkeypatch.setattr(llm, "status", lambda **kw: {"status": "configured", "detail": "test", "model": "x"})
     with session_scope() as db:
         assert db.get(Space, demo["demo_id"]).kind == "demo"
     r = client.post(f"/api/v1/events/{demo['event_id']}/plan", json={"engine": "llm"}, headers=h)
     assert r.status_code == 429 and r.json()["error"]["code"] == "QUOTA_EXCEEDED"
+
+
+def test_failed_poster_job_is_reported_not_left_regenerating(client, demo):
+    """A title that cannot be laid out fails the materials job explicitly; the materials API exposes it."""
+    from conftest import worker_drain
+    h = demo["h"]
+    r = client.post(f"{V}/events", json={"title": "超" * 60, "start_at": "2027-01-16T18:30:00+08:00", "end_at": "2027-01-16T20:30:00+08:00",
+                                         "location": "江岸区测试活动室", "fee_cents": 0, "capacity": 10}, headers=h)
+    assert r.status_code == 201, r.text
+    eid = r.json()["id"]
+    j = client.post(f"{V}/events/{eid}/materials", headers=h).json()
+    worker_drain(3)
+    assert client.get(f"{V}/jobs/{j['id']}", headers=h).json()["status"] == "failed"
+    m = client.get(f"{V}/events/{eid}/materials", headers=h).json()
+    assert m["last_job"]["status"] == "failed" and m["last_job"]["error"]["code"] == "RENDER_CHECK_FAILED"
+    assert not [i for i in m["items"] if i["kind"] == "poster_png"]

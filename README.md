@@ -61,7 +61,7 @@ backend/.venv/bin/python scripts/live_clock_check.py --base http://127.0.0.1:812
 scripts/test-real.sh
 ```
 
-真实外部服务补测（大模型网关、外部 SMTP 测试收件箱、短信沙箱）。未配置/未授权时逐项输出 BLOCKED 与所需变量，不会伪造结果。
+真实外部服务补测（**会产生模型调用费用**，需开发栈在运行）：SAIG 连通、两个新主题的模型策划案与文案（服务端黑盒 + Playwright 浏览器真实链路），打印本次调用次数与 tokens；外部 SMTP 测试收件箱、短信沙箱未授权时逐项输出 BLOCKED 与所需变量，不会伪造结果。
 
 ```bash
 scripts/reset-demo.sh test --wipe
@@ -80,10 +80,40 @@ scripts/reset-demo.sh test --wipe
 
 | 能力 | 当前实现 | 状态标识 | 环境变量 | 真实联调方式 |
 | --- | --- | --- | --- | --- |
-| 策划方案生成 | 规则引擎（离线，非大模型）：按名额、设备、时段、预算推导分组、节点、设备、预算、预案；同一结构化校验 | 界面与方案上标「规则引擎」 | — | — |
-| 大模型生成（可选） | 服务端 OpenAI 兼容适配器，输出过同一校验；未配置时 503 UNCONFIGURED，**不回退模板冒充** | /ready 与界面显示「未配置 / 已配置」 | `SAIG_BASE_URL` `SAIG_API_KEY` `SAIG_MODEL` | 写入 `.env` 后运行 `scripts/test-real.sh` |
+| 策划案 / 文案：模型生成 | SAIG 模型网关（OpenAI 兼容，已授权，默认 `qwen4-max`）：JSON 模式 + 服务端结构与一致性校验 + 有上限的多轮修复，详见下节 | /ready、/judge、生成对话框：「真实可用 / 未配置 / 上游故障」；版本与文案标「模型生成 · 模型名」「AI 生成」 | `SAIG_BASE_URL` `SAIG_API_KEY` `SAIG_MODEL`（可选 `SAIG_VISION_MODEL` 等） | `scripts/test-real.sh`（会产生调用费用） |
+| 策划案 / 文案：规则引擎（降级） | 离线规则引擎：按名额、设备、时段、预算推导分组、节点、设备、预算、预案；文案按模板拼装；与模型输出走同一校验 | 标「规则引擎（离线，非大模型）」；模型失败后显式降级时标「规则引擎（模型失败后降级）」 | — | — |
 | 邮件通知 | 项目内本地 SMTP 收件器（aiosmtpd），提供 250 接受与回执拉取 | 「本地收件器（沙箱）」 | `SMTP_MODE=local-sink` `SMTP_HOST` `SMTP_PORT` `MAILBOX_API` | 外部测试信箱需授权：`SMTP_MODE=external` `SMTP_ALLOW_EXTERNAL=1` + `REAL_TEST_INBOX`；`.invalid`/`example.*` 等保留域名永远只进本地 |
 | 短信通知 | 本地短信沙箱（收件器的 /api/sms） | 「短信沙箱，非真实手机送达」 | — | 无短信供应商授权，未接入 |
+
+### SAIG 大模型接入
+
+**调用链**：浏览器只调本应用后端（`/api/v1`）→ 后端统一模型服务 `backend/app/services/llm.py` → SAIG 网关 `/chat/completions`。密钥只在服务端读取（`.env`，git 忽略；环境变量为空时 `scripts/env.sh` 静默尝试本机钥匙串，失败即「未配置」），不进前端、日志、截图、报告或提交。
+
+**统一模型服务**（所有调用都经过它）：
+
+- 配置集中在 `backend/app/config.py`；支持自定义 system prompt 与多轮 `messages`；需要图片理解时传 `images=`，自动改用 `SAIG_VISION_MODEL`（未配置则明确报 `UNCONFIGURED`，本题当前没有用到图片理解）。
+- 超时 `SAIG_TIMEOUT`（连接 `SAIG_CONNECT_TIMEOUT`）、进程内并发上限 `SAIG_MAX_CONCURRENCY`、跨进程限流 `SAIG_RATE_PER_MIN`（按 `llm_calls` 表计数）、演示空间额度 `DEMO_LLM_QUOTA`。
+- 错误分类：401/403 → `UPSTREAM_AUTH`，**不重试**；429 → 按 Retry-After / 指数退避重试；5xx、超时、连接失败 → 退避重试；其他 4xx → `UPSTREAM_REJECTED` 不重试；重试上限 `SAIG_MAX_RETRIES`。
+- 每次 HTTP 尝试写一行 `llm_calls`：用途、模型、结果分类、HTTP 状态、我方 requestId（同时作为 `X-Request-ID` 发给网关）、网关 request id、耗时、prompt/completion tokens；**不存提示词和回复正文，不存密钥**。日志同样只有这些字段。
+- 结构化输出：实测该网关 `response_format: json_object` 返回干净 JSON，`json_schema` 被接受但不强制（会回代码块和解释文字），因此用 JSON 模式 + 服务端 pydantic 结构校验 + 业务一致性校验；不通过就把问题清单作为下一轮对话发回模型修复，最多 `SAIG_MAX_REPAIRS` 次；输出被 `max_tokens` 截断时识别 `finish_reason=length`，不回传残缺正文，要求精简重出。仍不通过 → 任务失败 `LLM_INVALID_OUTPUT`，不保存任何结果；只有用户勾选「模型失败时改用规则引擎」才降级，并在版本上标注原因。
+- 红线：发往模型的只有活动设置（标题、主题、日期、地点、费用、名额、预算、设备、负责人名单）；发送前扫描手机号/邮箱/身份证号，命中即 `PII_BLOCKED` 拦截。报名人信息从不进入任何提示词（有测试逐条核对 20 条报名的称呼与联系方式）。
+
+**本题怎么用**：
+
+- 策划案：`POST /events/{id}/plan {"engine":"llm"}`。模型必须回显 `facts`（日期、起止时间、地点、费用、名额）并与活动设置逐项比对；负责人只能来自名单；分组覆盖名额、节点按时间且落在时段内、签到节点等于签到时间、预算不超上限、雨天与安全预案非空、概要里的日期/名额/费用与设置一致。`checks` 由服务端计算，不采信模型自填。生成后可编辑、另存版本、恢复旧版、复制为新题。
+- 宣传文案：`POST /events/{id}/copy`。公众号与朋友圈两段都必须原样包含日期、开始时间、地点、名额、费用和报名链接，不得出现联系方式、不得与费用/日期矛盾，公众号须有用途告知；改期后旧文案不再一致，重新生成素材时自动换回规则模板并标注来源。
+- 海报：仍由服务端确定性排版（标题、日期、二维码不交给模型）；底图使用本仓库设计交接图裁切的插画，本次**未**接入图像模型生成底图。
+- 连通测试：生成对话框与 /judge 状态卡上的「真实连通测试」→ `POST /llm/ping`，提示词「只回复 SAIG OK」。
+
+**切换模型**：修改服务端 `.env` 的 `SAIG_MODEL`（网关 `/models` 当前列出 qwen4-max、qwen3.8-max、deepseek-v4-pro、glm-5.4、kimi-k3.1-pro 等），重启后端与 worker（`scripts/stop.sh && scripts/start.sh`）；/ready 会用 `/models`（不耗 token）核对模型名是否存在，不存在显示「上游故障」。
+
+**线上环境变量（只写名）**：`SAIG_BASE_URL` `SAIG_API_KEY` `SAIG_MODEL`，可选 `SAIG_VISION_MODEL` `SAIG_TIMEOUT` `SAIG_CONNECT_TIMEOUT` `SAIG_MAX_CONCURRENCY` `SAIG_MAX_RETRIES` `SAIG_MAX_REPAIRS` `SAIG_RATE_PER_MIN` `SAIG_MAX_TOKENS` `DEMO_LLM_QUOTA`。
+
+**测试分层**：`scripts/test-all.sh` 的测试配置强制清空 `SAIG_*`，默认全量测试**不调用付费接口**；模型服务的分类、重试、修复、截断、降级、红线由 `backend/tests/test_llm.py` 用仅测试环境注入的本地假网关（`httpx.MockTransport`）覆盖。真实联调只在 `scripts/test-real.sh`（开发栈），结果见下方与 [evidence/saig-real/](evidence/saig-real/)。
+
+SAIG_REAL_RESULTS_PLACEHOLDER
+
+**本次接入改动的文件**：`backend/app/services/llm.py`（重写为统一模型服务）、`backend/app/services/planner.py`（一致性校验、模型校验器）、`backend/app/services/materials.py`（文案校验、来源标注）、`backend/app/services/jobs.py`（模型策划/文案任务、降级、长租约）、`backend/app/routers/{events,system}.py`（`/copy`、`/llm/status`、`/llm/ping`）、`backend/app/{config,models,schemas,errors}.py`、迁移 `backend/migrations/versions/0002_llm_calls.py`、`backend/tests/test_llm.py`、`frontend/src/components/Llm.tsx`、`frontend/src/styles/llm.css`、`frontend/src/pages/ops/{PlanParts,PlanPage,MaterialsPage}.tsx`、`frontend/src/pages/judge/JudgePage.tsx`、`frontend/src/api/{client,types}.ts`、`frontend/e2e-real/saig-real.spec.ts`、`frontend/playwright.real.config.ts`、`scripts/{env.sh,test-real.sh,real_services.py}`、`.env.example`、`docs/API.md`。
 
 ### 依赖与许可
 

@@ -10,9 +10,21 @@ if [ "$PROFILE" = "test" ]; then
   export DATA_DIR="$ROOT/.data/test" BACKEND_URL=http://127.0.0.1:9124 ORGANIZER_PASSWORD="${TEST_ORGANIZER_PASSWORD:-test-organizer-pass}"
   export SAIG24_SKIP_DOTENV=1 SMTP_MODE=local-sink SMTP_HOST=127.0.0.1 BACKOFF_BASE_SECONDS=1 WORKER_POLL_SECONDS=0.3
   export DEMO_RATE_PER_HOUR=1000 DEMO_RATE_PER_IP_HOUR=1000 REGISTER_RATE_PER_MIN=1000
+  # the default test run never calls the paid model gateway (real calls: scripts/test-real.sh on dev)
+  export SAIG_BASE_URL= SAIG_API_KEY= SAIG_MODEL=
 else
   export APP_ENV=dev API_PORT=8124 FRONTEND_PORT=5124 SINK_SMTP_PORT=7240 SINK_HTTP_PORT=7241
   export DATA_DIR="$ROOT/.data/dev" BACKEND_URL=http://127.0.0.1:8124
 fi
 RUN="$ROOT/.run/$PROFILE"
 mkdir -p "$RUN"
+# Model gateway key fallback (dev only): if neither the environment nor .env has SAIG_API_KEY, try the
+# login keychain item silently; failure simply leaves the gateway "未配置". Never echoed or logged.
+if [ "$PROFILE" != "test" ] && [ -z "${SAIG_API_KEY:-}" ] && ! grep -qs '^SAIG_API_KEY=..*' "$ROOT/.env"; then
+  { _saig_x=$-; set +x; } 2>/dev/null
+  _saig_k="$(security find-generic-password -s SAIG-2026-Claude-Code -a qidu -w 2>/dev/null || true)"
+  if [ -n "$_saig_k" ]; then export SAIG_API_KEY="$_saig_k"; fi
+  unset _saig_k
+  case $_saig_x in *x*) set -x ;; esac
+  unset _saig_x
+fi

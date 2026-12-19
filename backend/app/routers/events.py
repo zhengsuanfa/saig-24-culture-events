@@ -13,7 +13,7 @@ from ..db import get_db
 from ..deps import Principal, principal
 from ..errors import Conflict, NotFound, ValidationFailed
 from ..models import AuditLog, Event, Material, MessageOutbox, Revision, Task
-from ..schemas import CopyIn, EventIn, EventPatch, PlanGenerateIn, PlanSaveIn, PrepToggleIn
+from ..schemas import CopyGenerateIn, CopyIn, EventIn, EventPatch, PlanGenerateIn, PlanSaveIn, PrepToggleIn
 from ..services import jobs as jobsvc
 from ..services import llm, materials, notify, planner
 from ..services.events import (create_event, fields_hash, get_event, pending_changes, schedule_changed, serialize_event,
@@ -139,7 +139,7 @@ def serialize_revision(rev: Revision, full: bool = True, tasks: Optional[dict] =
         plan = dict(rev.plan)
         if tasks is not None:
             plan["prep"] = [dict(pr, done=tasks.get(pr["id"], pr["done"])) for pr in plan["prep"]]
-        out.update(plan=plan, validation=rev.validation)
+        out.update(plan=plan, validation=rev.validation, llm=rev.meta)
     else:
         out["ok"] = bool(rev.validation.get("ok"))
     return out
@@ -168,19 +168,20 @@ def get_plan(event_id: str, p: Principal = Depends(principal), db: Session = Dep
             cur["plan"]["checks"] = plan_now["checks"]
         cur["validation"] = live
     return {"revision": cur, "revisions": [serialize_revision(r, full=False) for r in revs],
-            "engines": {"rules": {"status": "ok", "detail": "规则引擎（离线，非大模型），按名额/设备/时段/预算计算"}, "llm": llm.status()}}
+            "engines": {"rules": {"status": "ok", "detail": "规则引擎（离线，非大模型），按名额/设备/时段/预算计算"}, "llm": llm.status(db=db)}}
 
 
 @router.post("/events/{event_id}/plan", status_code=202, summary="Generate a plan (async job). engine=rules|llm")
 def generate_plan(event_id: str, body: PlanGenerateIn, request: Request, p: Principal = Depends(principal), db: Session = Depends(get_db)):
     ev = get_event(db, p.space.id, event_id)
     if body.engine == "llm":
-        st = llm.status()
+        st = llm.status(probe=False, db=db)
         if st["status"] == "unconfigured":
             from ..errors import Unconfigured
             raise Unconfigured(st["detail"] + "；可先使用规则引擎", code="UNCONFIGURED")
         jobsvc.check_llm_quota(db, p.space)
-    job = jobsvc.create_job(db, p.space.id, ev.id, "plan.generate", {"engine": body.engine, "instructions": body.instructions})
+    job = jobsvc.create_job(db, p.space.id, ev.id, "plan.generate", {"engine": body.engine, "instructions": body.instructions,
+                                                                   "fallback_rules": body.fallback_rules})
     audit(db, p, ev, "plan.generate", body.engine, request)
     db.commit()
     return jobsvc.serialize_job(job)
@@ -243,10 +244,27 @@ def materials_payload(db: Session, ev: Event) -> dict:
         if m:
             items.append(materials.serialize_material(m, cur))
     stale = any(i["stale"] for i in items) or not any(i["kind"] == "poster_png" for i in items)
-    return {"items": items, "copy": {"wechat": ev.copy_wechat, "moments": ev.copy_moments,
-                                     "source": "人工编辑" if ev.copy_edited else ("规则模板（离线，非大模型）" if ev.copy_source == "rules" else ev.copy_source),
-                                     "edited": ev.copy_edited},
+    from ..models import Job
+    lj = db.scalar(select(Job).where(Job.event_id == ev.id, Job.kind == "materials.generate").order_by(Job.created_at.desc()).limit(1))
+    last_job = {"id": lj.id, "status": lj.status, "error": lj.error, "created_at": iso(lj.created_at)} if lj else None
+    return {"items": items, "last_job": last_job, "copy": {"wechat": ev.copy_wechat, "moments": ev.copy_moments,
+                                     "source": materials.copy_label(ev), "engine": "manual" if ev.copy_edited else (ev.copy_source or "rules"),
+                                     "edited": ev.copy_edited, "llm": ev.copy_meta if ev.copy_source == "llm" else None},
             "stale": stale, "register_url": materials.register_url(ev.slug)}
+
+
+@router.post("/events/{event_id}/copy", status_code=202, summary="Generate WeChat/Moments copy with the model (async job)")
+def gen_copy(event_id: str, body: CopyGenerateIn, request: Request, p: Principal = Depends(principal), db: Session = Depends(get_db)):
+    ev = get_event(db, p.space.id, event_id)
+    st = llm.status(probe=False, db=db)
+    if st["status"] == "unconfigured":
+        from ..errors import Unconfigured
+        raise Unconfigured(st["detail"], code="UNCONFIGURED")
+    jobsvc.check_llm_quota(db, p.space)
+    job = jobsvc.create_job(db, p.space.id, ev.id, "copy.generate", {"engine": body.engine, "instructions": body.instructions})
+    audit(db, p, ev, "copy.generate", body.engine, request)
+    db.commit()
+    return jobsvc.serialize_job(job)
 
 
 @router.get("/events/{event_id}/materials", summary="Copy texts and latest poster/QR files")

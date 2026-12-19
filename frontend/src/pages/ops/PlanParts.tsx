@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, ApiError, waitJob } from '../../api/client';
 import type { BudgetItem, EquipmentItem, Job, Plan, PlanResponse, PrepItem, Revision, RevisionMeta, RoleItem, TimelineItem } from '../../api/types';
 import { Icon } from '../../components/Icon';
+import { LlmPingButton, LlmStatusTag } from '../../components/Llm';
 import { Button, ErrorBanner, Modal, Progress, Tag } from '../../components/ui';
 import { fmtDateTime, fmtYuan } from '../../lib/format';
 import { fieldErrors, toApiError } from '../../lib/hooks';
@@ -12,6 +13,7 @@ import { JOB_LABEL, jobPct } from '../../lib/jobs';
 export function GenerateDialog({ open, onClose, eventId, engines, onDone }: { open: boolean; onClose: () => void; eventId: string; engines: PlanResponse['engines'] | undefined; onDone: (job: Job) => void }) {
   const [engine, setEngine] = useState<'rules' | 'llm'>('rules');
   const [instructions, setInstructions] = useState('');
+  const [fallback, setFallback] = useState(false);
   const [running, setRunning] = useState(false);
   const [job, setJob] = useState<Job | null>(null);
   const [err, setErr] = useState<ApiError | null>(null);
@@ -36,7 +38,7 @@ export function GenerateDialog({ open, onClose, eventId, engines, onDone }: { op
     const c = new AbortController();
     ctl.current = c;
     try {
-      const j0 = await api.generatePlan(eventId, engine, instructions.trim());
+      const j0 = await api.generatePlan(eventId, engine, instructions.trim(), engine === 'llm' && fallback);
       setJob(j0);
       const j = j0.status === 'succeeded' ? j0 : await waitJob(j0.id, setJob, c.signal, engine === 'llm' ? 150000 : 60000);
       onDone(j);
@@ -93,15 +95,26 @@ export function GenerateDialog({ open, onClose, eventId, engines, onDone }: { op
             <input type="radio" name="engine" value="llm" checked={engine === 'llm'} disabled={llmDisabled} onChange={() => setEngine('llm')} />
             <span>
               <b>大模型{llm?.model ? ` · ${llm.model}` : ''}</b>
-              <span className={`tag ${llm?.status === 'ok' ? 'tag--teal' : llm?.status === 'error' ? 'tag--red' : 'tag--amber'}`} style={{ marginLeft: 8 }}>
-                {llm?.status === 'ok' ? '已配置' : llm?.status === 'unconfigured' ? '未配置' : llm?.status === 'error' ? '异常' : llm?.status || '未知'}
+              <span style={{ marginLeft: 8 }}>
+                <LlmStatusTag st={llm} />
               </span>
               <div className="field__hint">
-                {llmDisabled ? '未配置：需在 .env 设置 SAIG_BASE_URL / SAIG_API_KEY / SAIG_MODEL' : llm?.detail || '调用已配置的大模型生成，服务端会做结构化校验；可能产生调用费用。'}
+                {llmDisabled
+                  ? '未配置：需在服务端 .env 设置 SAIG_BASE_URL / SAIG_API_KEY / SAIG_MODEL'
+                  : `${llm?.detail || ''}。服务端按 JSON 结构与活动设置（日期、时间、地点、费用、名额、预算）校验，不通过会把问题发回模型修复（有上限），仍不通过则明确报错；每次约 3–8k tokens，会产生调用费用。报名人信息不会发送给模型。`}
               </div>
             </span>
           </label>
         </fieldset>
+        {engine === 'llm' && !llmDisabled ? (
+          <div className="stack" style={{ gap: 8 }}>
+            <label className="checkbox" data-testid="plan-fallback">
+              <input type="checkbox" checked={fallback} disabled={running} onChange={(e) => setFallback(e.target.checked)} />
+              <span>模型失败时改用规则引擎（版本上会标注「模型失败后降级」，不会冒充模型结果）</span>
+            </label>
+            <LlmPingButton disabled={running} />
+          </div>
+        ) : null}
         <label className="field">
           <span className="field__label">补充要求（可选）</span>
           <textarea className="textarea" rows={3} value={instructions} disabled={running} onChange={(e) => setInstructions(e.target.value)} placeholder="例如：增加室内备选场地；结尾留出集体回听时间" />

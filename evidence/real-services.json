@@ -1,8 +1,18 @@
 [
  {
-  "check": "LLM 策划生成",
-  "status": "BLOCKED",
-  "detail": "未配置 SAIG_BASE_URL / SAIG_API_KEY / SAIG_MODEL（.env）；配置后重跑本脚本。预计 1 次调用 ≈ 2–4k tokens"
+  "check": "SAIG 连通（只回复 SAIG OK）",
+  "status": "PASS",
+  "detail": "回复「SAIG OK」2032 ms requestId=llmreq_fe86472a86a54bbf"
+ },
+ {
+  "check": "SAIG 策划案生成（新主题）",
+  "status": "PASS",
+  "detail": "模型生成 · qwen4-max；9 项校验 全部通过；修复 0 次"
+ },
+ {
+  "check": "SAIG 宣传文案生成（新主题）",
+  "status": "PASS",
+  "detail": "模型生成 · qwen4-max；时间/地点/费用/名额/报名链接逐项核对通过"
  },
  {
   "check": "外部 SMTP 测试收件箱",

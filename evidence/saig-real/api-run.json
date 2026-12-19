@@ -1,0 +1,173 @@
+{
+ "provider": "SAIG 模型网关（OpenAI 兼容）",
+ "model": "qwen4-max",
+ "status_before": "真实可用",
+ "ping": {
+  "prompt": "只回复 SAIG OK",
+  "reply": "SAIG OK",
+  "ok": true,
+  "model": "qwen4-max",
+  "latency_ms": 2032,
+  "request_id": "llmreq_fe86472a86a54bbf",
+  "upstream_request_id": "llmreq_fe86472a86a54bbf, 640468cd-22b5-96fb-a840-4e1ca991b923",
+  "usage": {
+   "prompt_tokens": 63,
+   "completion_tokens": 20
+  }
+ },
+ "event": {
+  "id": "evt_ed0c94e7e3b747cf",
+  "title": "京汉铁路记忆·二七纪念馆亲子拓印工作坊",
+  "location": "江岸区二七纪念馆",
+  "fee_cents": 2000,
+  "capacity": 16,
+  "start_at": "2027-01-09T09:30:00+08:00"
+ },
+ "plan_job": {
+  "status": "succeeded",
+  "seconds": 46.5,
+  "error": null,
+  "llm": {
+   "provider": "SAIG 模型网关（OpenAI 兼容）",
+   "model": "qwen4-max",
+   "calls": 1,
+   "prompt_tokens": 725,
+   "completion_tokens": 4435,
+   "request_ids": [
+    "llmreq_dc5b895c1eba4b0c"
+   ],
+   "upstream_request_ids": [
+    "llmreq_dc5b895c1eba4b0c, 78d8cd18-51f7-91a1-b7fa-65e0417fe24f"
+   ],
+   "latency_ms": 45379,
+   "repairs": []
+  }
+ },
+ "plan": {
+  "engine_label": "模型生成 · qwen4-max",
+  "validation": {
+   "ok": true,
+   "errors": [],
+   "warnings": []
+  },
+  "checks": [
+   {
+    "rule": "分组容量覆盖名额",
+    "ok": true,
+    "detail": "2 组 × 8 人 = 16，名额 16"
+   },
+   {
+    "rule": "执行节点按时间排序",
+    "ok": true,
+    "detail": "09:10 → 09:30 → 09:40 → 10:05 → 10:20 → 10:50 → 11:00 → 11:20 → 11:28"
+   },
+   {
+    "rule": "执行节点落在活动时段内",
+    "ok": true,
+    "detail": "节点 09:10–11:28，活动 09:30–11:30"
+   },
+   {
+    "rule": "签到节点与签到时间一致",
+    "ok": true,
+    "detail": "首节点 09:10，签到 09:10"
+   },
+   {
+    "rule": "节点与事项均有负责人",
+    "ok": true,
+    "detail": "全部来自负责人名单"
+   },
+   {
+    "rule": "预算不超上限",
+    "ok": true,
+    "detail": "合计 ¥868.00，上限 ¥1200.00"
+   },
+   {
+    "rule": "概要中的日期/名额/费用与活动设置一致",
+    "ok": true,
+    "detail": "一致"
+   },
+   {
+    "rule": "包含雨天预案",
+    "ok": true,
+    "detail": "4 条"
+   },
+   {
+    "rule": "包含安全预案",
+    "ok": true,
+    "detail": "5 条"
+   }
+  ],
+  "summary": "2027-01-09 09:30至11:30在江岸区二七纪念馆办亲子拓印工作坊，名额16人、费用2000分。先听京汉铁路与二七工人运动故事，再拓印铁路徽章书签，每个家庭录1分钟讲解。",
+  "owners": [
+   "周晴",
+   "程一帆",
+   "马骁"
+  ],
+  "timeline": [
+   "09:10 签到集合",
+   "09:30 开场与安全须知",
+   "09:40 展厅导览讲解",
+   "10:05 拓印示范",
+   "10:20 亲子拓印制作",
+   "10:50 晾干与写讲解稿",
+   "11:00 一分钟录音",
+   "11:20 展示与合影",
+   "11:28 收尾离场"
+  ],
+  "budget_total": 86800,
+  "rain_plan": [
+   "雨雪低温时取消广场集合，改在纪念馆门厅签到",
+   "合影与展示移至序厅背景墙，避免室外湿滑久留",
+   "提前1天看天气，必要时延期并原额退回2000分",
+   "备伞袋与吸水地垫，书签改室内长桌晾干"
+  ],
+  "safety_plan": [
+   "馆内轻声慢行，展品1米线外观看，不触碰文物",
+   "使用水性无毒墨，戴围裙手套，墨迹远离口眼",
+   "每4个家庭配1名负责人，签到签退两次清点人数",
+   "急救包置服务台，擦伤磕碰即时处理并登记",
+   "录音影像须家长签授权表，未授权不录不发布"
+  ],
+  "equipment": [
+   "拓印工具套装",
+   "讲解耳麦",
+   "录音笔",
+   "徽章拓印版",
+   "空白书签卡纸",
+   "水性拓印墨",
+   "签到表与授权表",
+   "急救包"
+  ]
+ },
+ "copy_job": {
+  "status": "succeeded",
+  "seconds": 18.2,
+  "error": null,
+  "llm": {
+   "provider": "SAIG 模型网关（OpenAI 兼容）",
+   "model": "qwen4-max",
+   "calls": 1,
+   "prompt_tokens": 405,
+   "completion_tokens": 1641,
+   "request_ids": [
+    "llmreq_3d9b312b61684d9a"
+   ],
+   "upstream_request_ids": [
+    "llmreq_3d9b312b61684d9a, 1bdfc3c2-993c-9c2b-a201-728e7707037f"
+   ],
+   "latency_ms": 17152,
+   "repairs": []
+  }
+ },
+ "copy": {
+  "source": "模型生成 · qwen4-max",
+  "wechat": "京汉铁路记忆·二七纪念馆亲子拓印工作坊\n——一枚铁路徽章的拓印课\n\n一枚小小的铁路徽章，能拓出多少故事？这个冬天，我们邀请 8–12 岁的孩子和家长一起走进纪念馆，把一段铁路记忆亲手“印”下来，带回家。\n\n【活动亮点】\n· 听故事：在展厅里听京汉铁路与二七工人运动的往事，从一条铁路读懂一座城。\n· 动手做：用拓印的方式制作一枚铁路徽章书签，纸上的纹理与凹凸，都由你亲手完成。\n· 讲出来：每个家庭录制一段 1 分钟讲解，把今天记住的故事，说给更多人听。\n\n【活动信息】\n时间：2027.01.09 09:30\n地点：江岸区二七纪念馆（集合点：纪念馆正门广场）\n费用与名额：¥20/人，限 16人，报满即止\n报名方式：点击链接填写信息 http://127.0.0.1:5124/events/event-399d55/register\n\n请穿便于活动的衣物，准时到正门广场集合，家长全程陪同。\n报名信息仅用于本次活动签到与通知。",
+  "moments": "2027.01.09 09:30，江岸区二七纪念馆，带娃听京汉铁路的故事，再拓一枚铁路徽章书签，全家录段1分钟讲解。¥20/人，只有16人，正门广场集合～报名：http://127.0.0.1:5124/events/event-399d55/register"
+ },
+ "usage_this_run": {
+  "calls": 3,
+  "prompt_tokens": 1193,
+  "completion_tokens": 6096
+ },
+ "status_after": "真实可用"
+}

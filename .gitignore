@@ -19,4 +19,5 @@ backend/assets/fonts/_src/
 __pycache__/
 .pytest_cache/
 frontend/test-results/
+frontend/test-results-real/
 frontend/playwright-report/

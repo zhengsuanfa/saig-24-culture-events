@@ -40,10 +40,11 @@ def get_job(db: Session, space_id: str, job_id: str) -> Job:
 
 # ---- revision persistence ----------------------------------------------------
 
-def save_revision(db: Session, ev: Event, plan: dict, validation: dict, source: str, model: Optional[str], note: str) -> Revision:
+def save_revision(db: Session, ev: Event, plan: dict, validation: dict, source: str, model: Optional[str], note: str,
+                  meta: Optional[dict] = None) -> Revision:
     last = db.scalar(select(Revision.no).where(Revision.event_id == ev.id).order_by(Revision.no.desc()).limit(1)) or 0
     rev = Revision(event_id=ev.id, no=last + 1, source=source, model=model, note=note, plan=plan, validation=validation,
-                   created_at=now_for(db, ev.space_id))
+                   meta=meta, created_at=now_for(db, ev.space_id))
     db.add(rev)
     db.query(Task).filter(Task.event_id == ev.id).delete()
     for p in plan["prep"]:
@@ -58,7 +59,9 @@ ENGINE_LABEL = {"rules": "规则引擎（离线，非大模型）", "manual": "�
 
 def engine_label(rev: Revision) -> str:
     if rev.source == "llm":
-        return f"大模型 · {rev.model}"
+        return f"模型生成 · {rev.model}"
+    if rev.source == "rules" and (rev.meta or {}).get("fallback_from") == "llm":
+        return "规则引擎（模型失败后降级）"
     return ENGINE_LABEL.get(rev.source, rev.source)
 
 
@@ -69,20 +72,32 @@ def _run_plan(job: Job) -> dict:
     with session_scope() as db:
         ev = db.get(Event, job.event_id)
         db.expunge(ev)
+    instructions = job.params.get("instructions", "")
+    meta, note, source, model = None, instructions[:200], engine, None
     if engine == "rules":
-        raw, model = planner.rules_plan(ev), None
+        raw = planner.rules_plan(ev)
     else:
-        raw = llm.chat_json(llm.plan_messages(ev, job.params.get("instructions", "")))
-        model = llm.get_settings().llm_model
+        try:
+            raw, trace = llm.chat_json(llm.plan_messages(ev, instructions), validate=planner.llm_validator(ev),
+                                       purpose="plan", space_id=job.space_id)
+            meta, model = trace.as_dict(), trace.model
+        except AppError as e:
+            if not job.params.get("fallback_rules"):
+                raise
+            # explicit, labelled degradation — never presented as model output
+            raw, source = planner.rules_plan(ev), "rules"
+            meta = {"fallback_from": "llm", "fallback_reason": {"code": e.code, "message": e.message[:300]},
+                    "llm": (e.details or {}).get("llm") if isinstance(e.details, dict) else None}
+            note = f"模型失败已降级规则引擎：{e.code}"
     plan, validation = planner.validate_plan(raw, ev)
     if plan is None:
         raise AppError("生成结果未通过结构化校验：" + "；".join(validation["errors"][:5]), code="LLM_INVALID_OUTPUT", status=502,
                        details=validation)
     with session_scope() as db:
         ev = db.get(Event, job.event_id)
-        rev = save_revision(db, ev, plan, validation, engine, model, job.params.get("instructions", "")[:200])
+        rev = save_revision(db, ev, plan, validation, source, model, note, meta)
         return {"revision_no": rev.no, "ok": validation["ok"], "errors": validation["errors"], "warnings": validation["warnings"],
-                "engine_label": engine_label(rev)}
+                "engine_label": engine_label(rev), "llm": meta}
 
 
 def _run_materials(job: Job) -> dict:
@@ -130,7 +145,26 @@ def _run_plan_pdf(job: Job) -> dict:
         return {"material": materials.serialize_material(m, "")}
 
 
-RUNNERS = {"plan.generate": _run_plan, "materials.generate": _run_materials, "report.pdf": _run_report_pdf, "plan.pdf": _run_plan_pdf}
+def _run_copy(job: Job) -> dict:
+    """Model-written WeChat article + Moments post; every fact must appear verbatim (else repair, else error)."""
+    with session_scope() as db:
+        ev = db.get(Event, job.event_id)
+        db.expunge(ev)
+    view = materials.draft_view(ev)
+    must = materials.copy_facts(ev, view)
+    url = materials.register_url(ev.slug)
+    msgs = llm.copy_messages(ev, must, url, job.params.get("instructions", ""))
+    data, trace = llm.chat_json(msgs, validate=materials.llm_copy_validator(ev, view), purpose="copy", space_id=job.space_id)
+    meta = trace.as_dict()
+    with session_scope() as db:
+        ev = db.get(Event, job.event_id)
+        ev.copy_wechat, ev.copy_moments = data["wechat"], data["moments"]
+        ev.copy_source, ev.copy_edited, ev.copy_meta = "llm", False, {**meta, "fields_hash": materials.fields_hash(ev)}
+        return {"copy": data, "llm": meta}
+
+
+RUNNERS = {"plan.generate": _run_plan, "materials.generate": _run_materials, "report.pdf": _run_report_pdf, "plan.pdf": _run_plan_pdf,
+           "copy.generate": _run_copy}
 
 
 def execute(job_id: str) -> None:
@@ -143,6 +177,8 @@ def execute(job_id: str) -> None:
         status, error = "succeeded", None
     except AppError as e:
         result, status, error = None, "failed", {"code": e.code, "message": e.message}
+        if isinstance(e.details, dict):
+            error["details"] = {k: e.details[k] for k in ("errors", "llm", "request_id", "upstream_request_id", "http_status") if k in e.details}
     except render.RenderError as e:
         result, status, error = None, "failed", {"code": "RENDER_CHECK_FAILED", "message": str(e)}
     except Exception as e:  # noqa: BLE001 — recorded, not swallowed
@@ -166,8 +202,10 @@ def claim_next(worker_id: str) -> Optional[str]:
         j = db.scalar(select(Job).where(Job.status == "queued").order_by(Job.created_at).limit(1))
         if j is None:
             return None
+        # model calls (up to 1 + SAIG_MAX_REPAIRS calls × SAIG_TIMEOUT each, plus retries) need a longer lease
+        lease = timedelta(minutes=15) if j.kind in ("plan.generate", "copy.generate") else timedelta(minutes=3)
         res = db.execute(update(Job).where(Job.id == j.id, Job.status == "queued").values(
-            status="running", locked_by=worker_id, locked_until=now + timedelta(minutes=3), attempts=Job.attempts + 1, progress=10))
+            status="running", locked_by=worker_id, locked_until=now + lease, attempts=Job.attempts + 1, progress=10))
         return j.id if res.rowcount == 1 else None
 
 

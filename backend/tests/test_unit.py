@@ -109,6 +109,31 @@ def test_poster_render_checks_glyphs_and_margins():
         render.poster_scene(dict(info, location="很长" * 60))
 
 
+def test_long_poster_title_breaks_into_two_lines_inside_the_safe_area():
+    """Real-run finding (new theme, 21-char title): a single line could not fit even at the minimum size,
+    so publishing produced no poster. Long titles now break at a separator into two lines."""
+    from app.judge.runner import pdf_text, qr_decode
+    info = {"title_main": "江岸老照片里的“汉口之夏”·一元街社区夜话会", "title_sub": "翻一本旧相册，讲一段老街坊",
+            "date_line": "2027.01.16 18:30–20:30", "location": "江岸区一元街社区文化活动室", "fee_line": "免费 · 限20人 · 18:10 签到",
+            "register_url": "http://127.0.0.1:6124/events/x-2/register", "illustration": False}
+    ops = render.poster_scene(info)
+    assert render.check_scene(ops) == []
+    titles = [o for o in ops if o[0] == "text" and o[4] == "serif_black"]
+    assert [o[3] for o in titles] == ["江岸老照片里的“汉口之夏”", "一元街社区夜话会"]
+    assert titles[0][5] == titles[1][5] >= 56 and titles[1][2] > titles[0][2]
+    sub = [o for o in ops if o[0] == "text" and o[3] == info["title_sub"]][0]
+    assert sub[2] - sub[5] > titles[1][2]  # subtitle sits below the second title line
+    png, pdf, _ = render.render_poster(info)
+    assert qr_decode(png) == info["register_url"]
+    flat = pdf_text(pdf).replace(" ", "").replace("\n", "")
+    assert "江岸老照片里的“汉口之夏”" in flat and "一元街社区夜话会" in flat
+    assert render.split_title_lines("这是一个没有任何分隔符号但是非常长的标题") == ["这是一个没有任何分隔", "符号但是非常长的标题"]
+    too_long = dict(info, title_main="很长" * 30)  # still refused, never printed beyond the safe area
+    assert any("越出安全边距" in p for p in render.check_scene(render.poster_scene(too_long)))
+    with pytest.raises(render.RenderError):
+        render.render_poster(too_long)
+
+
 def test_poster_pdf_embeds_each_weight_as_its_own_font():
     """Regression: static weights once shared one internal name, so the PDF writer merged
     them into a single embedded font (wrong widths, clipped date/URL in the PDF only)."""

@@ -6,6 +6,7 @@ import type { EventInput, Job, Plan, Revision } from '../../api/types';
 import heroArt from '../../assets/illustrations/hero-street.png';
 import { Hero } from '../../components/Hero';
 import { Icon } from '../../components/Icon';
+import { LlmTraceLine } from '../../components/Llm';
 import { useToast } from '../../components/Toast';
 import { Avatar, Button, ConfirmDialog, Empty, ErrorBanner, FileMeta, Modal, Progress, Skeleton, Tag } from '../../components/ui';
 import { useEventCtx } from '../../lib/context';
@@ -400,7 +401,9 @@ export function PlanPage() {
           <div className="card__head">
             <h2 className="card__title card__title--sm" id="full-plan-title">
               完整方案
-              <Tag tone={rev.source === 'llm' ? 'blue' : rev.source === 'manual' ? 'amber' : 'teal'}>{rev.engine_label}</Tag>
+              <span data-testid="plan-source" data-source={rev.source}>
+                <Tag tone={rev.source === 'llm' ? 'blue' : rev.source === 'manual' ? 'amber' : 'teal'}>{rev.engine_label}</Tag>
+              </span>
             </h2>
             <div className="row">
               <span className="card__sub">{fmtDateTime(rev.created_at)}</span>
@@ -409,6 +412,7 @@ export function PlanPage() {
               </Button>
             </div>
           </div>
+          <LlmTraceLine trace={rev.llm} />
           <PlanChecks revision={rev} />
           <FullPlan
             revision={rev}

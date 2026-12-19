@@ -243,6 +243,8 @@ def validate_plan(raw: dict, ev) -> Tuple[Optional[dict], dict]:
     plan["budget"]["limit_cents"] = ev.budget_cents
     if ev.budget_cents:
         add("预算不超上限", total <= ev.budget_cents, f"合计 ¥{total / 100:.2f}，上限 ¥{ev.budget_cents / 100:.2f}")
+    text_errs = text_consistency(plan, ev)
+    add("概要中的日期/名额/费用与活动设置一致", not text_errs, "一致" if not text_errs else "；".join(text_errs))
     add("包含雨天预案", bool(plan["rain_plan"]), f"{len(plan['rain_plan'])} 条")
     add("包含安全预案", bool(plan["safety_plan"]), f"{len(plan['safety_plan'])} 条")
     for name, qty in (ev.equipment or {}).items():
@@ -255,3 +257,66 @@ def validate_plan(raw: dict, ev) -> Tuple[Optional[dict], dict]:
         ids.add(p["id"])
     plan["checks"] = checks
     return plan, {"ok": not errors, "errors": errors, "warnings": warnings}
+
+
+DATE_FULL_RE = re.compile(r"(20\d\d)\s*[-年./]\s*(\d{1,2})\s*[-月./]\s*(\d{1,2})")
+DATE_MD_RE = re.compile(r"(?<![\d年./-])(\d{1,2})\s*月\s*(\d{1,2})\s*日")
+CAP_RE = re.compile(r"(?:限|名额|招募|限额|共)\s*(\d+)\s*(?:人|名|个名额)")
+FEE_RE = re.compile(r"(?:¥|￥)\s*(\d+(?:\.\d+)?)\s*/\s*人|(\d+(?:\.\d+)?)\s*元\s*/\s*人")
+
+
+def text_consistency(plan: dict, ev) -> List[str]:
+    """Facts stated in the headline text (summary + objectives) must match the event settings."""
+    st = local(ev.start_at, ev.timezone)
+    text = "\n".join([plan.get("summary") or ""] + list(plan.get("objectives") or []))
+    errs: List[str] = []
+    for y, m, d in DATE_FULL_RE.findall(text):
+        if (int(y), int(m), int(d)) != (st.year, st.month, st.day):
+            errs.append(f"日期写成 {y}-{m}-{d}，活动是 {st:%Y-%m-%d}")
+    for m, d in DATE_MD_RE.findall(text):
+        if (int(m), int(d)) != (st.month, st.day):
+            errs.append(f"日期写成 {m}月{d}日，活动是 {st.month}月{st.day}日")
+    for n in CAP_RE.findall(text):
+        if int(n) != ev.capacity:
+            errs.append(f"名额写成 {n}，活动是 {ev.capacity}")
+    fees = [float(a or b) for a, b in FEE_RE.findall(text)]
+    if ev.fee_cents == 0 and (fees or "收费" in text):
+        errs.append("活动免费，文中却写了收费")
+    if ev.fee_cents > 0:
+        if "免费" in text:
+            errs.append(f"活动收费 ¥{ev.fee_cents / 100:g}/人，文中却写免费")
+        errs += [f"费用写成 ¥{f:g}/人，活动是 ¥{ev.fee_cents / 100:g}/人" for f in fees if round(f * 100) != ev.fee_cents]
+    return errs
+
+
+def facts_errors(raw: dict, ev) -> List[str]:
+    """Model output must echo the event facts verbatim (date/time/place/fee/capacity)."""
+    st, en = local(ev.start_at, ev.timezone), local(ev.end_at, ev.timezone)
+    want = {"date": f"{st:%Y-%m-%d}", "start": f"{st:%H:%M}", "end": f"{en:%H:%M}", "location": ev.location,
+            "fee_cents": ev.fee_cents, "capacity": ev.capacity}
+    got = raw.get("facts") if isinstance(raw, dict) else None
+    if not isinstance(got, dict):
+        return ["缺少 facts（日期/时间/地点/费用/名额核对块）"]
+    out = []
+    for k, v in want.items():
+        g = got.get(k)
+        if isinstance(v, int):
+            try:
+                g = int(g)
+            except (TypeError, ValueError):
+                pass
+        if g != v:
+            out.append(f"facts.{k} 为 {got.get(k)!r}，活动设置是 {v!r}")
+    return out
+
+
+def llm_validator(ev):
+    """Validator for chat_json: structure + executable constraints + consistency; errors trigger repair."""
+    def validate(raw):
+        if not isinstance(raw, dict):
+            return None, ["顶层必须是 JSON 对象"]
+        errs = facts_errors(raw, ev)
+        # ``checks`` is computed by the server (never trusted from the model): drop whatever came back
+        plan, v = validate_plan({**{k: x for k, x in raw.items() if k not in ("facts", "checks")}, "checks": []}, ev)
+        return plan, v["errors"] + errs
+    return validate

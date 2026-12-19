@@ -78,6 +78,7 @@ class Event(Base):
     copy_moments: Mapped[str] = mapped_column(Text, default="")
     copy_source: Mapped[str] = mapped_column(String(40), default="")
     copy_edited: Mapped[bool] = mapped_column(Boolean, default=False)
+    copy_meta: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
     review_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     next_actions: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
     purged_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime, nullable=True)
@@ -100,6 +101,7 @@ class Revision(Base):
     note: Mapped[str] = mapped_column(String(200), default="")
     plan: Mapped[dict] = mapped_column(JSON)
     validation: Mapped[dict] = mapped_column(JSON)
+    meta: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)  # model call trace: requestIds, tokens, repairs
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     __table_args__ = (UniqueConstraint("event_id", "no"),)
 
@@ -310,3 +312,21 @@ class DemoMaterial(Base):
     filename: Mapped[str] = mapped_column(String(120))
     content: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class LlmCall(Base):
+    """One HTTP attempt against the model gateway. No prompt/response text and no secrets are stored."""
+    __tablename__ = "llm_calls"
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("llm"))
+    space_id: Mapped[Optional[str]] = mapped_column(String(40), nullable=True, index=True)
+    purpose: Mapped[str] = mapped_column(String(40))  # plan | plan.repair | copy | copy.repair | ping | probe
+    model: Mapped[str] = mapped_column(String(80))
+    outcome: Mapped[str] = mapped_column(String(20))  # ok | auth | rate_limited | upstream | timeout | network | bad_response
+    http_status: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    attempt: Mapped[int] = mapped_column(Integer, default=1)
+    request_id: Mapped[str] = mapped_column(String(60), default="")  # ours (X-Request-ID sent upstream)
+    upstream_request_id: Mapped[str] = mapped_column(String(160), default="")
+    latency_ms: Mapped[int] = mapped_column(Integer, default=0)
+    prompt_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    completion_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)

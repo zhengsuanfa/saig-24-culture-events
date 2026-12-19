@@ -1,7 +1,7 @@
 // Single configurable API client. The UI never re-implements business rules;
 // every number shown comes from these calls.
 import type {
-  Archive, Checkin, Clock, DemoSession, DemoState, EventInput, EventT, Job, JudgeCase, JudgeRun,
+  Archive, Checkin, Clock, DemoSession, DemoState, EventInput, EventT, Job, JudgeCase, JudgeRun, LlmPing, LlmStatus,
   MailboxMessage, MaterialsResponse, Me, NotificationsResponse, Outbox, Page, Plan, PlanResponse,
   PublicEvent, Ready, RegistrationAdmin, RegistrationInput, RegistrationReceipt, Report, Revision, ScanResult,
 } from './types';
@@ -141,7 +141,8 @@ export const api = {
   publish: (id: string) => request<{ event: EventT; superseded: number; scheduled: number; materials_job: Job | null }>(`/events/${id}/publish`, { method: 'POST' }),
 
   getPlan: (id: string) => request<PlanResponse>(`/events/${id}/plan`),
-  generatePlan: (id: string, engine: 'rules' | 'llm', instructions = '') => request<Job>(`/events/${id}/plan`, { body: { engine, instructions } }),
+  generatePlan: (id: string, engine: 'rules' | 'llm', instructions = '', fallbackRules = false) =>
+    request<Job>(`/events/${id}/plan`, { body: { engine, instructions, fallback_rules: fallbackRules } }),
   savePlan: (id: string, plan: Plan, note = '') => request<Revision>(`/events/${id}/plan`, { method: 'PUT', body: { plan, note } }),
   restoreRevision: (id: string, no: number) => request<Revision>(`/events/${id}/plan/revisions/${no}/restore`, { method: 'POST' }),
   togglePrep: (id: string, prepId: string, done: boolean) => request<Revision>(`/events/${id}/plan/prep/${prepId}`, { method: 'PATCH', body: { done } }),
@@ -149,6 +150,10 @@ export const api = {
 
   getMaterials: (id: string) => request<MaterialsResponse>(`/events/${id}/materials`),
   generateMaterials: (id: string) => request<Job>(`/events/${id}/materials`, { method: 'POST' }),
+  generateCopy: (id: string, instructions = '') => request<Job>(`/events/${id}/copy`, { body: { engine: 'llm', instructions } }),
+  llmStatus: () => request<LlmStatus>('/llm/status', { anonymous: true }),
+  /** Real round trip browser → own backend → model gateway ("只回复 SAIG OK"). */
+  llmPing: () => request<LlmPing>('/llm/ping', { method: 'POST', timeout: 45000 }),
   saveCopy: (id: string, channel: 'wechat' | 'moments', text: string) => request<MaterialsResponse>(`/events/${id}/materials/copy`, { method: 'PUT', body: { channel, text } }),
 
   listRegistrations: (id: string, p: { q?: string; status?: string; page?: number; page_size?: number } = {}) =>

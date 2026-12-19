@@ -27,8 +27,15 @@
 | RATE_LIMITED | 429 | 请求过于频繁（公开报名按 IP 每分钟限额） |
 | QUOTA_EXCEEDED | 429 | 演示空间的高成本动作额度已用完（大模型调用） |
 | UNCONFIGURED | 503 | 外部服务未配置（大模型网关），**不会**回退为模板冒充生成 |
-| UPSTREAM_FAILED | 502 | 外部服务调用失败或超时 |
-| LLM_INVALID_OUTPUT | 502 | 大模型输出未通过结构化校验 |
+| UPSTREAM_FAILED | 502 | 模型网关 5xx / 连接失败 / 响应无法解析，已按退避重试到上限（`SAIG_MAX_RETRIES`） |
+| UPSTREAM_AUTH | 502 | 模型网关鉴权失败（上游 401/403），**不重试**；检查服务端 `SAIG_API_KEY` |
+| UPSTREAM_REJECTED | 502 | 模型网关拒绝请求（上游其他 4xx，如模型名不可用），不重试 |
+| UPSTREAM_RATE_LIMITED | 429 | 模型网关限流（上游 429），按 Retry-After / 指数退避重试到上限 |
+| UPSTREAM_TIMEOUT | 504 | 模型网关超时（`SAIG_TIMEOUT`），重试到上限 |
+| LLM_RATE_LIMITED | 429 | 本服务对模型调用的跨进程限流（`SAIG_RATE_PER_MIN`，按 `llm_calls` 计数） |
+| LLM_BUSY | 429 | 模型调用并发已满（`SAIG_MAX_CONCURRENCY`） |
+| LLM_INVALID_OUTPUT | 502 | 模型输出经 `SAIG_MAX_REPAIRS` 次修复仍未通过结构/一致性校验；不保存任何结果，`details.llm` 给出调用次数、tokens、requestId |
+| PII_BLOCKED | 422 | 发往模型的内容含疑似手机号/邮箱/身份证号，已拦截（报名信息只用于本活动） |
 | UNSUPPORTED_MEDIA | 415 | 上传文件的实际类型（按文件头识别）不被接受 |
 | TOO_LARGE | 413 | 上传文件过大（默认 8 MB） |
 | INTERNAL | 500 | 服务器内部错误（已记录 requestId） |
@@ -47,7 +54,10 @@
 | GET/PATCH | /events/{id} | 组织者 | 读取 / 修改（已发布活动改时间地点费用人数后需重新发布） |
 | POST | /events/{id}/duplicate | 组织者 | 复制为新草稿（不复制报名） |
 | POST | /events/{id}/publish | 组织者 | 发布 / 重新发布：重绘海报与二维码，改期时作废旧提醒并按新时间重排 |
-| GET/POST/PUT | /events/{id}/plan | 组织者 | 当前方案与历史 / 生成（`engine=rules\|llm`，异步）/ 人工编辑保存新版本（同一结构化校验） |
+| GET/POST/PUT | /events/{id}/plan | 组织者 | 当前方案与历史 / 生成（`engine=rules\|llm`，异步；`fallback_rules=true` 时模型失败显式降级为规则引擎并标注）/ 人工编辑保存新版本（同一结构化校验）。版本带 `engine_label`（模型生成 · 模型名 / 规则引擎 / 规则引擎（模型失败后降级）/ 人工编辑）与 `llm` 调用记录 |
+| POST | /events/{id}/copy | 组织者 | 模型生成公众号与朋友圈文案（异步）；时间、地点、费用、名额、报名链接逐项原样核对，不通过则修复或报错 |
+| GET | /llm/status | 公开 | 模型网关状态：`真实可用 / 未配置 / 上游故障`、模型名、24 小时调用次数与 tokens（不含密钥） |
+| POST | /llm/ping | 组织者/演示 | 真实往返：浏览器 → 本服务 → 模型网关，提示词「只回复 SAIG OK」；返回回复、耗时、requestId、tokens（演示空间每小时 5 次） |
 | POST | /events/{id}/plan/revisions/{no}/restore | 组织者 | 恢复旧版本为新版本 |
 | PATCH | /events/{id}/plan/prep/{prep_id} | 组织者 | 勾选物资准备 |
 | POST | /events/{id}/plan/pdf | 组织者 | 导出策划案 PDF（异步） |
