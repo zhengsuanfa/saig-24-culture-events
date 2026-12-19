@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..clock import fmt_range, iso, local, now_for
+from ..clock import fmt_range, iso, local, now_for, reminder_due
 from ..models import Archive, Checkin, Event, MessageOutbox, Registration, Revision
 from .events import effective_status, public_view_fields
 
@@ -114,7 +114,9 @@ def summary_facts(rep: dict) -> dict:
         "名额": st["capacity"], "报名": st["registered"], "到场": st["arrived"], "未到": st["absent"], "取消": st["cancelled"],
         "到场率%": None if rate is None else round(rate * 100),
         "报名确认送达": f"{st['reminders']['confirmation']['delivered']}/{st['reminders']['confirmation']['targets']}",
-        "行前提醒送达": f"{st['reminders']['reminder']['delivered']}/{st['reminders']['reminder']['targets']}",
+        "行前提醒送达": f"{st['reminders']['reminder']['delivered']}/{st['reminders']['reminder']['targets']}"
+                      + ("" if rep.get("reminder_due_passed", True) else "（还没到发送时间：系统在活动前一天 14:00 自动发送）"),
+        "活动状态": STATUS_LABEL.get(rep.get("event_status"), rep.get("event_status") or ""),
         "归档总数": st["sounds"]["total"], "归档分类": {c["category"]: c["count"] for c in st["sounds"]["by_category"]},
         "分组数": rep.get("groups") or 0,
     }
@@ -201,4 +203,6 @@ def build_report(db: Session, ev: Event) -> dict:
         "when": fmt_range(pv["start_at"], pv["end_at"], ev.timezone),
         "status_label": STATUS_LABEL.get(status, status),
         "generated_label": f"{local(now):%Y.%m.%d %H:%M}",
+        "reminder_due_passed": now >= reminder_due(pv["start_at"], ev.timezone),
+        "event_status": status,
     }

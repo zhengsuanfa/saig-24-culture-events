@@ -415,8 +415,17 @@ def _checked_in_demo(client, demo):
     h = demo["h"]
     r = client.post(f"{V}/demo/sessions/{demo['demo_id']}/fixture-checkins", headers=h)
     assert r.status_code == 200, r.text
-    worker_drain(5)  # let confirmations and their receipts settle: the summary is tied to these exact numbers
-    return h, demo["event_id"]
+    # let confirmations and their receipts settle: an AI summary is tied to these exact numbers (later receipts
+    # would correctly mark it stale)
+    import time
+    eid = demo["event_id"]
+    for _ in range(40):
+        worker_drain(1)
+        c = client.get(f"{V}/events/{eid}/report", headers=h).json()["stats"]["reminders"]["confirmation"]
+        if c["targets"] and c["delivered"] == c["targets"]:
+            break
+        time.sleep(0.25)
+    return h, eid
 
 
 def test_engine_settings_resolve_and_are_reported(client, gateway, monkeypatch):
@@ -446,6 +455,7 @@ def test_summary_is_written_by_model_from_aggregates_and_numbers_are_checked(cli
     assert _job(client, h, j.json())["status"] == "succeeded"
     sent = json.dumps(gateway.requests[0]["body"], ensure_ascii=False)
     assert "@" not in sent and "invalid" not in sent  # aggregates only: no contacts or names reach the model
+    assert "还没到发送时间" in sent  # demo clock is before the day-before-14:00 reminder: say so, so 0/20 is not read as a failure
     assert "47" in gateway.requests[1]["body"]["messages"][-1]["content"]  # invented number named in the repair turn
     rep = client.get(f"{V}/events/{eid}/report", headers=h).json()
     assert rep["summary_source"]["engine"] == "llm" and rep["summary_source"]["label"] == "AI 生成 · fake-model"

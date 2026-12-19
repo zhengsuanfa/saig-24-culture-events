@@ -223,6 +223,8 @@ scripts/test-real.sh
 | 新主题策划案（服务端）：京汉铁路记忆·二七纪念馆亲子拓印工作坊 | 1 次调用，725+4435 tokens，46.5 s，修复 0 次，9 项校验全过，预算合计 ¥868 |
 | 新主题文案（服务端） | 1 次调用，405+1641 tokens，18.2 s，时间、地点、费用、名额、报名链接逐项核对通过 |
 | 新主题全链路（浏览器）：江岸老照片里的“汉口之夏”·一元街社区夜话会 | 生成（10/10 校验）→ 编辑 → 另存第 2 版 → 发布 → 海报 PNG/PDF（二维码解码为报名页）→ 模型文案 → 456×864 扫码报名，剩余 19；全程 57 s，浏览器报错 0 |
+| 去硬编码后（18:1x–18:3x）：载入虚构活动走模型 | 策划案「模型生成 · qwen4-max」校验全过、6×4 分组；文案和海报标语由模型给出，海报自动重绘；约 72 s。见 [dehardcode-run.md](evidence/saig-real/dehardcode-run.md) |
+| 去硬编码后：AI 小结 2 轮 | 都成功，数字全部来自统计；第 1 轮模型把「提醒还没到发送时间」误读成失败，已修复（统计里写明尚未到时间），第 2 轮回顾和建议正确 |
 | 外部 SMTP 收件箱 / 短信沙箱 | 阻塞（未授权） |
 
 证据：[evidence/saig-real/api-run.json](evidence/saig-real/api-run.json)、[evidence/saig-real/browser-run.json](evidence/saig-real/browser-run.json)、[海报 PNG](evidence/saig-real/poster.png)、[海报 PDF](evidence/saig-real/poster.pdf)。完整跑一次 `scripts/test-real.sh` 约 6 次模型调用、约 2.4k prompt + 11k completion tokens；含调试在内近 24 小时累计 23 次调用、21,420 + 46,027 tokens。
@@ -286,7 +288,6 @@ https://saig-24-culture-events.netlify.app 是用 `VITE_STATIC_DEMO=1` 构建的
 - 只实测了 SQLite。迁到 PostgreSQL 需要改 `DATABASE_URL`、为部分唯一索引补 `postgresql_where`、去掉 SQLite 专用连接设置，本次未实测。SQLite 串行写：机器负载很高时写锁排队可能超时，此时返回 503 `BUSY`，客户端可以重试。
 - 海报插画只有两种素材（黎黄陂路街景、通用声波图），由模型或规则按活动地点选择；没有接入图像模型生成新插画。
 - 5 张关键截图、评审视频和线上静态版都是本次去硬编码改动之前拍摄、录制和部署的：画面里策划案标「规则引擎」，小结的现场回顾是当时写死的「回到起点后…拼成一张声音地图」，建议标「系统建议」。现在这些位置分别由模型生成并标「AI 生成」，或显示只复述数字的「规则模板」。按用户决定这些都不重做，说明见 [evidence/README.md](evidence/README.md)。
-- 本次改动时 SAIG 网关持续返回 503，模型写海报标语、写小结、演示载入走模型这几条只用本地假网关（`backend/tests/test_llm.py`）验证，真实网关恢复后需用 `scripts/test-real.sh` 补测。
 - 线上版是只读静态副本，不能报名、不能生成，完整功能要本地运行。
 - 评审视频录制脚本 `scripts/video/q24.mjs` 依赖一个未入库的录制工具包，单独跑不起来（见附录）。
 - 和设计图的差异：设计图里的头像和真实地名是示意，实现用首字头像和虚构集合点。
