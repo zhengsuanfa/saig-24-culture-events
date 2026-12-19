@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+sqlalchemy
+alembic
+pydantic
+httpx
+aiosmtpd
+pillow
+qrcode
+reportlab<5
+pypdf
+opencv-python-headless
+fonttools
+python-multipart
+pytest

@@ -11,3 +11,12 @@ coverage/
 *.key
 *.pem
 *.sqlite*
+.data/
+.run/
+backend/.venv/
+backend/assets/fonts/*.ttf
+backend/assets/fonts/_src/
+__pycache__/
+.pytest_cache/
+frontend/test-results/
+frontend/playwright-report/
