@@ -323,14 +323,18 @@ def ping(space_id: Optional[str] = None) -> dict:
 # ---- status ---------------------------------------------------------------------
 
 def _probe_models(s) -> dict:
-    """GET /models (no token cost), cached 5 min per process: verifies key, reachability and model name."""
+    """GET /models (no token cost): verifies key, reachability and model name. Cached per process:
+    a good result for SAIG_PROBE_TTL_OK seconds, a failed one only SAIG_PROBE_TTL_FAIL seconds, so one
+    transient timeout does not keep the model marked 上游故障 for minutes."""
     now = time.time()
-    if _probe["result"] is not None and now - _probe["at"] < 300:
-        return _probe["result"]
+    if _probe["result"] is not None:
+        ttl = s.llm_probe_ttl_ok if _probe["result"]["outcome"] == "ok" else s.llm_probe_ttl_fail
+        if now - _probe["at"] < ttl:
+            return _probe["result"]
     t0 = time.time()
     status_code, outcome, ids = None, "ok", []
     try:
-        with _client(10) as c:
+        with _client(s.llm_probe_timeout) as c:
             r = c.get(f"{s.llm_base_url}/models", headers={"Authorization": f"Bearer {s.llm_api_key}"})
         status_code = r.status_code
         if status_code in (401, 403):

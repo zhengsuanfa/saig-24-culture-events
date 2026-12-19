@@ -61,6 +61,9 @@ class Settings:
     llm_max_repairs: int
     llm_rate_per_min: int
     llm_max_tokens: int
+    llm_probe_timeout: float
+    llm_probe_ttl_ok: float
+    llm_probe_ttl_fail: float
     worker_poll: float
     maintenance_seconds: float
     demo_rate_per_ip_hour: int
@@ -113,6 +116,10 @@ def get_settings() -> Settings:
         llm_max_repairs=int(_env("SAIG_MAX_REPAIRS", "2")),
         llm_rate_per_min=int(_env("SAIG_RATE_PER_MIN", "20")),
         llm_max_tokens=int(_env("SAIG_MAX_TOKENS", "8000")),
+        # status probe (GET /models, no token cost): timeout, and how long a good / bad result is reused
+        llm_probe_timeout=float(_env("SAIG_PROBE_TIMEOUT", "10")),
+        llm_probe_ttl_ok=float(_env("SAIG_PROBE_TTL_OK", "300")),
+        llm_probe_ttl_fail=float(_env("SAIG_PROBE_TTL_FAIL", "20")),
         worker_poll=float(_env("WORKER_POLL_SECONDS", "0.5")),
         maintenance_seconds=float(_env("MAINTENANCE_SECONDS", "5")),
         demo_rate_per_ip_hour=int(_env("DEMO_RATE_PER_IP_HOUR", "20")),

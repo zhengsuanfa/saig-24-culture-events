@@ -93,6 +93,7 @@ scripts/reset-demo.sh test --wipe
 
 - 配置集中在 `backend/app/config.py`；支持自定义 system prompt 与多轮 `messages`；需要图片理解时传 `images=`，自动改用 `SAIG_VISION_MODEL`（未配置则明确报 `UNCONFIGURED`，本题当前没有用到图片理解）。
 - 超时 `SAIG_TIMEOUT`（连接 `SAIG_CONNECT_TIMEOUT`）、进程内并发上限 `SAIG_MAX_CONCURRENCY`、跨进程限流 `SAIG_RATE_PER_MIN`（按 `llm_calls` 表计数）、演示空间额度 `DEMO_LLM_QUOTA`。
+- 状态探测（`GET /models`，不耗 token）：超时 `SAIG_PROBE_TIMEOUT`，成功结果复用 `SAIG_PROBE_TTL_OK` 秒，失败结果只复用 `SAIG_PROBE_TTL_FAIL` 秒。网关偶发一次超时后，几十秒内会重新探测，不会把「上游故障」挂上好几分钟。
 - 错误分类：401/403 → `UPSTREAM_AUTH`，**不重试**；429 → 按 Retry-After / 指数退避重试；5xx、超时、连接失败 → 退避重试；其他 4xx → `UPSTREAM_REJECTED` 不重试；重试上限 `SAIG_MAX_RETRIES`。
 - 每次 HTTP 尝试写一行 `llm_calls`：用途、模型、结果分类、HTTP 状态、我方 requestId（同时作为 `X-Request-ID` 发给网关）、网关 request id、耗时、prompt/completion tokens；**不存提示词和回复正文，不存密钥**。日志同样只有这些字段。
 - 结构化输出：实测该网关 `response_format: json_object` 返回干净 JSON，`json_schema` 被接受但不强制（会回代码块和解释文字），因此用 JSON 模式 + 服务端 pydantic 结构校验 + 业务一致性校验；不通过就把问题清单作为下一轮对话发回模型修复，最多 `SAIG_MAX_REPAIRS` 次；输出被 `max_tokens` 截断时识别 `finish_reason=length`，不回传残缺正文，要求精简重出。仍不通过 → 任务失败 `LLM_INVALID_OUTPUT`，不保存任何结果；只有用户勾选「模型失败时改用规则引擎」才降级，并在版本上标注原因。
@@ -107,7 +108,7 @@ scripts/reset-demo.sh test --wipe
 
 **切换模型**：修改服务端 `.env` 的 `SAIG_MODEL`（网关 `/models` 当前列出 qwen4-max、qwen3.8-max、deepseek-v4-pro、glm-5.4、kimi-k3.1-pro 等），重启后端与 worker（`scripts/stop.sh && scripts/start.sh`）；/ready 会用 `/models`（不耗 token）核对模型名是否存在，不存在显示「上游故障」。
 
-**线上环境变量（只写名）**：`SAIG_BASE_URL` `SAIG_API_KEY` `SAIG_MODEL`，可选 `SAIG_VISION_MODEL` `SAIG_TIMEOUT` `SAIG_CONNECT_TIMEOUT` `SAIG_MAX_CONCURRENCY` `SAIG_MAX_RETRIES` `SAIG_MAX_REPAIRS` `SAIG_RATE_PER_MIN` `SAIG_MAX_TOKENS` `DEMO_LLM_QUOTA`。
+**线上环境变量（只写名）**：`SAIG_BASE_URL` `SAIG_API_KEY` `SAIG_MODEL`，可选 `SAIG_VISION_MODEL` `SAIG_TIMEOUT` `SAIG_CONNECT_TIMEOUT` `SAIG_MAX_CONCURRENCY` `SAIG_MAX_RETRIES` `SAIG_MAX_REPAIRS` `SAIG_RATE_PER_MIN` `SAIG_MAX_TOKENS` `SAIG_PROBE_TIMEOUT` `SAIG_PROBE_TTL_OK` `SAIG_PROBE_TTL_FAIL` `DEMO_LLM_QUOTA`。
 
 **测试分层**：`scripts/test-all.sh` 的测试配置强制清空 `SAIG_*`，默认全量测试**不调用付费接口**；模型服务的分类、重试、修复、截断、降级、红线由 `backend/tests/test_llm.py` 用仅测试环境注入的本地假网关（`httpx.MockTransport`）覆盖。真实联调只在 `scripts/test-real.sh`（开发栈），结果见下方与 [evidence/saig-real/](evidence/saig-real/)。
 

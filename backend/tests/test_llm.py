@@ -306,3 +306,40 @@ def test_truncated_output_is_detected_and_retried_concisely(client, demo, gatewa
     retry = gateway.requests[1]["body"]["messages"]
     assert retry[-2]["content"] == "（上一版输出过长，已被截断）" and "精简" in retry[-1]["content"]
     assert len(json.dumps(retry, ensure_ascii=False)) < len(full)  # the truncated half is not resent
+
+
+def test_failed_probe_is_retried_soon_and_good_probe_is_reused(client, gateway, monkeypatch):
+    """Real finding (dev restart): one GET /models timeout kept the model at 上游故障 for 5 minutes although
+    the gateway answered in <1 s right after. A failure is now reused only SAIG_PROBE_TTL_FAIL seconds,
+    a success SAIG_PROBE_TTL_OK seconds (both from settings, not constants)."""
+    import types
+
+    from app.services import llm
+
+    clock = [1_000_000.0]
+    monkeypatch.setattr(llm, "time", types.SimpleNamespace(time=lambda: clock[0]))
+    probes, state = [], {"fail": True}
+
+    def handler(req):
+        if req.url.path.endswith("/models"):
+            probes.append(clock[0])
+            if state["fail"]:
+                raise httpx.ReadTimeout("slow gateway", request=req)
+            return httpx.Response(200, json={"data": [{"id": "fake-model"}]})
+        return httpx.Response(500, json={})
+
+    llm.set_transport(httpx.MockTransport(handler))
+    s = llm.get_settings()
+    assert s.llm_probe_ttl_fail < s.llm_probe_ttl_ok
+    st = client.get(f"{V}/llm/status").json()
+    assert st["label"] == "上游故障" and "timeout" in st["detail"]
+    state["fail"] = False
+    clock[0] += s.llm_probe_ttl_fail - 1
+    assert client.get(f"{V}/llm/status").json()["label"] == "上游故障" and len(probes) == 1  # still the cached failure
+    clock[0] += 2
+    assert client.get(f"{V}/llm/status").json()["label"] == "真实可用" and len(probes) == 2  # re-probed after the short TTL
+    state["fail"] = True
+    clock[0] += s.llm_probe_ttl_ok - 1
+    assert client.get(f"{V}/llm/status").json()["label"] == "真实可用" and len(probes) == 2  # a good result is reused
+    clock[0] += 2
+    assert client.get(f"{V}/llm/status").json()["label"] == "上游故障" and len(probes) == 3
