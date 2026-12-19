@@ -220,8 +220,6 @@ def run_inline(db: Session, job: Job) -> Job:
     return db.get(Job, job.id)
 
 
-def check_llm_quota(db: Session, space: Space) -> None:
-    from ..config import get_settings
-    if space.kind == "demo" and space.llm_calls >= get_settings().demo_llm_quota:
-        raise AppError("演示空间的大模型调用额度已用完（防止高成本滥用）", code="QUOTA_EXCEEDED", status=429)
+def count_llm_call(db: Session, space: Space) -> None:
+    """Statistics only: model calls are not capped per space (no demo quota)."""
     space.llm_calls += 1

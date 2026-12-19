@@ -220,14 +220,15 @@ def test_judge_cases_catalogue(client):
     assert [c["id"] for c in d["cases"]] == [f"24-0{i}" for i in range(1, 9)] and sum(s[1] for s in d["scores"]) == 100
 
 
-def test_rate_limit_and_demo_quota(client, demo, monkeypatch):
-    """429 RATE_LIMITED on public registration bursts; 429 QUOTA_EXCEEDED for demo LLM calls."""
+def test_rate_limit_and_demo_llm_calls_are_not_capped(client, demo, monkeypatch):
+    """429 RATE_LIMITED on public registration bursts. Demo spaces have no model-call quota:
+    repeated plan/copy model generations are all accepted (only counted)."""
     import dataclasses
     from app import config, ratelimit
     from app.db import session_scope
     from app.models import Space
     ratelimit.reset()
-    tight = dataclasses.replace(config.get_settings(), register_rate_per_min=3, demo_llm_quota=0)
+    tight = dataclasses.replace(config.get_settings(), register_rate_per_min=3)
     monkeypatch.setattr(config, "get_settings", lambda: tight)
     import app.routers.public as public_router
     monkeypatch.setattr(public_router, "get_settings", lambda: tight, raising=False)
@@ -243,8 +244,8 @@ def test_rate_limit_and_demo_quota(client, demo, monkeypatch):
                        json={"alias": "x", "contact": "rlx@example.invalid", "consent": True}, headers={"Idempotency-Key": "rl-x"})
     assert last.json()["error"]["code"] == "RATE_LIMITED" and last.json()["error"]["requestId"]
     ratelimit.reset()
-    # demo LLM quota: with a (pretend-)configured gateway and quota 0 the call is refused
-    # before any job or upstream request is created; unconfigured stays a distinct 503.
+    # no demo LLM quota: with a (pretend-)configured gateway every request is queued as a job
+    # (the jobs are not run here, so no upstream call); unconfigured stays a distinct 503.
     from app.services import llm
     h = {"Authorization": f"Bearer {demo['token']}"}
     r = client.post(f"/api/v1/events/{demo['event_id']}/plan", json={"engine": "llm"}, headers=h)
@@ -252,8 +253,12 @@ def test_rate_limit_and_demo_quota(client, demo, monkeypatch):
     monkeypatch.setattr(llm, "status", lambda **kw: {"status": "configured", "detail": "test", "model": "x"})
     with session_scope() as db:
         assert db.get(Space, demo["demo_id"]).kind == "demo"
-    r = client.post(f"/api/v1/events/{demo['event_id']}/plan", json={"engine": "llm"}, headers=h)
-    assert r.status_code == 429 and r.json()["error"]["code"] == "QUOTA_EXCEEDED"
+    for i in range(6):
+        path = "plan" if i % 2 == 0 else "copy"
+        r = client.post(f"/api/v1/events/{demo['event_id']}/{path}", json={"engine": "llm"}, headers=h)
+        assert r.status_code == 202 and r.json()["id"].startswith("job_"), (i, r.status_code, r.text[:200])
+    with session_scope() as db:
+        assert db.get(Space, demo["demo_id"]).llm_calls == 6
 
 
 def test_failed_poster_job_is_reported_not_left_regenerating(client, demo):

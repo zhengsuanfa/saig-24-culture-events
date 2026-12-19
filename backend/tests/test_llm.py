@@ -43,7 +43,7 @@ def gateway(monkeypatch):
     from app.services import llm
     s = dataclasses.replace(config.get_settings(), llm_base_url="http://gateway.test/v1", llm_api_key="sk-test-not-a-secret",
                             llm_model="fake-model", llm_max_retries=2, llm_max_repairs=2, llm_rate_per_min=1000,
-                            demo_llm_quota=100, llm_vision_model="")
+                            llm_vision_model="")
     monkeypatch.setattr(config, "get_settings", lambda: s)
     monkeypatch.setattr(llm, "get_settings", lambda: s)
     monkeypatch.setattr(llm, "_sleep", lambda sec: None)

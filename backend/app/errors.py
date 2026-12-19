@@ -65,7 +65,6 @@ ERROR_CODES = {
     "NOT_ACTIVE": (409, "报名已取消或已清理"),
     "CONFLICT": (409, "状态冲突"),
     "RATE_LIMITED": (429, "请求过于频繁"),
-    "QUOTA_EXCEEDED": (429, "演示空间的高成本动作额度已用完"),
     "UNCONFIGURED": (503, "外部服务未配置（如大模型网关）"),
     "UPSTREAM_FAILED": (502, "外部服务调用失败或超时"),
     "LLM_INVALID_OUTPUT": (502, "模型输出经有限次修复仍未通过结构/一致性校验（未保存任何结果）"),

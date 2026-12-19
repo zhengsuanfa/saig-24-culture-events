@@ -179,7 +179,7 @@ def generate_plan(event_id: str, body: PlanGenerateIn, request: Request, p: Prin
         if st["status"] == "unconfigured":
             from ..errors import Unconfigured
             raise Unconfigured(st["detail"] + "；可先使用规则引擎", code="UNCONFIGURED")
-        jobsvc.check_llm_quota(db, p.space)
+        jobsvc.count_llm_call(db, p.space)
     job = jobsvc.create_job(db, p.space.id, ev.id, "plan.generate", {"engine": body.engine, "instructions": body.instructions,
                                                                    "fallback_rules": body.fallback_rules})
     audit(db, p, ev, "plan.generate", body.engine, request)
@@ -260,7 +260,7 @@ def gen_copy(event_id: str, body: CopyGenerateIn, request: Request, p: Principal
     if st["status"] == "unconfigured":
         from ..errors import Unconfigured
         raise Unconfigured(st["detail"], code="UNCONFIGURED")
-    jobsvc.check_llm_quota(db, p.space)
+    jobsvc.count_llm_call(db, p.space)
     job = jobsvc.create_job(db, p.space.id, ev.id, "copy.generate", {"engine": body.engine, "instructions": body.instructions})
     audit(db, p, ev, "copy.generate", body.engine, request)
     db.commit()

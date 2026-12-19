@@ -108,7 +108,6 @@ def llm_ping(p: Principal = Depends(principal), db: Session = Depends(get_db)):
     if st["status"] == "unconfigured":
         from ..errors import Unconfigured
         raise Unconfigured(st["detail"], code="UNCONFIGURED")
-    check(f"llm-ping:{p.space.id}", 5 if p.space.kind == "demo" else 30, 3600)
     space_id = p.space.id
     db.commit()  # release the request transaction: the call log is written in its own short transaction
     return llm.ping(space_id=space_id)

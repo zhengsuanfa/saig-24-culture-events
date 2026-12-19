@@ -69,7 +69,6 @@ class Settings:
     demo_rate_per_ip_hour: int
     register_rate_per_min: int
     demo_rate_per_hour: int
-    demo_llm_quota: int
     max_upload_bytes: int
     extra: dict = field(default_factory=dict)
 
@@ -125,6 +124,5 @@ def get_settings() -> Settings:
         demo_rate_per_ip_hour=int(_env("DEMO_RATE_PER_IP_HOUR", "20")),
         register_rate_per_min=int(_env("REGISTER_RATE_PER_MIN", "240")),
         demo_rate_per_hour=int(_env("DEMO_RATE_PER_HOUR", "60")),
-        demo_llm_quota=int(_env("DEMO_LLM_QUOTA", "3")),
         max_upload_bytes=int(_env("MAX_UPLOAD_BYTES", str(8 * 1024 * 1024))),
     )

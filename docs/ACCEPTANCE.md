@@ -39,7 +39,7 @@
 | 统一错误体 + requestId | errors.py + 中间件 | A test_error_envelope_and_request_id |
 | 过载时写锁排队超时 → 503 BUSY（可重试），不是 500 | main.py `OperationalError` 处理器：`database is locked` → 503 BUSY + `Retry-After: 2`；不超卖由 BEGIN IMMEDIATE 保证 | A test_db_write_lock_timeout_is_busy_and_retryable_not_internal；J 24-04（机器负载约 100 时曾出现 42 个 500，见 evidence/README） |
 | 视频配音密钥不进产品进程 | `config._load_dotenv` 跳过 `VOLC_TTS_*` / `DOUBAO_TTS_*`；只有 `scripts/video/q24.mjs` 读取，用于评审视频旁白 | U test_dotenv_never_loads_voice_over_credentials；`grep -rn VOLC backend/app frontend/src` 为空 |
-| 限流 / 高成本动作额度 | ratelimit.py；演示空间大模型额度 | A test_rate_limit_and_demo_quota（429 RATE_LIMITED / QUOTA_EXCEEDED） |
+| 限流；演示空间模型调用不设额度 | ratelimit.py；jobs.count_llm_call 只计数不拦截 | A test_rate_limit_and_demo_llm_calls_are_not_capped（429 RATE_LIMITED；演示空间连续多次模型调用都受理） |
 | 开发与测试隔离 | dev 8124/5124/7240-7241、`.data/dev`；test 9124/6124/7242-7243、`.data/test`；pytest 临时目录 + 7244-7245；评审视频 video 6144/9144/7248-7249、`.data/video` | scripts/env.sh |
 | 文件真实字节、名称、类型、哈希，重启后可查 | `X-Content-SHA256` + materials 表 | A materials_download；I restart_persistence |
 | 评审答案不注入业务算法 | 只有 `backend/app/judge/verdict.py` 读取 expected.json；业务服务不读取 | `grep -rn expected.json backend/app --include=*.py` |

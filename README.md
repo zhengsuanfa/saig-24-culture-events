@@ -84,7 +84,7 @@ scripts/start.sh    # 启动开发环境（dev 档）
 | `SAIG_PROBE_TIMEOUT`、`SAIG_PROBE_TTL_OK`、`SAIG_PROBE_TTL_FAIL` | 模型状态探测的超时，以及成功、失败结果各复用多少秒 |
 | `WORKER_POLL_SECONDS`、`MAINTENANCE_SECONDS`、`BACKOFF_BASE_SECONDS` | worker 轮询间隔；维护任务间隔；通知重试的退避基数 |
 
-代码还读取这些可选变量（都有默认值，见 `backend/app/config.py`）：`DATA_DIR`、`DATABASE_URL`（数据目录和数据库地址，默认 `.data/<档位>/`）；`DEMO_LLM_QUOTA`（每个演示空间的模型调用额度）；`DEMO_RATE_PER_HOUR`、`DEMO_RATE_PER_IP_HOUR`（新建演示空间的限流）；`REGISTER_RATE_PER_MIN`（公开报名限流）；`MAX_UPLOAD_BYTES`（上传上限，默认 8 MB）。
+代码还读取这些可选变量（都有默认值，见 `backend/app/config.py`）：`DATA_DIR`、`DATABASE_URL`（数据目录和数据库地址，默认 `.data/<档位>/`）；`DEMO_RATE_PER_HOUR`、`DEMO_RATE_PER_IP_HOUR`（新建演示空间的限流）；`REGISTER_RATE_PER_MIN`（公开报名限流）；`MAX_UPLOAD_BYTES`（上传上限，默认 8 MB）。
 
 只给脚本用、产品进程不读的变量：`REAL_TEST_INBOX`（`scripts/test-real.sh` 用的外部测试信箱）；`VOLC_TTS_API_KEY`（评审视频配音）。后端加载 `.env` 时会跳过 `VOLC_TTS_*` 和 `DOUBAO_TTS_*`。
 
@@ -115,7 +115,7 @@ scripts/test-all.sh
 | 静态交接检查 | 1 | 1 | 0 | `python3 tests/verify.py` |
 | 单元 | 23 | 23 | 0 | 联系方式规范化、脱敏、提醒时刻、方案推导与校验、海报字形和边距、长标题两行排版、零分母等 |
 | 真实数据库集成 | 16 | 16 | 0 | 真实 SQLite + worker + 本地收件器：50 抢 1、并发同人、幂等、改期作废、退避、死信、崩溃恢复、到期清理等 |
-| API 契约 | 16 | 16 | 0 | 错误体与 requestId、鉴权与跨空间、文件字节与哈希、导出审计、限流与额度、写锁超时返回 503 BUSY |
+| API 契约 | 16 | 16 | 0 | 错误体与 requestId、鉴权与跨空间、文件字节与哈希、导出审计、限流（演示空间的模型调用不设额度）、写锁超时返回 503 BUSY |
 | 模型服务（本地假网关） | 10 | 10 | 0 | 401/403 不重试、429/5xx/超时有上限退避、结构校验与修复上限、截断识别、显式降级、报名人信息不进提示词 |
 | 独立未见样本 | 4 | 4 | 0 | 运行时随机种子生成新主题、名额、联系方式变体，独立判定，不读 expected.json |
 | 浏览器 E2E | 17 | 17 | 0 | Playwright 真实点击、填写、下载；解码海报二维码、读 PDF 文字；390/320 宽度；动效 7 项 |
@@ -184,7 +184,7 @@ scripts/test-real.sh
 **统一模型服务**：
 
 - 支持自定义 system prompt 和多轮 `messages`。需要图片理解时传 `images=`，自动改用 `SAIG_VISION_MODEL`；未配置则明确报 `UNCONFIGURED`。
-- 超时、并发上限、跨进程限流（按 `llm_calls` 表计数）和演示空间额度都可配置，变量见「配置」。
+- 超时、并发上限、跨进程限流（按 `llm_calls` 表计数）都可配置，变量见「配置」。演示空间的模型调用不设额度，可以直接调用。
 - 状态探测用 `GET /models`，不耗 token。成功结果复用 `SAIG_PROBE_TTL_OK` 秒，失败结果只复用 `SAIG_PROBE_TTL_FAIL` 秒，网关偶发一次超时后几十秒内会重新探测。
 - 错误分类：401/403 → `UPSTREAM_AUTH`，不重试；429 → 按 Retry-After 或指数退避重试；5xx、超时、连接失败 → 退避重试；其他 4xx → `UPSTREAM_REJECTED`，不重试。
 - 每次 HTTP 尝试在 `llm_calls` 记一行：用途、模型、结果分类、HTTP 状态、我方 requestId（同时作为 `X-Request-ID` 发给网关）、网关 request id、耗时、tokens。不存提示词和回复正文，不存密钥；日志也只有这些字段。

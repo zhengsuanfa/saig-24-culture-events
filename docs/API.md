@@ -25,7 +25,6 @@
 | NOT_ACTIVE | 409 | 报名已取消或已清理 |
 | CONFLICT | 409 | 状态冲突（如保留期未到就清理、旧版本海报） |
 | RATE_LIMITED | 429 | 请求过于频繁（公开报名按 IP 每分钟限额） |
-| QUOTA_EXCEEDED | 429 | 演示空间的高成本动作额度已用完（大模型调用） |
 | UNCONFIGURED | 503 | 外部服务未配置（大模型网关），**不会**回退为模板冒充生成 |
 | UPSTREAM_FAILED | 502 | 模型网关 5xx / 连接失败 / 响应无法解析，已按退避重试到上限（`SAIG_MAX_RETRIES`） |
 | UPSTREAM_AUTH | 502 | 模型网关鉴权失败（上游 401/403），**不重试**；检查服务端 `SAIG_API_KEY` |
