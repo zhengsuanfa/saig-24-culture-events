@@ -6,7 +6,7 @@ import hashlib
 import json
 import re
 import secrets
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from sqlalchemy import select
@@ -103,7 +103,8 @@ def snapshot(ev: Event) -> dict:
     out = {}
     for f in PUBLIC_FIELDS:
         v = getattr(ev, f)
-        out[f] = v.isoformat() if isinstance(v, datetime) else v
+        # normalise to UTC so DB round-trips never look like a schedule change
+        out[f] = v.astimezone(timezone.utc).isoformat() if isinstance(v, datetime) else v
     return out
 
 

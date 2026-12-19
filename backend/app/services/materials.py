@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..clock import fmt_range, iso, local
+from ..db import utcnow
 from ..config import get_settings
 from ..models import Event, Material
 from . import render
@@ -88,8 +89,7 @@ def store_file(db: Session, ev: Event, kind: str, data: bytes, filename: str, fh
     path.write_bytes(data)
     m = Material(event_id=ev.id, kind=kind, filename=filename, mime=MIME[kind], path=str(path), size=len(data), sha256=digest,
                  fields_hash=fhash, schedule_version=ev.schedule_version, meta=meta or {})
-    if now:
-        m.created_at = now
+    m.created_at = utcnow()  # wall clock: file creation order must not depend on a frozen demo clock
     db.add(m)
     db.flush()
     return m

@@ -166,9 +166,17 @@ def poster_scene(info: dict) -> List[Op]:
     max_w = 880 - 170
     for i, (icon, text) in enumerate(rows):
         key = "sans_bold" if i == 0 else "sans"
-        size = fit_size(text, key, 46 if i == 0 else 40, max_w, 24)
+        size = fit_size(text, key, 46 if i == 0 else 40, max_w, 30)
+        lines = [text]
+        if text_width(text, key, size) > max_w:  # wrap long facts instead of shrinking them unreadably
+            size = 30
+            lines = wrap(text, key, size, max_w, max_lines=3)
+            if "".join(lines) != text:
+                raise RenderError(f"文字过长无法在海报安全区内完整排版：{text[:20]}…")
         ops += icon_ops(icon, 130, y - 14)
-        ops.append(("text", 176, y, text, key, size, INK, "l", 0))
+        for j, ln in enumerate(lines):
+            ops.append(("text", 176, y + j * 40, ln, key, size, INK, "l", 0))
+        y += (len(lines) - 1) * 40
         if i < 2:
             ops.append(("line", 120, y + 34, 880, y + 34, "#D8C7AE", 1.5))
         y += 96

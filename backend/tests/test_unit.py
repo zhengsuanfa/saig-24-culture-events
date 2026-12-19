@@ -1,0 +1,132 @@
+"""Unit tests: pure functions (no DB)."""
+from datetime import datetime, timezone
+from types import SimpleNamespace
+
+import pytest
+
+from app.clock import fmt_range, reminder_due
+from app.errors import ValidationFailed
+from app.security import is_local_only_domain, mask_contact, mask_text, normalize_contact
+from app.services import planner, render
+from app.services.report import suggestions
+
+
+def ev(**kw):
+    base = dict(title="听见黎黄陂路｜街巷声音采集工作坊", subtitle="", theme="街巷声音采集", timezone="Asia/Shanghai",
+                start_at=datetime.fromisoformat("2026-12-26T14:00:00+08:00"), end_at=datetime.fromisoformat("2026-12-26T16:00:00+08:00"),
+                checkin_time="13:40", location="黎黄陂路街区模拟集合点", meet_point="黎黄陂路街区模拟集合点", fee_cents=0, capacity=24,
+                budget_cents=60000, equipment={"录音笔": 6, "地图": 24}, owners=["林青", "陈禾"])
+    base.update(kw)
+    return SimpleNamespace(**base)
+
+
+@pytest.mark.parametrize("raw,kind,norm", [
+    ("138 0013 8000", "phone", "13800138000"), ("+86-13800138000", "phone", "13800138000"),
+    ("Test01@Example.INVALID", "email", "test01@example.invalid")])
+def test_normalize_contact(raw, kind, norm):
+    assert normalize_contact(raw) == (kind, norm)
+
+
+@pytest.mark.parametrize("raw", ["", "   ", "12345", "abc@", "1380013800", "@x.com"])
+def test_normalize_contact_rejects(raw):
+    with pytest.raises(ValidationFailed):
+        normalize_contact(raw)
+
+
+def test_masking():
+    assert mask_contact("phone", "13800138000") == "138****8000"
+    assert mask_contact("email", "test01@example.invalid") == "te***@example.invalid"
+    assert "13800138000" not in mask_text("call 13800138000 or test01@example.invalid")
+    assert "test01@" not in mask_text("test01@example.invalid")
+
+
+def test_local_only_domains():
+    assert is_local_only_domain("a@example.invalid") and is_local_only_domain("b@example.com")
+    assert not is_local_only_domain("someone@qq.com")
+
+
+def test_reminder_due_is_day_before_1400_shanghai():
+    due = reminder_due(datetime.fromisoformat("2026-12-26T14:00:00+08:00"))
+    assert due == datetime(2026, 12, 25, 6, 0, tzinfo=timezone.utc)
+    # start given in UTC late evening still maps to the Shanghai calendar day
+    due2 = reminder_due(datetime(2026, 12, 25, 17, 30, tzinfo=timezone.utc))  # = 12-26 01:30 +08
+    assert due2 == datetime(2026, 12, 25, 6, 0, tzinfo=timezone.utc)
+    assert fmt_range(datetime.fromisoformat("2026-12-26T15:00:00+08:00"), datetime.fromisoformat("2026-12-26T17:00:00+08:00")) == "2026.12.26 15:00–17:00"
+
+
+def test_rules_plan_derives_groups_from_inputs():
+    p = planner.rules_plan(ev())
+    assert (p["groups"]["count"], p["groups"]["size"]) == (6, 4)
+    p2 = planner.rules_plan(ev(capacity=30, equipment={"录音笔": 5}))
+    assert (p2["groups"]["count"], p2["groups"]["size"]) == (5, 6)
+    p3 = planner.rules_plan(ev(capacity=10, equipment={}, title="江汉关钟声共读会", theme="阅读"))
+    assert p3["groups"]["count"] * p3["groups"]["size"] >= 10 and "共读" in p3["timeline"][2]["title"]
+
+
+def test_rules_plan_valid_and_within_budget():
+    e = ev()
+    plan, v = planner.validate_plan(planner.rules_plan(e), e)
+    assert v["ok"], v
+    assert plan["budget"]["total_cents"] <= e.budget_cents
+    assert plan["timeline"][0]["time"] == "13:40" and plan["rain_plan"] and plan["safety_plan"]
+    assert all(t["owner"] in e.owners for t in plan["timeline"])
+
+
+def test_validator_catches_unexecutable_plan():
+    e = ev()
+    plan = planner.rules_plan(e)
+    plan["groups"] = {"count": 8, "size": 3, "note": ""}  # 8 groups but only 6 recorders
+    plan["timeline"][-1]["time"] = "17:30"  # outside window
+    plan["budget"]["items"].append({"name": "超支", "qty": 1, "unit_cents": 999999, "subtotal_cents": 0, "note": ""})
+    _, v = planner.validate_plan(plan, e)
+    assert not v["ok"]
+    joined = " ".join(v["errors"])
+    assert "录音设备" in joined and "活动时段" in joined and "预算" in joined
+
+
+def test_validator_rejects_bad_structure():
+    plan, v = planner.validate_plan({"summary": "x"}, ev())
+    assert plan is None and not v["ok"] and v["errors"]
+
+
+def test_poster_render_checks_glyphs_and_margins():
+    info = {"title_main": "听见黎黄陂路", "title_sub": "街巷声音采集工作坊", "date_line": "2026.12.26 14:00–16:00",
+            "location": "黎黄陂路街区模拟集合点", "fee_line": "免费 · 限24人 · 13:40 签到",
+            "register_url": "http://127.0.0.1:6124/events/x-1/register", "illustration": True}
+    png, pdf, texts = render.render_poster(info)
+    assert png[:8] == b"\x89PNG\r\n\x1a\n" and pdf[:5] == b"%PDF-"
+    from app.judge.runner import pdf_text, qr_decode
+    assert qr_decode(png) == info["register_url"]
+    t = pdf_text(pdf)
+    for s in ("听见黎黄陂路", "2026.12.26 14:00–16:00", "黎黄陂路街区模拟集合点", "限24人"):
+        assert s in t
+    # a very long location is shrunk to stay inside the print-safe margin
+    long = dict(info, location="武汉市江岸区黎黄陂路与胜利街交汇处西北角历史建筑群门前广场东侧集合点，沿街步行三分钟")
+    ops = render.poster_scene(long)
+    assert render.check_scene(ops) == []
+    assert "".join(o[3] for o in ops if o[0] == "text" and o[1] == 176 and "武汉" in o[3] or (o[0] == "text" and o[1] == 176 and "沿街" in o[3]))
+    with pytest.raises(render.RenderError):
+        render.poster_scene(dict(info, location="很长" * 60))
+
+
+def test_poster_missing_glyph_detected():
+    assert render.missing_glyphs("听见\U0001F600", "sans") == ["\U0001F600"]
+
+
+def test_report_pdf_zero_denominator():
+    rep = {"event": {"title": "空活动", "location": "某地"}, "when": "2026.12.26 14:00–16:00", "status_label": "已结束", "generated_label": "x",
+           "stats": {"capacity": 10, "registered": 0, "remaining": 10, "arrived": 0, "absent": 0, "cancelled": 0, "attendance_rate": None,
+                     "reminders": {"confirmation": {"targets": 0, "delivered": 0, "accepted": 0, "failed": 0},
+                                   "reminder": {"targets": 0, "delivered": 0, "accepted": 0, "failed": 0}},
+                     "sounds": {"total": 0, "by_category": []}}, "review_text": "", "next_actions": [], "suggestions": suggestions({"registered": 0, "capacity": 10}, 0)}
+    from app.judge.runner import pdf_text
+    t = pdf_text(render.render_report_pdf(rep))
+    assert "—" in t and "分母为 0" in t
+
+
+def test_suggestions_are_data_driven():
+    st = {"registered": 20, "capacity": 24, "remaining": 4, "arrived": 18, "absent": 2, "attendance_rate": 0.9,
+          "reminders": {"confirmation": {"targets": 20, "delivered": 20}, "reminder": {"targets": 20, "delivered": 19}},
+          "sounds": {"total": 36, "by_category": [{"category": "脚步声", "count": 16}, {"category": "门铃声", "count": 12}, {"category": "风声", "count": 8}]}}
+    texts = " ".join(s["text"] + s["basis"] for s in suggestions(st, 6))
+    assert "未到 2 人" in texts and "90%" in texts and "防风罩" in texts and "1 人未确认送达" in texts

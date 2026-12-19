@@ -25,7 +25,7 @@ class EventIn(Strict):
     end_at: datetime
     timezone: str = "Asia/Shanghai"
     checkin_time: str = Field(default="", pattern=r"^$|^([01]\d|2[0-3]):[0-5]\d$")
-    location: str = Field(min_length=2, max_length=120)
+    location: str = Field(min_length=2, max_length=60)
     meet_point: str = Field(default="", max_length=120)
     fee_cents: int = Field(ge=0, le=10_000_00)
     capacity: int = Field(ge=1, le=5000)
@@ -63,7 +63,7 @@ class EventPatch(Strict):
     start_at: Optional[datetime] = None
     end_at: Optional[datetime] = None
     checkin_time: Optional[str] = Field(default=None, pattern=r"^$|^([01]\d|2[0-3]):[0-5]\d$")
-    location: Optional[str] = Field(default=None, min_length=2, max_length=120)
+    location: Optional[str] = Field(default=None, min_length=2, max_length=60)
     meet_point: Optional[str] = Field(default=None, max_length=120)
     fee_cents: Optional[int] = Field(default=None, ge=0, le=10_000_00)
     capacity: Optional[int] = Field(default=None, ge=1, le=5000)
