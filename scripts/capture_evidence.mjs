@@ -31,7 +31,15 @@ await page.goto(`${WEB}/login?token=${encodeURIComponent(T)}&next=${encodeURICom
 await page.waitForURL(/\/plan/);
 await page.getByTestId('plan-timeline').waitFor();
 await sleep(800);
+// wait for the operator hero visual to settle (three.js canvas, or its static fallback) so the shot shows the final UI
+const heroSettled = async (p) => {
+  await p.waitForFunction(() => { const w = document.querySelector('.motion-wave'); return !w || w.getAttribute('data-motion-reason') !== 'pending'; }, null, { timeout: 30000 });
+  await sleep(1200);
+  return p.evaluate(() => document.querySelector('.motion-wave')?.getAttribute('data-motion') || 'none');
+};
+log.hero_motion = {};
 const shot = async (p, name, note) => { await p.screenshot({ path: path.join(OUT, name) }); log.shots.push({ file: `evidence/${name}`, url: p.url().replace(/token=[^&]+/, 'token=***'), note }); };
+log.hero_motion.plan = await heroSettled(page);
 await shot(page, '01-plan.png', '活动策划案（规则引擎方案、负责人、节点、设备、预算、预案、校验）');
 
 await page.goto(`${WEB}/manage/${demo.event_id}/materials`);
@@ -67,6 +75,7 @@ await j('POST', `/demo/sessions/${demo.demo_id}/clock`, T, { preset: 'event_end'
 await page.goto(`${WEB}/manage/${demo.event_id}/report`);
 await page.getByTestId('report-rate').waitFor();
 await sleep(800);
+log.hero_motion.report = await heroSettled(page);
 await shot(page, '05-report.png', '活动小结（报名 20、到场 18、未到 2、到场率 90%、36 段声音、改进建议）');
 
 const jp = await (await browser.newContext({ viewport: { width: 1440, height: 960 }, locale: 'zh-CN' })).newPage();

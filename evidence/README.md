@@ -2,7 +2,7 @@
 
 本目录全部来自 2026-12-19 本地实跑，不是设计图（设计图在 `docs/design/`，未改动）。所有联系人为 `.invalid` 合成数据，报告中联系方式已脱敏（如 `te***@example.invalid`），不含令牌或密钥。
 
-## 5 张关键截图（真实应用，Google Chrome 无头渲染）
+## 5 张关键截图（真实应用，Google Chrome 无头渲染；2026-12-19 按最终界面重拍，含 three.js 主视觉与报名页波纹，浏览器报错 0）
 
 | 文件 | 画面 | 尺寸 |
 | --- | --- | --- |
@@ -40,6 +40,10 @@
 ## 动效截图（three.js）
 
 [motion/](motion/)：01 策划页 1440、02 素材页 1280、03 报名页 456、04 报名页 320、05 WebGL 不可用时的静态回退。
+
+## 依赖安全审计
+
+[dependency-audit.json](dependency-audit.json)：前端 npm audit 0 个漏洞；后端 pip-audit 5 个包 73 条公告，修复版本都要求 Python ≥ 3.10，属于破坏性升级，本次未升级。暴露面与上线前的处理见根目录 README「依赖安全审计与风险」。复测：`scripts/audit-deps.sh`。
 
 ## 评委用例报告
 

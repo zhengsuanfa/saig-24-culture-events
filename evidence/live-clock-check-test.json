@@ -1,15 +1,15 @@
 {
  "env": "test",
  "base": "http://127.0.0.1:9124",
- "ran_at": "2026-12-19T11:28:54+0800",
+ "ran_at": "2026-12-19T12:39:52+0800",
  "ok": true,
  "note": "黑盒 HTTP + 真实 worker 进程 + 本地收件器；不直接调用投递函数",
  "timings": {
   "backlog_spaces": 27,
-  "backlog_seconds": 19.4,
+  "backlog_seconds": 22.4,
   "reminder_inbox_seconds": 0.5,
   "event_end_skip_seconds": 0.5,
-  "retention_purge_seconds": 1.0
+  "retention_purge_seconds": 4.2
  },
  "checks": [
   {

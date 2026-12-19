@@ -1,0 +1,98 @@
+{
+ "audited_at": "2026-12-19",
+ "python": "3.9.6 (macOS CommandLineTools)",
+ "frontend": {
+  "tool": "npm audit",
+  "lockfile": "frontend/package-lock.json",
+  "dependencies": 125,
+  "vulnerabilities": {
+   "info": 0,
+   "low": 0,
+   "moderate": 0,
+   "high": 0,
+   "critical": 0,
+   "total": 0
+  }
+ },
+ "backend": {
+  "tool": "pip-audit 2.9.0 (-r requirements.lock.txt --no-deps --disable-pip)",
+  "packages_audited": 39,
+  "packages_with_advisories": 5,
+  "advisories": 73,
+  "packages": {
+   "anyio": {
+    "current": "4.12.1",
+    "advisories": 2,
+    "severity": {
+     "CRITICAL": 1,
+     "MODERATE": 1
+    },
+    "fixed_in": "4.14.2",
+    "fix_requires_python": ">=3.10 (4.13.0+)",
+    "latest_py39_compatible": "4.12.1",
+    "upgraded": false,
+    "reason": "修复版本要求 Python >=3.10 (4.13.0+)；当前已是支持 Python 3.9 的最新版，没有兼容的补丁/小版本可升。升级需换 Python 运行时（破坏性），按要求不动。",
+    "exposure": "未使用 anyio connect_tcp/TLSStream 与进程池：httpx 用同步客户端，SMTP 用 smtplib，SAIG 域名为 ASCII。"
+   },
+   "pillow": {
+    "current": "11.3.0",
+    "advisories": 59,
+    "severity": {
+     "MODERATE": 18,
+     "HIGH": 36,
+     "CRITICAL": 5
+    },
+    "fixed_in": "13.0.0",
+    "fix_requires_python": ">=3.10 (12.x) / >=3.11 (13.0.0)",
+    "latest_py39_compatible": "11.3.0",
+    "upgraded": false,
+    "reason": "修复版本要求 Python >=3.10 (12.x) / >=3.11 (13.0.0)；当前已是支持 Python 3.9 的最新版，没有兼容的补丁/小版本可升。升级需换 Python 运行时（破坏性），按要求不动。",
+    "exposure": "只打开仓库自带插画 assets/img/poster-street.png 与自带字体；从不解码用户上传的图片（归档上传只收音频，按文件头识别后按原字节存盘）。漏洞集中在解码 PSD/TIFF/GIF/JPEG2000/FPX/EPS/PDF 等不可信图片、PCF/BDF 字体和极端坐标，本项目路径不经过。"
+   },
+   "pytest": {
+    "current": "8.4.2",
+    "advisories": 1,
+    "severity": {
+     "MODERATE": 1
+    },
+    "fixed_in": "9.0.3",
+    "fix_requires_python": ">=3.10 (9.x)",
+    "latest_py39_compatible": "8.4.2",
+    "upgraded": false,
+    "reason": "修复版本要求 Python >=3.10 (9.x)；当前已是支持 Python 3.9 的最新版，没有兼容的补丁/小版本可升。升级需换 Python 运行时（破坏性），按要求不动。",
+    "exposure": "仅开发/测试依赖，本机 /tmp 目录可被其他本地用户抢占导致测试失败，不进运行时。"
+   },
+   "python-multipart": {
+    "current": "0.0.20",
+    "advisories": 6,
+    "severity": {
+     "HIGH": 3,
+     "MODERATE": 1,
+     "LOW": 2
+    },
+    "fixed_in": "0.0.31",
+    "fix_requires_python": ">=3.10 (0.0.21+)",
+    "latest_py39_compatible": "0.0.20",
+    "upgraded": false,
+    "reason": "修复版本要求 Python >=3.10 (0.0.21+)；当前已是支持 Python 3.9 的最新版，没有兼容的补丁/小版本可升。升级需换 Python 运行时（破坏性），按要求不动。",
+    "exposure": "multipart 解析 DoS 可达：上述两个上传端点会先解析请求体再校验 token。服务只监听 127.0.0.1，不对外。不使用 UPLOAD_DIR/UPLOAD_KEEP_FILENAME（路径穿越不适用）。"
+   },
+   "starlette": {
+    "current": "0.49.3",
+    "advisories": 5,
+    "severity": {
+     "MODERATE": 2,
+     "HIGH": 2,
+     "LOW": 1
+    },
+    "fixed_in": "1.3.1",
+    "fix_requires_python": ">=3.10 (0.50.0+)",
+    "latest_py39_compatible": "0.49.3",
+    "upgraded": false,
+    "reason": "修复版本要求 Python >=3.10 (0.50.0+)；当前已是支持 Python 3.9 的最新版，没有兼容的补丁/小版本可升。升级需换 Python 运行时（破坏性），按要求不动。",
+    "exposure": "request.url 只用于日志里的 path；报名链接与二维码用配置的站点地址，不信任 Host 头。表单解析上限问题可达：组织者的归档上传和评委材料导入是 multipart 端点。不用 StaticFiles/HTTPEndpoint，也不在 Windows 部署。"
+   }
+  }
+ },
+ "note": "严重级别取自 OSV/GHSA database_specific.severity；不含项目数据。复测：scripts/audit-deps.sh"
+}

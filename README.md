@@ -142,6 +142,23 @@ scripts/reset-demo.sh test --wipe
 - 海报/小结字体：Noto Serif SC、Noto Sans SC（Google Fonts，SIL OFL 1.1，可商用），`scripts/fetch_fonts.py` 按 sha256 校验下载并静态化到 `backend/assets/fonts/`（TTF 不入库，许可证 `OFL.txt` 入库）。
 - 插画：裁切自本仓库设计交接图 `docs/design/*.png`（项目自有视觉参考），用于界面与海报底图。
 
+### 依赖安全审计与风险（2026-12-19）
+
+复测命令（只读，不改依赖）：`scripts/audit-deps.sh`；结果明细：[evidence/dependency-audit.json](evidence/dependency-audit.json)。
+
+- 前端 `npm audit`（125 个依赖）：**0** 个漏洞。
+- 后端 `pip-audit`（锁文件 39 个包）：5 个包共 73 条公告。严重级别取自 OSV/GHSA。修复版本都要求 Python ≥ 3.10（Pillow 13 要求 ≥ 3.11），本机运行时是 Python 3.9.6，而这 5 个包已经是支持 3.9 的最新版，**没有兼容的补丁或小版本可升**。升级要换 Python 运行时，属于破坏性升级，本次**未升级**。
+
+| 包（当前版本） | 公告数与级别 | 修复版本 | 本项目暴露面 |
+| --- | --- | --- | --- |
+| pillow 11.3.0 | 59（严重 5、高 36、中 18） | 13.0.0（Python ≥ 3.11） | 只打开仓库自带插画和字体，**从不解码用户上传的图片**（归档上传只收音频，按文件头识别后原样存盘）。漏洞集中在解码不可信的 PSD/TIFF/GIF/JPEG2000/FPX/EPS/PDF、PCF/BDF 字体和极端坐标，本项目不经过这些路径 |
+| starlette 0.49.3 | 5（高 2、中 2、低 1） | 1.3.1（≥ 3.10） | `request.url` 只用于日志路径；报名链接与二维码用配置的站点地址，不信任 Host 头；不用 StaticFiles 和 HTTPEndpoint。**可达**：表单解析的资源上限问题，涉及归档上传和评委材料导入两个 multipart 端点 |
+| python-multipart 0.0.20 | 6（高 3、中 1、低 2） | 0.0.31（≥ 3.10） | **可达**：上述两个上传端点先解析请求体、后校验 token，构造的请求体可造成 DoS。缓解：服务只监听 127.0.0.1；不使用 `UPLOAD_DIR`，路径穿越不适用 |
+| anyio 4.12.1 | 2（严重 1、中 1） | 4.14.2（≥ 3.10） | 不使用 anyio 的 `connect_tcp` / `TLSStream` 和进程池（httpx 走同步客户端，SMTP 用 smtplib），SAIG 域名为 ASCII，不可达 |
+| pytest 8.4.2 | 1（中） | 9.0.3（≥ 3.10） | 仅用于测试，不进运行时 |
+
+上线前须改用 Python 3.11+，再升级到 pillow ≥ 13.0.0、starlette ≥ 1.3.1（需同时升 FastAPI）、python-multipart ≥ 0.0.31、anyio ≥ 4.14.2、pytest ≥ 9.0.3，然后全量回归。在此之前只按本地演示的方式运行（只监听 127.0.0.1），不要暴露到公网。
+
 ### 文档
 
 [API 参考与错误码](docs/API.md) · [验收矩阵](docs/ACCEPTANCE.md) · [5 分钟演示稿](docs/DEMO-SCRIPT.md) · [测试证据与截图](evidence/)

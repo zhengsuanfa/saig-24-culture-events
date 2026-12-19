@@ -1,25 +1,25 @@
 
 Running 16 tests using 1 worker
 
-  ✓   1 e2e/judge.spec.ts:6:1 › 评委页：首屏信息 → 8 个演示动作逐个真实执行 (6.9s)
-  ✓   2 e2e/judge.spec.ts:57:1 › 评委页：单题实测与批量重测，输入/原始结果/预期/判定分开；导出 JSON (4.5s)
-  ✓   3 e2e/judge.spec.ts:80:1 › 评委页 390 / 320 宽度无横向溢出 (1.5s)
-  ✓   4 e2e/judge.spec.ts:89:1 › 评委页重置只清本次演示（需确认） (1.6s)
-  ✓   5 e2e/motion.spec.ts:82:3 › 运营端主视觉 › WebGL 不可用：静态回退，策划页照常可用，不加载 three.js，无报错 (1.4s)
+  ✓   1 e2e/judge.spec.ts:6:1 › 评委页：首屏信息 → 8 个演示动作逐个真实执行 (7.2s)
+  ✓   2 e2e/judge.spec.ts:57:1 › 评委页：单题实测与批量重测，输入/原始结果/预期/判定分开；导出 JSON (7.0s)
+  ✓   3 e2e/judge.spec.ts:80:1 › 评委页 390 / 320 宽度无横向溢出 (1.3s)
+  ✓   4 e2e/judge.spec.ts:89:1 › 评委页重置只清本次演示（需确认） (3.5s)
+  ✓   5 e2e/motion.spec.ts:82:3 › 运营端主视觉 › WebGL 不可用：静态回退，策划页照常可用，不加载 three.js，无报错 (1.5s)
   ✓   6 e2e/motion.spec.ts:113:3 › 运营端主视觉 › 减少动态：不加载 three.js、无 rAF 循环、模块切换无过渡 (3.0s)
-  ✓   7 e2e/motion.spec.ts:146:3 › 运营端主视觉 › WebGL：装饰性画布不挡控件、离屏/隐藏暂停、切换模块释放上下文、无报错 (4.5s)
-  ✓   8 e2e/motion.spec.ts:303:5 › 小结页主视觉（高 DPR 屏） › 小结页 1440px@3x：同一主视觉，像素比封顶 2，不横向溢出 (1.4s)
-  ✓   9 e2e/motion.spec.ts:303:5 › 小结页主视觉（高 DPR 屏） › 小结页 1280px@3x：同一主视觉，像素比封顶 2，不横向溢出 (1.9s)
+  ✓   7 e2e/motion.spec.ts:146:3 › 运营端主视觉 › WebGL：装饰性画布不挡控件、离屏/隐藏暂停、切换模块释放上下文、无报错 (5.5s)
+  ✓   8 e2e/motion.spec.ts:303:5 › 小结页主视觉（高 DPR 屏） › 小结页 1440px@3x：同一主视觉，像素比封顶 2，不横向溢出 (2.3s)
+  ✓   9 e2e/motion.spec.ts:303:5 › 小结页主视觉（高 DPR 屏） › 小结页 1280px@3x：同一主视觉，像素比封顶 2，不横向溢出 (1.2s)
   ✓  10 e2e/motion.spec.ts:327:5 › 公众报名页轻量动效 › 456px：用途告知与同意完整可见、提交按钮 ≥44px、无横向溢出 (1.2s)
   ✓  11 e2e/motion.spec.ts:327:5 › 公众报名页轻量动效 › 320px：用途告知与同意完整可见、提交按钮 ≥44px、无横向溢出 (1.1s)
 Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
 Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
 Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
-  ✓  12 e2e/ops.spec.ts:6:1 › 策划 → 宣传素材（下载海报 PNG/PDF，解码二维码）→ 报名管理 → 小结 PDF (8.9s)
+  ✓  12 e2e/ops.spec.ts:6:1 › 策划 → 宣传素材（下载海报 PNG/PDF，解码二维码）→ 报名管理 → 小结 PDF (9.6s)
 Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
-  ✓  13 e2e/ops.spec.ts:61:1 › 改期 15:00 → 提示重新发布 → 发布后海报与报名页同步，旧提醒作废 (7.0s)
-  ✓  14 e2e/ops.spec.ts:84:1 › 未登录访问管理页跳转登录；越权活动显示无权限 (2.1s)
-  ✓  15 e2e/register.spec.ts:7:3 › 公众手机报名 /events/:slug/register › 同意校验 → 报名成功回执 → 重复被拒 → 取消 → 重新报名 (3.9s)
-  ✓  16 e2e/register.spec.ts:56:3 › 公众手机报名 /events/:slug/register › 满员与 320px 宽度可用 (1.8s)
+  ✓  13 e2e/ops.spec.ts:61:1 › 改期 15:00 → 提示重新发布 → 发布后海报与报名页同步，旧提醒作废 (6.7s)
+  ✓  14 e2e/ops.spec.ts:84:1 › 未登录访问管理页跳转登录；越权活动显示无权限 (3.9s)
+  ✓  15 e2e/register.spec.ts:7:3 › 公众手机报名 /events/:slug/register › 同意校验 → 报名成功回执 → 重复被拒 → 取消 → 重新报名 (4.7s)
+  ✓  16 e2e/register.spec.ts:56:3 › 公众手机报名 /events/:slug/register › 满员与 320px 宽度可用 (2.4s)
 
-  16 passed (55.7s)
+  16 passed (1.1m)
