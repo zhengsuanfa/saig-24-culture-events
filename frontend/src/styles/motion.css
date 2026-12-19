@@ -1,0 +1,143 @@
+/* ================= Motion polish (decorative only) =================
+ * Operator hero: live sound-wave band (three.js, lazy) or its static SVG frame.
+ * Public register page: CSS-only sound ripples from the recorder's speaker.
+ * Everything here is aria-hidden, pointer-events: none, hidden in print and still under
+ * prefers-reduced-motion.
+ */
+
+/* ---- Operator hero band ----
+ * Sits in the bottom-right of .hero, starting exactly where the text column (title, status,
+ * buttons) may end — `left` mirrors .hero__text's max-width — so it never lies under a control. */
+.motion-wave {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: min(560px, 60%);
+  height: clamp(52px, 24%, 76px);
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  /* soft paper "shelf" so the wave reads over the busy illustration */
+  background: linear-gradient(0deg, rgba(251, 243, 232, 0.72) 0%, rgba(251, 243, 232, 0.38) 55%, rgba(251, 243, 232, 0) 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 24%, #000 94%, transparent 100%);
+}
+
+.motion-wave__stage,
+.motion-wave__static {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.motion-wave__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (max-width: 1280px) {
+  .motion-wave {
+    left: 62%;
+  }
+}
+
+/* Narrow screens: the hero text takes the full width and the art becomes a faint backdrop. */
+@media (max-width: 720px) {
+  .motion-wave {
+    display: none;
+  }
+}
+
+/* ---- Route change between operator modules (opacity/transform only, via WAAPI) ---- */
+@media (prefers-reduced-motion: reduce) {
+  .ops__content,
+  .nav-item,
+  .sidebar {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---- Public register page: sound ripples from the recorder speaker ----
+ * The street art scales uniformly (width: 100%, height: auto), so the ripples are placed in
+ * percentages of the image: speaker centre ≈ (64.0%, 57.3%) of mobile-street.png. */
+.m-art-wrap {
+  position: relative;
+  align-self: stretch;
+  margin-top: 8px;
+  /* reserve the art's box before the PNG arrives, so the ripples never float over the title */
+  aspect-ratio: 911 / 382;
+}
+
+.m-art-wrap .m-art {
+  margin-top: 0;
+}
+
+.m-ripple {
+  position: absolute;
+  left: 64%;
+  top: 57.3%;
+  width: 13%;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.m-ripple path {
+  fill: none;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: m-ripple 2.8s ease-out infinite;
+}
+
+.m-ripple .m-ripple__shade {
+  stroke: rgba(255, 249, 240, 0.9);
+  stroke-width: 5.6;
+}
+
+.m-ripple .m-ripple__line {
+  stroke: #127a68;
+  stroke-width: 2.6;
+}
+
+.m-ripple .r2 {
+  animation-delay: 0.45s;
+}
+
+.m-ripple .r3 {
+  animation-delay: 0.9s;
+}
+
+@keyframes m-ripple {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-ripple path {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+
+@media print {
+  .motion-wave,
+  .m-ripple {
+    display: none !important;
+  }
+}

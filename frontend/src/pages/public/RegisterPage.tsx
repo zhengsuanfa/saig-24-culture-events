@@ -6,6 +6,7 @@ import type { RegistrationReceipt } from '../../api/types';
 import street from '../../assets/illustrations/mobile-street.png';
 import { Icon } from '../../components/Icon';
 import { Brush, LogoMark } from '../../components/Logo';
+import { SpeakerRipple } from '../../components/motion/SpeakerRipple';
 import { Button, ConfirmDialog, ErrorBanner, Loading, Toggle } from '../../components/ui';
 import { CLOSED_REASON, fmtDateTime, fmtFee, fmtRange, OUTBOX_STATUS, shortTitle, subtitleOf } from '../../lib/format';
 import { copyText, fieldErrors, toApiError, useLoad } from '../../lib/hooks';
@@ -218,7 +219,10 @@ export function RegisterPage() {
                   <span className="m-line" aria-hidden="true" />
                 </div>
               ) : null}
-              <img className="m-art" src={street} alt="" />
+              <div className="m-art-wrap">
+                <img className="m-art" src={street} alt="" />
+                <SpeakerRipple />
+              </div>
             </section>
 
             <section className="m-ticket" aria-label="时间地点">

@@ -115,10 +115,18 @@ SAIG_REAL_RESULTS_PLACEHOLDER
 
 **本次接入改动的文件**：`backend/app/services/llm.py`（重写为统一模型服务）、`backend/app/services/planner.py`（一致性校验、模型校验器）、`backend/app/services/materials.py`（文案校验、来源标注）、`backend/app/services/jobs.py`（模型策划/文案任务、降级、长租约）、`backend/app/routers/{events,system}.py`（`/copy`、`/llm/status`、`/llm/ping`）、`backend/app/{config,models,schemas,errors}.py`、迁移 `backend/migrations/versions/0002_llm_calls.py`、`backend/tests/test_llm.py`、`frontend/src/components/Llm.tsx`、`frontend/src/styles/llm.css`、`frontend/src/pages/ops/{PlanParts,PlanPage,MaterialsPage}.tsx`、`frontend/src/pages/judge/JudgePage.tsx`、`frontend/src/api/{client,types}.ts`、`frontend/e2e-real/saig-real.spec.ts`、`frontend/playwright.real.config.ts`、`scripts/{env.sh,test-real.sh,real_services.py}`、`.env.example`、`docs/API.md`。
 
+### 动效（three.js）
+
+- 运营端策划页与小结页的 Hero 右下角：一条安静的「录音机电平 + 磁带声波」带（three.js，2 个网格、2 次绘制，动画全部在顶点着色器内；实测每帧 CPU 0.08–0.36 ms）。只占 Hero 文字栏右侧，不压标题、状态和按钮；≤720px 隐藏且不下载 three.js。模块之间（策划 / 素材 / 报名 / 签到 / 小结）切换有 220 ms 淡入上移过渡。
+- 公众手机报名页只用 CSS：录音机喇叭发出三圈波纹（仅动画透明度），不加载 three.js、不加 canvas，不影响首屏和提交；用途告知与同意勾选完整可见。
+- `import('three')` 按需动态加载（进入视口且主线程空闲后）；WebGL 不可用（或只有软件渲染）→ 静态 SVG 帧（`data-motion="static"`）；`prefers-reduced-motion` → 静态帧、不加载 three.js、无 rAF、关闭路由过渡；标签页隐藏或滚出视口时暂停渲染；卸载时释放几何体、材质、渲染器并 `forceContextLoss`；画布 `aria-hidden`、`pointer-events:none`、不可聚焦，打印时隐藏；海报 PNG/PDF 与小结 PDF 由服务端渲染，不含任何动效。
+- 包体增量（`vite build`，raw / gzip）：入口 JS 302.58 → 303.39 kB / 98.24 → 98.59 kB（动效 hook 约 +0.81 / +0.34 kB），入口 CSS +1.54 / +0.41 kB；新增懒加载 `three.module` 523.45 / 128.91 kB 与 `soundWaveScene` 6.11 / 2.57 kB，只在运营端满足上述条件时请求。
+- 测试：`frontend/e2e/motion.spec.ts`（WebGL 强制不可用的降级、reduced-motion、遮挡与点击穿透、暂停、路由往返无上下文泄漏、DPR 上限、报名页 456/320 宽度下同意告知可见）；截图见 [evidence/motion/](evidence/motion/)。
+
 ### 依赖与许可
 
 - 后端（`backend/requirements.lock.txt`，PyPI）：FastAPI、Uvicorn、SQLAlchemy、Alembic、Pydantic、httpx、aiosmtpd、python-multipart（MIT/BSD/Apache-2.0）；Pillow（MIT-CMU）、qrcode（BSD）、ReportLab 4.x（BSD）、pypdf（BSD）、fontTools（MIT）、opencv-python-headless（Apache-2.0，用于服务端二维码解码核对）、pytest（MIT）。
-- 前端（`frontend/package-lock.json`，npm）：React、React DOM、React Router（MIT）、Vite、TypeScript（MIT/Apache-2.0）、@fontsource/noto-serif-sc 与 noto-sans-sc（字体 SIL OFL 1.1）；测试：@playwright/test（Apache-2.0）、jsQR（Apache-2.0）、pngjs（MIT）、pdfjs-dist（Apache-2.0）。
+- 前端（`frontend/package-lock.json`，npm）：React、React DOM、React Router（MIT）、three.js 0.187.0（MIT，仅运营端动效，按需动态加载）、Vite、TypeScript（MIT/Apache-2.0）、@types/three（MIT，开发期类型）、@fontsource/noto-serif-sc 与 noto-sans-sc（字体 SIL OFL 1.1）；测试：@playwright/test（Apache-2.0）、jsQR（Apache-2.0）、pngjs（MIT）、pdfjs-dist（Apache-2.0）。
 - 海报/小结字体：Noto Serif SC、Noto Sans SC（Google Fonts，SIL OFL 1.1，可商用），`scripts/fetch_fonts.py` 按 sha256 校验下载并静态化到 `backend/assets/fonts/`（TTF 不入库，许可证 `OFL.txt` 入库）。
 - 插画：裁切自本仓库设计交接图 `docs/design/*.png`（项目自有视觉参考），用于界面与海报底图。
 

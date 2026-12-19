@@ -9,4 +9,7 @@ export default defineConfig({
   plugins: [react()],
   server: { host: '127.0.0.1', port, strictPort: true, proxy: { '/api': { target: backend, changeOrigin: false } } },
   preview: { host: '127.0.0.1', port, strictPort: true, proxy: { '/api': { target: backend, changeOrigin: false } } },
+  // three.js (523 kB raw / 129 kB gzip) is a lazy chunk loaded only by the operator hero visual when WebGL
+  // is available and reduced motion is off; it never sits in the entry bundle or on the public register page.
+  build: { chunkSizeWarningLimit: 560 },
 });

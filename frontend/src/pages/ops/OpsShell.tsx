@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { auth } from '../../api/client';
@@ -7,6 +7,7 @@ import cassette from '../../assets/illustrations/sidebar-cassette.png';
 import { Icon } from '../../components/Icon';
 import type { IconName } from '../../components/Icon';
 import { Logo } from '../../components/Logo';
+import { useRouteTransition } from '../../components/motion/useRouteTransition';
 import { Avatar, Menu, Modal } from '../../components/ui';
 import { useMe } from '../../lib/context';
 import { shortTitle } from '../../lib/format';
@@ -19,6 +20,8 @@ export function OpsShell({ event, failed, children }: { event?: EventT; failed?:
   const navigate = useNavigate();
   const [navOpen, setNavOpen] = useState(false);
   const [help, setHelp] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  const routeMotion = useRouteTransition(mainRef, loc.pathname);
 
   useEffect(() => setNavOpen(false), [loc.pathname]);
 
@@ -142,7 +145,7 @@ export function OpsShell({ event, failed, children }: { event?: EventT; failed?:
             </button>
           </div>
         </header>
-        <main id="main" className="ops__content">
+        <main id="main" className="ops__content" ref={mainRef} data-route-motion={routeMotion}>
           {children}
         </main>
       </div>

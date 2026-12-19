@@ -14,7 +14,8 @@
     "@fontsource/noto-serif-sc": "^5.3.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.8"
+    "react-router-dom": "^7.18.8",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
@@ -22,6 +23,7 @@
     "@types/pngjs": "^6.0.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "jsqr": "^1.4.0",
     "oxlint": "^1.97.0",
