@@ -1,0 +1,140 @@
+{
+ "origin": "https://saig-24-culture-events.netlify.app",
+ "checked_at": "2026-12-19T08:31:59.407Z",
+ "snapshot_generated_at": "2026-12-19T07:47:55.012Z",
+ "pages": [
+  {
+   "name": "01-home",
+   "url": "/",
+   "width": 1440,
+   "content_visible": true,
+   "banner": true,
+   "console_errors": [],
+   "local_or_gateway_requests": []
+  },
+  {
+   "name": "02-plan",
+   "url": "/manage/evt_1cdab973c67e4b1e/plan",
+   "width": 1440,
+   "content_visible": true,
+   "banner": true,
+   "console_errors": [],
+   "local_or_gateway_requests": [],
+   "plan_source": "规则引擎（离线，非大模型）"
+  },
+  {
+   "name": "03-materials",
+   "url": "/manage/evt_1cdab973c67e4b1e/materials",
+   "width": 1440,
+   "content_visible": true,
+   "banner": true,
+   "console_errors": [],
+   "local_or_gateway_requests": [],
+   "qr_note": "线上演示版：扫码打开的是本站的演示报名页，只展示表单，不接收报名。"
+  },
+  {
+   "name": "04-registrations",
+   "url": "/manage/evt_1cdab973c67e4b1e/registrations",
+   "width": 1440,
+   "content_visible": true,
+   "banner": true,
+   "console_errors": [],
+   "local_or_gateway_requests": []
+  },
+  {
+   "name": "05-report",
+   "url": "/manage/evt_1cdab973c67e4b1e/report",
+   "width": 1440,
+   "content_visible": true,
+   "banner": true,
+   "console_errors": [],
+   "local_or_gateway_requests": []
+  },
+  {
+   "name": "06-judge",
+   "url": "/judge",
+   "width": 1440,
+   "content_visible": true,
+   "banner": true,
+   "console_errors": [],
+   "local_or_gateway_requests": []
+  },
+  {
+   "name": "07-register-456",
+   "url": "/events/lihuangpi-75237b/register",
+   "width": 456,
+   "content_visible": true,
+   "banner": true,
+   "console_errors": [],
+   "local_or_gateway_requests": [],
+   "submit_text": "演示版不接收报名",
+   "submit_disabled": true
+  },
+  {
+   "name": "08-summary",
+   "url": "/events/lihuangpi-75237b/summary",
+   "width": 1440,
+   "content_visible": true,
+   "banner": true,
+   "console_errors": [],
+   "local_or_gateway_requests": []
+  }
+ ],
+ "hosts": [
+  "saig-24-culture-events.netlify.app"
+ ],
+ "checks": [
+  {
+   "ok": true,
+   "what": "海报二维码解码 = https://saig-24-culture-events.netlify.app/events/lihuangpi-75237b/register"
+  },
+  {
+   "ok": true,
+   "what": "01-home 1440px：内容可见、横幅可见、控制台/HTTP 错误 0、本地/模型网关请求 0"
+  },
+  {
+   "ok": true,
+   "what": "02-plan 1440px：内容可见、横幅可见、控制台/HTTP 错误 0、本地/模型网关请求 0"
+  },
+  {
+   "ok": true,
+   "what": "03-materials 1440px：内容可见、横幅可见、控制台/HTTP 错误 0、本地/模型网关请求 0"
+  },
+  {
+   "ok": true,
+   "what": "04-registrations 1440px：内容可见、横幅可见、控制台/HTTP 错误 0、本地/模型网关请求 0"
+  },
+  {
+   "ok": true,
+   "what": "05-report 1440px：内容可见、横幅可见、控制台/HTTP 错误 0、本地/模型网关请求 0"
+  },
+  {
+   "ok": true,
+   "what": "06-judge 1440px：内容可见、横幅可见、控制台/HTTP 错误 0、本地/模型网关请求 0"
+  },
+  {
+   "ok": true,
+   "what": "07-register-456 456px：内容可见、横幅可见、控制台/HTTP 错误 0、本地/模型网关请求 0"
+  },
+  {
+   "ok": true,
+   "what": "08-summary 1440px：内容可见、横幅可见、控制台/HTTP 错误 0、本地/模型网关请求 0"
+  },
+  {
+   "ok": true,
+   "what": "报名按钮：「演示版不接收报名」，禁用 = true"
+  },
+  {
+   "ok": true,
+   "what": "素材页注明：扫码打开的是演示报名页"
+  },
+  {
+   "ok": true,
+   "what": "写操作（导出小结 PDF）提示：线上为静态演示版，此操作不可用，请本地运行（见 README）"
+  },
+  {
+   "ok": true,
+   "what": "浏览器只请求了本站：saig-24-culture-events.netlify.app"
+  }
+ ]
+}

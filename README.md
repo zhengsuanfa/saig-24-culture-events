@@ -176,7 +176,7 @@ Git 段只展示本地 `git log`，不打开 GitHub 网页。配音用豆包语�
 
 ### 线上静态演示版（Netlify，只读）
 
-`VITE_STATIC_DEMO=1` 构建出一份没有后端的只读副本，计划放在 https://saig-24-culture-events.netlify.app 。每页顶部都有固定横幅：「线上为静态演示版：数据为预置演示数据，不调用模型，完整功能需本地运行（见 README）」。
+`VITE_STATIC_DEMO=1` 构建出一份没有后端的只读副本，已部署在 https://saig-24-culture-events.netlify.app （2026-12-19，部署 6b2640f2513920f776c8680a；线上验收 13/13，见 [evidence/deploy/](evidence/deploy/)）。每页顶部都有固定横幅：「线上为静态演示版：数据为预置演示数据，不调用模型，完整功能需本地运行（见 README）」。
 
 - 数据来源：`scripts/static-demo/export.mjs` 在本地隔离的 `snapshot` 档（6154/9154/7250-7251，`.data/snapshot`，不读 `.env`，不接模型）里建一个虚构演示空间，经真实 worker 推进提醒、签到和小结，再用 Chrome 打开各页面，把前端实际发出的 GET 结果原样录下，存到 `.data/static-demo/`（不提交）。快照只去掉令牌和本地地址，不手写数据。海报二维码编码的是线上演示报名页地址。
 - 线上能看：活动列表、策划案（标注「规则引擎（离线，非大模型）」）、版本历史、雨天与安全预案、宣传文案、海报预览，以及海报 PNG/PDF 和二维码下载；脱敏报名名单与统计、签到、活动小结与小结 PDF、公开报名页（456 宽）、评委专页（题目、评分表、红线、用例清单）、下载测试材料。
