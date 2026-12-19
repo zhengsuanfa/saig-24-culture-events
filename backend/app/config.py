@@ -14,6 +14,9 @@ FIXTURES = REPO_ROOT / "docs" / "fixtures"
 VERSION = "0.1.0"
 
 
+VIDEO_ONLY_PREFIXES = ("VOLC_TTS_", "DOUBAO_TTS_")
+
+
 def _load_dotenv(path: Path) -> None:
     if not path.is_file():
         return
@@ -23,6 +26,8 @@ def _load_dotenv(path: Path) -> None:
             continue
         k, v = line.split("=", 1)
         k, v = k.strip(), v.strip().strip('"').strip("'")
+        if k.startswith(VIDEO_ONLY_PREFIXES):
+            continue  # voice-over credentials belong to scripts/video only; the product process never holds them
         os.environ.setdefault(k, v)  # real environment wins over .env
 
 

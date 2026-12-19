@@ -192,3 +192,19 @@ def test_suggestions_are_data_driven():
           "sounds": {"total": 36, "by_category": [{"category": "脚步声", "count": 16}, {"category": "门铃声", "count": 12}, {"category": "风声", "count": 8}]}}
     texts = " ".join(s["text"] + s["basis"] for s in suggestions(st, 6))
     assert "未到 2 人" in texts and "90%" in texts and "防风罩" in texts and "1 人未确认送达" in texts
+
+
+def test_dotenv_never_loads_voice_over_credentials(tmp_path, monkeypatch):
+    """The Doubao TTS key in .env is for the judge-video narration only: the product process must not hold it."""
+    import os
+
+    from app import config
+
+    f = tmp_path / ".env"
+    f.write_text("VOLC_TTS_API_KEY=video-only-value\nDOUBAO_TTS_TOKEN=x\nSAIG24_DOTENV_PROBE=ok\n", encoding="utf-8")
+    for k in ("VOLC_TTS_API_KEY", "DOUBAO_TTS_TOKEN", "SAIG24_DOTENV_PROBE"):
+        monkeypatch.delenv(k, raising=False)
+    config._load_dotenv(f)
+    assert os.environ.get("SAIG24_DOTENV_PROBE") == "ok"
+    assert "VOLC_TTS_API_KEY" not in os.environ and "DOUBAO_TTS_TOKEN" not in os.environ
+    monkeypatch.delenv("SAIG24_DOTENV_PROBE", raising=False)

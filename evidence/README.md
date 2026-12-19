@@ -14,20 +14,22 @@
 
 `screens/` 另有整页截图与评委页（06-judge）。截图由 `node scripts/capture_evidence.mjs` 在新建演示空间里生成，过程记录（演示 ID、页面地址、浏览器报错数 = 0）见 [screenshots.json](screenshots.json)。
 
-## 分层测试实跑结果（`scripts/test-all.sh`，2026-12-19 11:3x，全新 test 数据目录；真实外部服务另由 `scripts/test-real.sh` 实跑）
+## 分层测试实跑结果（`scripts/test-all.sh`，2026-12-19 15:3x，全新 test 数据目录；真实外部服务另由 `scripts/test-real.sh` 实跑）
 
 | 层 | 总数 | 通过 | 失败 | 跳过 | 阻塞 | 说明 |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | 静态交接检查 | 1 | 1 | 0 | 0 | 0 | `python3 tests/verify.py` |
-| 单元 | 22 | 22 | 0 | 0 | 0 | 联系方式规范化、脱敏、提醒时刻、方案推导与校验、海报字形/边距/PDF 字体与字距、长标题两行排版、零分母 |
+| 单元 | 23 | 23 | 0 | 0 | 0 | 联系方式规范化、脱敏、提醒时刻、方案推导与校验、海报字形/边距/PDF 字体与字距、长标题两行排版、零分母、视频配音密钥不进产品进程 |
 | 真实数据库集成 | 16 | 16 | 0 | 0 | 0 | 真实 SQLite + 真实 worker + 真实本地 SMTP 收件器：50 抢 1、并发同人、幂等、改期作废、退避、死信、收件器宕机、崩溃恢复、到期清理、重启持久化、故障隔离、未到期积压不阻塞已推进时钟的空间 |
-| API 契约 | 15 | 15 | 0 | 0 | 0 | 错误体与 requestId、鉴权与跨空间、文件真实字节与哈希、导出审计、上传类型识别、限流与额度、海报任务失败明确上报 |
+| API 契约 | 16 | 16 | 0 | 0 | 0 | 错误体与 requestId、鉴权与跨空间、文件真实字节与哈希、导出审计、上传类型识别、限流与额度、海报任务失败明确上报、写锁排队超时返回 503 BUSY（可重试，不写入） |
 | 模型服务（本地假网关） | 10 | 10 | 0 | 0 | 0 | `test_llm.py`：401/403 不重试、429/5xx/超时有上限退避、system prompt 与多轮、视觉模型路由、限流与 PII 拦截、结构校验 + 修复上限、截断识别、显式降级标注、报名人信息不进提示词、未配置/上游故障状态；不调付费接口 |
 | 独立未见样本 | 4 | 4 | 0 | 0 | 0 | 运行时随机种子生成新主题/名额/联系方式变体，独立集合运算判定（不读 expected.json） |
-| 浏览器 E2E | 16 | 16 | 0 | 0 | 0 | Playwright 真实点击/填写/下载；jsQR 解码海报 PNG、pdf.js 读海报/策划/小结 PDF；390/320 宽度；控制台与 5xx 监听；动效 7 项（WebGL 不可用静态回退、减少动态、不挡点击、隐藏暂停、释放上下文、DPR 上限、报名页 456/320 同意告知可见） |
+| 浏览器 E2E | 17 | 17 | 0 | 0 | 0 | Playwright 真实点击/填写/下载；新活动海报生成中不误报「旧版本」；jsQR 解码海报 PNG、pdf.js 读海报/策划/小结 PDF；390/320 宽度；控制台与 5xx 监听；动效 7 项（WebGL 不可用静态回退、减少动态、不挡点击、隐藏暂停、释放上下文、DPR 上限、报名页 456/320 同意告知可见） |
 | 评委用例（HTTP 实跑） | 8 | 7 | 0 | 0 | 0 | 24-01 自动核验 9/9 后标「人工复核」（可执行性需老师判断），不计为自动通过 |
 | 实时栈时钟回归 | 13 | 13 | 0 | 0 | 0 | 运行中的 API + 真实 worker 进程 + 本地收件器，只经 HTTP：先造 27 个未到期演示空间积压，再按 reminder / event_end / retention 推进；提醒 1.1 s 进信箱、结束后 0.5 s 全部跳过、保留期满 4.8 s 清理。开发栈同样 13/13，见 [live-clock-check-test.json](live-clock-check-test.json)、[live-clock-check-dev.json](live-clock-check-dev.json) |
 | 真实外部服务（`scripts/test-real.sh`，单独运行，会产生模型费用） | 6 | 4 | 0 | 0 | 2 | SAIG：服务端「只回复 SAIG OK」、新主题策划案、新主题文案 3 项通过；浏览器 → 本应用后端 → SAIG 新主题全链路 1 项通过（生成 → 编辑 → 存版本 → 发布 → 海报 → 扫码报名）。外部 SMTP 测试信箱、短信沙箱未授权 → 阻塞。见 [real-services.json](real-services.json)、[saig-real/](saig-real/) |
+
+同日 15:0x 有一轮在机器负载约 100 时跑出 24-04 失败：50 人抢 1 席里，1 人成功、7 人满员、42 个返回 500。原因是 SQLite 写锁排队超过 30 秒 busy_timeout，抛出 `database is locked`，被当成内部错误。没有超卖，抢位后余位仍是 0。修复：该异常改为返回 503 `BUSY`，并带 `Retry-After`。新增契约测试 `test_db_write_lock_timeout_is_busy_and_retryable_not_internal`。24-04 的断言没有改，仍要求其余 49 个返回满员；在正常负载下重跑通过，即上表。
 
 原始结果：[test-results/live-clock.txt](test-results/live-clock.txt)、[test-results/pytest.xml](test-results/pytest.xml)、[test-results/e2e.xml](test-results/e2e.xml)、[test-results/judge-cases.txt](test-results/judge-cases.txt)、汇总 [test-summary.json](test-summary.json)。
 

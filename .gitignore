@@ -21,3 +21,12 @@ __pycache__/
 frontend/test-results/
 frontend/test-results-real/
 frontend/playwright-report/
+
+# 评审演示视频（成片 100 MB+，不进仓库）
+提交视频/
+scripts/video/node_modules/
+# 录制工具包（studio / tts / pages / slides / compose）来自另一个项目，只在本机使用，不进本公开仓库；本题只提交自己的录制脚本
+scripts/video/*
+!scripts/video/q24.mjs
+!scripts/video/package.json
+!scripts/video/package-lock.json

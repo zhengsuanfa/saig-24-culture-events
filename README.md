@@ -159,6 +159,21 @@ scripts/reset-demo.sh test --wipe
 
 上线前须改用 Python 3.11+，再升级到 pillow ≥ 13.0.0、starlette ≥ 1.3.1（需同时升 FastAPI）、python-multipart ≥ 0.0.31、anyio ≥ 4.14.2、pytest ≥ 9.0.3，然后全量回归。在此之前只按本地演示的方式运行（只监听 127.0.0.1），不要暴露到公网。
 
+### 评审演示视频
+
+`scripts/video/q24.mjs` 录一支按评委评分表 7 段组织的演示视频（1920×1080 MP4 + 同名 `.srt`，输出到仓库根的 `提交视频/`，该目录已忽略、不进 git）：
+
+```bash
+cd scripts/video && npm ci && node q24.mjs --preview   # 系统语音预览
+cd scripts/video && node q24.mjs                       # 豆包语音合成 3.0 配音（需要 .env 里的 VOLC_TTS_API_KEY）
+```
+
+脚本自己用 `scripts/start.sh video` 拉起隔离的 video 档（前端 6144、API 9144、本地收件器 7248/7249、数据在 `.data/video`），录完再停掉。录制时用的都是真实服务、真实 SAIG 模型和真实 Chrome 点击。旁白里讲到的每个数字和状态，都在录制时对照真实接口核对，不一致就中止，不出片。
+
+Git 段只展示本地 `git log`，不打开 GitHub 网页。配音用豆包语音合成 3.0（服务端读 `.env` 的 `VOLC_TTS_API_KEY`，产品代码不读），先发 1 句短句探测再批量合成，按文本缓存在系统临时目录。录完自动生成讲稿 [docs/视频讲稿.md](docs/视频讲稿.md)。
+
+录制工具包（`studio.mjs`、`tts.mjs`、`pages.mjs`、`slides.mjs`、`compose.swift`）来自本机另一个项目，按约定不提交到本公开仓库；本仓库只有本题的录制脚本 `scripts/video/q24.mjs`。没有工具包时，这个脚本跑不起来。
+
 ### 文档
 
 [API 参考与错误码](docs/API.md) · [验收矩阵](docs/ACCEPTANCE.md) · [5 分钟演示稿](docs/DEMO-SCRIPT.md) · [测试证据与截图](evidence/)

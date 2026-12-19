@@ -81,6 +81,37 @@ test('改期 15:00 → 提示重新发布 → 发布后海报与报名页同步�
   expect(problems).toEqual([]);
 });
 
+test('新活动尚无海报：不显示「海报基于旧版本」；发布后渲染期间也不显示，海报出现后可下载', async ({ page, request }) => {
+  const demo = await createDemo(request);
+  const problems = watchPage(page);
+  const r = await apiAs(request, demo, 'POST', '/events', {
+    title: '江滩口琴角', start_at: '2027-01-16T10:00:00+08:00', end_at: '2027-01-16T11:30:00+08:00', location: '汉口江滩公园（江岸区）',
+    fee_cents: 0, capacity: 12, budget_cents: 20000, owners: ['周岚'], registration_deadline: '2027-01-15T20:00:00+08:00',
+  });
+  expect(r.status()).toBe(201);
+  const ev = await r.json();
+  // 记录页面任何时刻是否出现过「旧版本」横幅（渲染很快，只看最终状态会漏掉中间态）
+  await page.addInitScript(() => {
+    (window as any).__staleSeen = false;
+    new MutationObserver(() => {
+      if (document.querySelector('[data-testid=poster-stale]')) (window as any).__staleSeen = true;
+    }).observe(document, { subtree: true, childList: true });
+  });
+  await loginWithToken(page, demo, `/manage/${ev.id}/materials`);
+  await expect(page.getByText('尚未生成海报')).toBeVisible();
+  await expect(page.getByTestId('poster-stale')).toHaveCount(0);
+  const job = await (await apiAs(request, demo, 'POST', `/events/${ev.id}/plan`, { engine: 'rules' })).json();
+  await expect.poll(async () => (await (await apiAs(request, demo, 'GET', `/jobs/${job.id}`)).json()).status, { timeout: 30000 }).toBe('succeeded');
+  expect((await apiAs(request, demo, 'POST', `/events/${ev.id}/publish`)).status()).toBe(200);
+  await page.reload();
+  await expect(page.getByTestId('poster-img')).toBeVisible({ timeout: 60000 });
+  await expect(page.getByTestId('poster-pending')).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).__staleSeen)).toBe(false);
+  await page.getByTestId('download-poster').click();
+  await expect(page.getByTestId('download-png')).toBeEnabled();
+  expect(problems).toEqual([]);
+});
+
 test('未登录访问管理页跳转登录；越权活动显示无权限', async ({ page, request }) => {
   const a = await createDemo(request);
   const b = await createDemo(request);

@@ -18,10 +18,10 @@ start mailsink "$PY" -m app.mailsink
 start api .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port "$API_PORT" --workers 1
 start worker "$PY" -m app.worker
 cd ../frontend
-if [ "$PROFILE" = "test" ]; then
-  # Test profile serves a production build (no HMR, same bundle a judge would get).
-  npx vite build --outDir .dist-test --emptyOutDir --logLevel warn
-  start web npx vite preview --outDir .dist-test --port "$FRONTEND_PORT" --strictPort
+if [ "$PROFILE" = "test" ] || [ "$PROFILE" = "video" ]; then
+  # Test / video profiles serve a production build (no HMR, same bundle a judge would get).
+  npx vite build --outDir ".dist-$PROFILE" --emptyOutDir --logLevel warn
+  start web npx vite preview --outDir ".dist-$PROFILE" --port "$FRONTEND_PORT" --strictPort
 else
   start web npx vite --port "$FRONTEND_PORT" --strictPort
 fi

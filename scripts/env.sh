@@ -12,6 +12,12 @@ if [ "$PROFILE" = "test" ]; then
   export DEMO_RATE_PER_HOUR=1000 DEMO_RATE_PER_IP_HOUR=1000 REGISTER_RATE_PER_MIN=1000
   # the default test run never calls the paid model gateway (real calls: scripts/test-real.sh on dev)
   export SAIG_BASE_URL= SAIG_API_KEY= SAIG_MODEL=
+elif [ "$PROFILE" = "video" ]; then
+  # Judge-video recording (scripts/video/q24.mjs): own ports and data dir, real model from .env, production build.
+  export APP_ENV=video API_PORT=9144 FRONTEND_PORT=6144 SINK_SMTP_PORT=7248 SINK_HTTP_PORT=7249
+  export SMTP_PORT=7248 MAILBOX_API=http://127.0.0.1:7249 PUBLIC_BASE_URL=http://127.0.0.1:6144
+  export DATA_DIR="$ROOT/.data/video" BACKEND_URL=http://127.0.0.1:9144 SMTP_MODE=local-sink SMTP_HOST=127.0.0.1
+  export WORKER_POLL_SECONDS=0.3 DEMO_RATE_PER_HOUR=1000 DEMO_RATE_PER_IP_HOUR=1000 REGISTER_RATE_PER_MIN=1000 DEMO_LLM_QUOTA=6
 else
   export APP_ENV=dev API_PORT=8124 FRONTEND_PORT=5124 SINK_SMTP_PORT=7240 SINK_HTTP_PORT=7241
   export DATA_DIR="$ROOT/.data/dev" BACKEND_URL=http://127.0.0.1:8124

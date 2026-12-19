@@ -140,6 +140,31 @@ def test_public_registration_rules(client, demo):
     assert client.get(f"{V}/public/events/{slug}").json()["closed_reason"] == "deadline"
 
 
+def test_db_write_lock_timeout_is_busy_and_retryable_not_internal(client, demo, monkeypatch):
+    """Overload: when SQLite's busy_timeout elapses while queueing for the write lock, the client gets a
+    retryable 503 BUSY (with Retry-After and requestId), not a 500 — and nothing was written."""
+    import sqlite3
+
+    from sqlalchemy.exc import OperationalError
+
+    from app.routers import public as public_router
+
+    slug = demo["slug"]
+    before = client.get(f"{V}/public/events/{slug}").json()["remaining"]
+
+    def locked(*a, **kw):
+        raise OperationalError("BEGIN IMMEDIATE", {}, sqlite3.OperationalError("database is locked"))
+
+    monkeypatch.setattr(public_router.regsvc, "register", locked)
+    body = {"alias": "高峰", "contact": "peak@example.invalid", "consent": True, "remind": True}
+    r = client.post(f"{V}/public/events/{slug}/registrations", json=body, headers={"Idempotency-Key": uuid.uuid4().hex, "X-Request-ID": "rid-busy"})
+    assert r.status_code == 503 and r.headers["Retry-After"] == "2"
+    e = r.json()["error"]
+    assert e["code"] == "BUSY" and e["requestId"] == "rid-busy" and "未生效" in e["message"]
+    monkeypatch.undo()
+    assert client.get(f"{V}/public/events/{slug}").json()["remaining"] == before
+
+
 def test_export_audit_and_masking(client, demo):
     assert client.get(f"{V}/events/{demo['event_id']}/export", headers=demo["h"]).status_code == 422
     r = client.get(f"{V}/events/{demo['event_id']}/export", params={"reason": "现场签到"}, headers=demo["h"])

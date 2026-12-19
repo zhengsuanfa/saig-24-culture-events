@@ -38,7 +38,9 @@ export function MaterialsPage() {
   const posterPdf = data?.items.find((m) => m.kind === 'poster_pdf') || null;
   const qr = data?.items.find((m) => m.kind === 'qr_png') || null;
   const registerUrl = data?.register_url || event.register_url;
+  // Server `stale` is true both when the poster is outdated and when none exists yet; only the first is "old version".
   const stale = !!data && (data.stale || !!poster?.stale);
+  const outdated = stale && !!poster;
   // After a (re)publish the server regenerates poster/QR in the background: refresh until fresh.
   const [pollUntil, setPollUntil] = useState(() => Date.now() + 60000);
   useEffect(() => setPollUntil(Date.now() + 60000), [event.schedule_version, event.published_version]);
@@ -310,7 +312,13 @@ export function MaterialsPage() {
             </div>
           </div>
         ) : null}
-        {stale ? (
+        {regenerating && !poster ? (
+          <div className="banner" role="status" style={{ marginBottom: 12 }} data-testid="poster-pending">
+            <Icon name="info" size={20} />
+            <div className="banner__body">海报与二维码正在后台按活动数据生成，完成后自动显示。</div>
+          </div>
+        ) : null}
+        {outdated ? (
           <div className="banner banner--orange" role="alert" style={{ marginBottom: 12 }} data-testid="poster-stale">
             <Icon name="alert" size={20} />
             <div className="banner__body">
@@ -331,9 +339,9 @@ export function MaterialsPage() {
           <div className="poster-empty">
             <Empty
               icon="image"
-              title="尚未生成海报"
+              title={regenerating ? '海报生成中' : '尚未生成海报'}
               action={
-                <Button variant="primary" icon="sparkle" onClick={regenerate} busy={gen.busy}>
+                <Button variant="primary" icon="sparkle" onClick={regenerate} busy={gen.busy || regenerating}>
                   生成文案与海报
                 </Button>
               }

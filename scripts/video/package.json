@@ -1,0 +1,13 @@
+{
+  "name": "saig-24-video",
+  "private": true,
+  "type": "module",
+  "description": "评审演示视频录制（只录制用，不进产品运行时）",
+  "scripts": {
+    "record": "node q24.mjs",
+    "preview": "node q24.mjs --preview"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

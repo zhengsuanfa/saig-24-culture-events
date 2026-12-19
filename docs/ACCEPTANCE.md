@@ -28,6 +28,7 @@
 | 大模型：统一服务端调用、结构化输出校验与修复上限、错误分类与重试、限流/并发、requestId、日志脱敏 | 生成对话框 `llm-status` `plan-fallback` `llm-ping`；素材页 `copy-ai-generate` `copy-source`；策划页 `plan-source` `llm-trace` | POST /events/{id}/plan {"engine":"llm"}；POST /events/{id}/copy；GET /llm/status；POST /llm/ping；GET /ready | llm_calls（只存用途/模型/结果/状态码/requestId/耗时/tokens）、revisions.meta、events.copy_meta | UNCONFIGURED 503；UPSTREAM_AUTH/REJECTED/RATE_LIMITED/TIMEOUT/FAILED；LLM_RATE_LIMITED 429；LLM_BUSY；LLM_INVALID_OUTPUT；PII_BLOCKED 422 | M 10 项；A test_health_ready_openapi；R ping + 2 个新主题 | evidence/saig-real/（api-run.json、browser-run.json、01–05 截图、poster.png/pdf） |
 | 红线：报名信息不发给模型 | — | 发送前扫描手机号/邮箱/身份证号 | — | PII_BLOCKED，请求不发出 | M registrant_data_never_reaches_the_model | — |
 | 长标题海报（真实联调发现） | `poster-job-failed` | POST /events/{id}/materials → GET /jobs/{id} | materials | 两行仍排不下 → RENDER_CHECK_FAILED，素材页显示原因 | U long_poster_title_breaks_into_two_lines…；A failed_poster_job_is_reported… | evidence/saig-real/poster.png |
+| 海报生成中不误报「旧版本」（录评审视频时抽帧发现） | `poster-pending`、`poster-stale` | POST /events/{id}/publish → GET /events/{id}/materials | materials | 没有海报时只显示「正在后台生成」，有海报且过期才显示「海报基于旧版本」 | E 新活动尚无海报…海报出现后可下载 | — |
 | 动效（three.js，按需加载，WebGL 不可用静态回退，减少动态，隐藏暂停，卸载释放，不挡点击与焦点，不进海报/小结 PDF） | Hero `data-motion`；报名页 `.m-art-wrap` | — | — | WebGL 不可用 → 静态帧；reduced-motion → 不加载 three | E motion.spec.ts 7 项 | evidence/motion/01–05 |
 
 ## 二、系统工程
@@ -36,8 +37,10 @@
 | --- | --- | --- |
 | GET /health、/ready、任务状态 | system router；/ready 汇总数据库、worker 心跳、收件器、字体、大模型 | A test_health_ready_openapi |
 | 统一错误体 + requestId | errors.py + 中间件 | A test_error_envelope_and_request_id |
+| 过载时写锁排队超时 → 503 BUSY（可重试），不是 500 | main.py `OperationalError` 处理器：`database is locked` → 503 BUSY + `Retry-After: 2`；不超卖由 BEGIN IMMEDIATE 保证 | A test_db_write_lock_timeout_is_busy_and_retryable_not_internal；J 24-04（机器负载约 100 时曾出现 42 个 500，见 evidence/README） |
+| 视频配音密钥不进产品进程 | `config._load_dotenv` 跳过 `VOLC_TTS_*` / `DOUBAO_TTS_*`；只有 `scripts/video/q24.mjs` 读取，用于评审视频旁白 | U test_dotenv_never_loads_voice_over_credentials；`grep -rn VOLC backend/app frontend/src` 为空 |
 | 限流 / 高成本动作额度 | ratelimit.py；演示空间大模型额度 | A test_rate_limit_and_demo_quota（429 RATE_LIMITED / QUOTA_EXCEEDED） |
-| 开发与测试隔离 | dev 8124/5124/7240-7241、`.data/dev`；test 9124/6124/7242-7243、`.data/test`；pytest 临时目录 + 7244-7245 | scripts/env.sh |
+| 开发与测试隔离 | dev 8124/5124/7240-7241、`.data/dev`；test 9124/6124/7242-7243、`.data/test`；pytest 临时目录 + 7244-7245；评审视频 video 6144/9144/7248-7249、`.data/video` | scripts/env.sh |
 | 文件真实字节、名称、类型、哈希，重启后可查 | `X-Content-SHA256` + materials 表 | A materials_download；I restart_persistence |
 | 评审答案不注入业务算法 | 只有 `backend/app/judge/verdict.py` 读取 expected.json；业务服务不读取 | `grep -rn expected.json backend/app --include=*.py` |
 

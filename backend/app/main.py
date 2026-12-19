@@ -10,6 +10,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from sqlalchemy.exc import OperationalError
 
 from .config import REPO_ROOT, VERSION, get_settings
 from .errors import ERROR_CODES, AppError
@@ -56,6 +57,20 @@ async def request_context(request: Request, call_next):
 @app.exception_handler(AppError)
 async def app_error(request: Request, e: AppError):
     return err(e.status, e.code, e.message, getattr(request.state, "request_id", ""), e.details)
+
+
+@app.exception_handler(OperationalError)
+async def db_operational_error(request: Request, e: OperationalError):
+    rid = getattr(request.state, "request_id", "")
+    if "database is locked" in str(e.orig if e.orig is not None else e).lower():
+        # SQLite busy_timeout elapsed while queueing for the write lock: nothing was written (the
+        # transaction never started or was rolled back). Tell the client it is retryable, not an internal bug.
+        log.warning("rid=%s db busy: write-lock wait timed out on %s %s", rid, request.method, request.url.path)
+        r = err(503, "BUSY", ERROR_CODES["BUSY"][1], rid)
+        r.headers["Retry-After"] = "2"
+        return r
+    log.error("rid=%s db error %s", rid, mask_text(str(e)[:300]))
+    return err(500, "INTERNAL", "服务器内部错误（OperationalError）", rid)
 
 
 @app.exception_handler(RequestValidationError)

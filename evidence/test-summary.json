@@ -6,8 +6,8 @@
   "skipped": 0
  },
  "API 契约": {
-  "total": 15,
-  "passed": 15,
+  "total": 16,
+  "passed": 16,
   "failed": 0,
   "skipped": 0
  },
@@ -30,14 +30,14 @@
   "skipped": 0
  },
  "单元": {
-  "total": 22,
-  "passed": 22,
+  "total": 23,
+  "passed": 23,
   "failed": 0,
   "skipped": 0
  },
  "浏览器 E2E": {
-  "total": 16,
-  "passed": 16,
+  "total": 17,
+  "passed": 17,
   "failed": 0,
   "skipped": 0
  },
