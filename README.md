@@ -47,7 +47,7 @@ An event planning and sign-up assistant for small cultural organisers: plan, cop
 | 评审入口 | 地址 |
 |---|---|
 | 在线演示 | https://saig-24-culture-events.netlify.app （只读静态版，见「线上演示版」） |
-| 代码仓库 | https://github.com/zhengsuanfa/saig-24-culture-events/tree/feat/saig-24 |
+| 代码仓库 | https://github.com/zhengsuanfa/saig-24-culture-events （默认分支 main；飞书表单里的 feat/saig-24 分支链接内容相同） |
 | 演示视频 | 见下方「赛题对应」 |
 | 评委页面 | 线上只读版 https://saig-24-culture-events.netlify.app/judge ；完整版需本地启动后打开 http://127.0.0.1:5124/judge ；评委手册 [JUDGE.md](JUDGE.md) |
 
